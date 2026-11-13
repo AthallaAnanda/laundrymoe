@@ -1,0 +1,2569 @@
+{
+  "boundary": "Rendered LaundryMoe DOM/computed styles, not Asana source CSS.",
+  "errors": [],
+  "checks": [
+    "1440px: all internal modules, order detail, form, typography, contrast and overflow"
+  ],
+  "captures": [
+    {
+      "name": "home-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-home-heading h1",
+          "text": "Selamat bekerja, Nadia",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 24,
+          "weight": "400",
+          "lineHeight": "36px",
+          "color": "rgb(78, 52, 64)",
+          "background": "rgb(244, 224, 230)",
+          "rect": {
+            "x": 274,
+            "y": 89.5,
+            "width": 802,
+            "height": 36
+          }
+        },
+        {
+          "selector": ".ws-home-panel h2",
+          "text": "Pekerjaan tim",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "21px",
+          "color": "rgb(30, 31, 33)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 188.5,
+            "width": 91,
+            "height": 21
+          }
+        },
+        {
+          "selector": ".ws-home-panel h2",
+          "text": "Modul kerja",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "21px",
+          "color": "rgb(30, 31, 33)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 872,
+            "y": 185.5,
+            "width": 79,
+            "height": 21
+          }
+        },
+        {
+          "selector": ".ws-home-panel h2",
+          "text": "Langkah kerja LaundryMoe",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "21px",
+          "color": "rgb(30, 31, 33)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 293,
+            "y": 571.5,
+            "width": 181,
+            "height": 21
+          }
+        },
+        {
+          "selector": ".ws-home-task-name",
+          "text": "LM-261016-0301 · Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(30, 31, 33)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 311,
+            "y": 270,
+            "width": 415,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-home-task-name",
+          "text": "LM-261016-0319 · Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(30, 31, 33)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 311,
+            "y": 304,
+            "width": 405,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-home-task-name",
+          "text": "LM-261016-0302 · Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(30, 31, 33)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 311,
+            "y": 338,
+            "width": 437,
+            "height": 18
+          }
+        }
+      ]
+    },
+    {
+      "name": "board-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Perjalanan pesanan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 320,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Cuci Kering Setrika",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 319,
+            "y": 362,
+            "width": 128,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Cuci Kering Setrika",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 319,
+            "y": 548,
+            "width": 128,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Cuci Kering Lipat",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 631,
+            "y": 362,
+            "width": 115,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0301",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 334,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0319",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 518,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0302",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 334,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 394,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 580,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 394,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-custody",
+          "text": "2kantong · Pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(139, 142, 152)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 456,
+            "width": 250,
+            "height": 22
+          }
+        },
+        {
+          "selector": ".ws-card-custody",
+          "text": "2kantong · Pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(139, 142, 152)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 642,
+            "width": 250,
+            "height": 22
+          }
+        },
+        {
+          "selector": ".ws-card-custody",
+          "text": "2kantong · Pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(139, 142, 152)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 456,
+            "width": 250,
+            "height": 22
+          }
+        },
+        {
+          "selector": ".ws-work-alert",
+          "text": "Jemput gagal · jadwalkan ulang",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "17px",
+          "color": "rgb(164, 112, 56)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 676,
+            "width": 250,
+            "height": 27
+          }
+        },
+        {
+          "selector": ".ws-work-alert",
+          "text": "Siap · menunggu pelunasan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "17px",
+          "color": "rgb(164, 112, 56)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1543,
+            "y": 526,
+            "width": 250,
+            "height": 27
+          }
+        },
+        {
+          "selector": ".ws-work-alert",
+          "text": "Lunas & siap · jadwalkan antar",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "17px",
+          "color": "rgb(164, 112, 56)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1543,
+            "y": 783,
+            "width": 250,
+            "height": 27
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Belum lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.473 0.137 46.201)",
+          "background": "oklch(0.987 0.022 95.277)",
+          "rect": {
+            "x": 919,
+            "y": 788,
+            "width": 77,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Belum lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.473 0.137 46.201)",
+          "background": "oklch(0.987 0.022 95.277)",
+          "rect": {
+            "x": 1231,
+            "y": 424,
+            "width": 77,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.508 0.118 165.612)",
+          "background": "oklch(0.979 0.021 166.113)",
+          "rect": {
+            "x": 1231,
+            "y": 653,
+            "width": 44,
+            "height": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "production-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Produksi & QC",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 156,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Deep Clean Sepatu",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 631,
+            "y": 362,
+            "width": 128,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Cuci Kering Lipat",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 631,
+            "y": 600,
+            "width": 115,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Setrika Saja",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 631,
+            "y": 838,
+            "width": 80,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0306",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 334,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0314",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 572,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0315",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 810,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 394,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 632,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 870,
+            "width": 250,
+            "height": 18
+          }
+        }
+      ]
+    },
+    {
+      "name": "orders-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Semua pesanan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 163,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Pesanan / pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 247,
+            "width": 226.109375,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Layanan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 498.109375,
+            "y": 247,
+            "width": 179.859375,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Penanggung jawab",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 677.96875,
+            "y": 247,
+            "width": 174.71875,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "LM-261016-0301Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 287,
+            "width": 226.109375,
+            "height": 70
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Cuci Kering Setrika",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 498.109375,
+            "y": 287,
+            "width": 179.859375,
+            "height": 70
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "–Belum ditugaskan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 677.96875,
+            "y": 287,
+            "width": 174.71875,
+            "height": 70
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Belum lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.473 0.137 46.201)",
+          "background": "oklch(0.987 0.022 95.277)",
+          "rect": {
+            "x": 1199.21875,
+            "y": 696,
+            "width": 77,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Belum lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.473 0.137 46.201)",
+          "background": "oklch(0.987 0.022 95.277)",
+          "rect": {
+            "x": 1199.21875,
+            "y": 766,
+            "width": 77,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.508 0.118 165.612)",
+          "background": "oklch(0.979 0.021 166.113)",
+          "rect": {
+            "x": 1199.21875,
+            "y": 836,
+            "width": 44,
+            "height": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "intake-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Penerimaan & inspeksi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 249,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Pesanan / pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 247,
+            "width": 223.109375,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Layanan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 495.109375,
+            "y": 247,
+            "width": 162.25,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Kantong",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 657.359375,
+            "y": 247,
+            "width": 141.96875,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "LM-261016-0304Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 287,
+            "width": 223.109375,
+            "height": 72
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Bed Cover",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 495.109375,
+            "y": 287,
+            "width": 162.25,
+            "height": 72
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "2 kantong tercatatFisik belum tercatat",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 657.359375,
+            "y": 287,
+            "width": 141.96875,
+            "height": 72
+          }
+        }
+      ]
+    },
+    {
+      "name": "schedule-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Jadwal & kapasitas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 356,
+            "height": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispatch-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Rute & pengantaran",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 409,
+            "height": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "finance-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Pembayaran & rekonsiliasi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 365,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Invoice / pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 357.5,
+            "width": 242.3125,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Pembayaran",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 514.3125,
+            "y": 357.5,
+            "width": 131.25,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Metode / sumber",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 645.5625,
+            "y": 357.5,
+            "width": 156.5,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "INV-LM-261016-0305-2Rina Pratiwi · LM-261016-0305",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 450.5,
+            "width": 242.3125,
+            "height": 80
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Belum lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 514.3125,
+            "y": 450.5,
+            "width": 131.25,
+            "height": 80
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Metode belum tercatatPrototype",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 645.5625,
+            "y": 450.5,
+            "width": 156.5,
+            "height": 80
+          }
+        },
+        {
+          "selector": ".finance-amount",
+          "text": "Rp41.000",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 13,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(131, 146, 169)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1152.796875,
+            "y": 482,
+            "width": 59,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".finance-amount",
+          "text": "Rp95.000",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 13,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(131, 146, 169)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1152.796875,
+            "y": 562,
+            "width": 59,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".finance-amount",
+          "text": "Rp55.000",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 13,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(131, 146, 169)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1152.796875,
+            "y": 642,
+            "width": 59,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".finance-summary strong",
+          "text": "14 invoice",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 21,
+          "weight": "500",
+          "lineHeight": "27px",
+          "color": "rgb(114, 132, 158)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 289.5,
+            "width": 208,
+            "height": 31
+          }
+        },
+        {
+          "selector": ".finance-summary strong",
+          "text": "Rp818.000",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 21,
+          "weight": "500",
+          "lineHeight": "27px",
+          "color": "rgb(114, 132, 158)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 517,
+            "y": 289.5,
+            "width": 345,
+            "height": 27
+          }
+        },
+        {
+          "selector": ".finance-summary strong",
+          "text": "7",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 21,
+          "weight": "500",
+          "lineHeight": "27px",
+          "color": "rgb(114, 132, 158)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 899,
+            "y": 289.5,
+            "width": 241,
+            "height": 27
+          }
+        }
+      ]
+    },
+    {
+      "name": "support-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Bantuan & laporan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 237,
+            "height": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "claims-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Klaim & refund",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 184,
+            "height": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "users-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Pengguna",
+          "font": "Inter, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 341,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Pengguna / kontak",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 287,
+            "width": 315,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Status akun",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 587,
+            "y": 287,
+            "width": 130.34375,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Role & cabang",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 717.34375,
+            "y": 287,
+            "width": 358.453125,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "APAndi PrasetyoKontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 327,
+            "width": 315,
+            "height": 84
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Aktif",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 587,
+            "y": 327,
+            "width": 130.34375,
+            "height": 84
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "KurirSurabaya Pusat",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 717.34375,
+            "y": 327,
+            "width": 358.453125,
+            "height": 84
+          }
+        },
+        {
+          "selector": ".users-identity strong",
+          "text": "Andi Prasetyo",
+          "font": "Inter, sans-serif",
+          "size": 13,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(64, 73, 88)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 349,
+            "width": 98,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".users-identity strong",
+          "text": "Bima Putra",
+          "font": "Inter, sans-serif",
+          "size": 13,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(64, 73, 88)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 433,
+            "width": 98,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".users-identity strong",
+          "text": "Dina Safitri",
+          "font": "Inter, sans-serif",
+          "size": 13,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(64, 73, 88)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 517,
+            "width": 98,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".users-identity small",
+          "text": "Kontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(146, 156, 173)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 373,
+            "width": 98,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".users-identity small",
+          "text": "Kontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(146, 156, 173)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 457,
+            "width": 98,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".users-identity small",
+          "text": "Kontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(146, 156, 173)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 541,
+            "width": 98,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "status akun",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(107, 122, 145)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 366,
+            "y": 250,
+            "width": 62,
+            "height": 24
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "penugasan",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(107, 122, 145)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 434,
+            "y": 250,
+            "width": 59,
+            "height": 24
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "akses efektif",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(107, 122, 145)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 522,
+            "y": 250,
+            "width": 66,
+            "height": 24
+          }
+        }
+      ]
+    },
+    {
+      "name": "roles-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Role & permission",
+          "font": "Inter, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 322,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "Pesanan",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "600",
+          "lineHeight": "21px",
+          "color": "rgb(53, 60, 72)",
+          "background": "rgb(245, 246, 248)",
+          "rect": {
+            "x": 316,
+            "y": 320.5,
+            "width": 50,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "Melihat pesanan",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(53, 60, 72)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 287,
+            "y": 366,
+            "width": 93,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "Membuat pesanan internal",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(53, 60, 72)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 287,
+            "y": 415,
+            "width": 151,
+            "height": 32
+          }
+        }
+      ]
+    },
+    {
+      "name": "assignments-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Penugasan akses",
+          "font": "Inter, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 298,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Pengguna",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 287,
+            "width": 237.453125,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Role",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 509.453125,
+            "y": 287,
+            "width": 180.671875,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Cabang penugasan",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 690.125,
+            "y": 287,
+            "width": 242.609375,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "DSDina SafitriKontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 327,
+            "width": 237.453125,
+            "height": 82
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Admin Cabang51 permission",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 509.453125,
+            "y": 327,
+            "width": 180.671875,
+            "height": 82
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Surabaya Pusat",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 690.125,
+            "y": 327,
+            "width": 242.609375,
+            "height": 82
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "cakupan cabang",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(117, 140, 170)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 543,
+            "y": 250,
+            "width": 87,
+            "height": 24
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "Arti status",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(117, 140, 170)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1363,
+            "y": 250,
+            "width": 55,
+            "height": 24
+          }
+        }
+      ]
+    },
+    {
+      "name": "effective-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": []
+    },
+    {
+      "name": "branches-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Cabang & cakupan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 339,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".settings-identity small",
+          "text": "SB01 · LaundryMoe",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 10,
+          "weight": "400",
+          "lineHeight": "19px",
+          "color": "rgb(146, 155, 169)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 325,
+            "y": 489,
+            "width": 93,
+            "height": 19
+          }
+        }
+      ]
+    },
+    {
+      "name": "master-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Data induk",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 357,
+            "height": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "policies-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Kebijakan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 383,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".settings-policy-copy small",
+          "text": "Waktu minimum sebelum slot penjemputan dimulai.",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(123, 137, 155)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 309,
+            "y": 459,
+            "width": 637,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".settings-policy-copy small",
+          "text": "Kapasitas awal per slot untuk titik dan muatan.",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(123, 137, 155)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 309,
+            "y": 550,
+            "width": 637,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".settings-policy-copy small",
+          "text": "Perawatan dimulai setelah inspeksi dan harga final.",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(123, 137, 155)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 309,
+            "y": 641,
+            "width": 637,
+            "height": 18
+          }
+        }
+      ]
+    },
+    {
+      "name": "detail-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Perjalanan pesanan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 320,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Cuci Kering Setrika",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 248, 250)",
+          "rect": {
+            "x": 319,
+            "y": 397,
+            "width": 128,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Cuci Kering Setrika",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 319,
+            "y": 583,
+            "width": 128,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-title",
+          "text": "Cuci Kering Lipat",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(48, 50, 58)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 631,
+            "y": 397,
+            "width": 115,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0301",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 248, 250)",
+          "rect": {
+            "x": 295,
+            "y": 369,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0319",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 553,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-task-code",
+          "text": "LM-261016-0302",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(136, 139, 150)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 369,
+            "width": 102.3125,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 248, 250)",
+          "rect": {
+            "x": 295,
+            "y": 429,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 615,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-customer-line",
+          "text": "Rina Pratiwi",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(113, 116, 127)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 429,
+            "width": 250,
+            "height": 18
+          }
+        },
+        {
+          "selector": ".ws-card-custody",
+          "text": "2kantong · Pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(139, 142, 152)",
+          "background": "rgb(255, 248, 250)",
+          "rect": {
+            "x": 295,
+            "y": 491,
+            "width": 250,
+            "height": 22
+          }
+        },
+        {
+          "selector": ".ws-card-custody",
+          "text": "2kantong · Pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(139, 142, 152)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 677,
+            "width": 250,
+            "height": 22
+          }
+        },
+        {
+          "selector": ".ws-card-custody",
+          "text": "2kantong · Pelanggan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(139, 142, 152)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 607,
+            "y": 491,
+            "width": 250,
+            "height": 22
+          }
+        },
+        {
+          "selector": ".ws-work-alert",
+          "text": "Jemput gagal · jadwalkan ulang",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "17px",
+          "color": "rgb(164, 112, 56)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 295,
+            "y": 711,
+            "width": 250,
+            "height": 27
+          }
+        },
+        {
+          "selector": ".ws-work-alert",
+          "text": "Siap · menunggu pelunasan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "17px",
+          "color": "rgb(164, 112, 56)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1543,
+            "y": 561,
+            "width": 250,
+            "height": 27
+          }
+        },
+        {
+          "selector": ".ws-work-alert",
+          "text": "Lunas & siap · jadwalkan antar",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "17px",
+          "color": "rgb(164, 112, 56)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 1543,
+            "y": 818,
+            "width": 250,
+            "height": 27
+          }
+        },
+        {
+          "selector": ".ws-detail-title h2",
+          "text": "LM-261016-0301",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(52, 59, 71)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 849,
+            "y": 161,
+            "width": 563,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-property > span:first-child",
+          "text": "Staf langkah berikutnya",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "20px",
+          "color": "rgb(148, 155, 168)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 849,
+            "y": 312,
+            "width": 145,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-property > span:first-child",
+          "text": "Posisi barang",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "20px",
+          "color": "rgb(148, 155, 168)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 849,
+            "y": 352,
+            "width": 145,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-property > span:first-child",
+          "text": "Driver ditugaskan",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "20px",
+          "color": "rgb(148, 155, 168)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 849,
+            "y": 392,
+            "width": 145,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Belum lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.473 0.137 46.201)",
+          "background": "oklch(0.987 0.022 95.277)",
+          "rect": {
+            "x": 919,
+            "y": 823,
+            "width": 77,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Belum lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.473 0.137 46.201)",
+          "background": "oklch(0.987 0.022 95.277)",
+          "rect": {
+            "x": 1231,
+            "y": 459,
+            "width": 77,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".ws-badge",
+          "text": "Lunas",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 11,
+          "weight": "500",
+          "lineHeight": "16px",
+          "color": "oklch(0.508 0.118 165.612)",
+          "background": "oklch(0.979 0.021 166.113)",
+          "rect": {
+            "x": 1231,
+            "y": 688,
+            "width": 44,
+            "height": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "user-form-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "mainOverflow": false,
+      "elements": [
+        {
+          "selector": ".ws-project-heading h1",
+          "text": "Pengguna",
+          "font": "Inter, sans-serif",
+          "size": 22,
+          "weight": "600",
+          "lineHeight": "30px",
+          "color": "rgb(37, 38, 43)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 320,
+            "y": 66,
+            "width": 341,
+            "height": 30
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Pengguna / kontak",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 287,
+            "width": 315,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Status akun",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 587,
+            "y": 287,
+            "width": 130.34375,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list th",
+          "text": "Role & cabang",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(146, 149, 159)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 717.34375,
+            "y": 287,
+            "width": 358.453125,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "APAndi PrasetyoKontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 272,
+            "y": 327,
+            "width": 315,
+            "height": 84
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "Aktif",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 587,
+            "y": 327,
+            "width": 130.34375,
+            "height": 84
+          }
+        },
+        {
+          "selector": ".ws-project-list td",
+          "text": "KurirSurabaya Pusat",
+          "font": "Inter, sans-serif",
+          "size": 12,
+          "weight": "400",
+          "lineHeight": "18px",
+          "color": "rgb(107, 112, 125)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 717.34375,
+            "y": 327,
+            "width": 358.453125,
+            "height": 84
+          }
+        },
+        {
+          "selector": ".users-identity strong",
+          "text": "Andi Prasetyo",
+          "font": "Inter, sans-serif",
+          "size": 13,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(64, 73, 88)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 349,
+            "width": 98,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".users-identity strong",
+          "text": "Bima Putra",
+          "font": "Inter, sans-serif",
+          "size": 13,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(64, 73, 88)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 433,
+            "width": 98,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".users-identity strong",
+          "text": "Dina Safitri",
+          "font": "Inter, sans-serif",
+          "size": 13,
+          "weight": "500",
+          "lineHeight": "20px",
+          "color": "rgb(64, 73, 88)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 517,
+            "width": 98,
+            "height": 20
+          }
+        },
+        {
+          "selector": ".users-identity small",
+          "text": "Kontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(146, 156, 173)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 373,
+            "width": 98,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".users-identity small",
+          "text": "Kontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(146, 156, 173)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 457,
+            "width": 98,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".users-identity small",
+          "text": "Kontak belum diisi",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "16px",
+          "color": "rgb(146, 156, 173)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 329,
+            "y": 541,
+            "width": 98,
+            "height": 16
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "status akun",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(107, 122, 145)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 366,
+            "y": 250,
+            "width": 62,
+            "height": 24
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "penugasan",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(107, 122, 145)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 434,
+            "y": 250,
+            "width": 59,
+            "height": 24
+          }
+        },
+        {
+          "selector": ".matrix-help-label",
+          "text": "akses efektif",
+          "font": "Inter, sans-serif",
+          "size": 11,
+          "weight": "400",
+          "lineHeight": "21px",
+          "color": "rgb(107, 122, 145)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 522,
+            "y": 250,
+            "width": 66,
+            "height": 24
+          }
+        },
+        {
+          "selector": ".ws-modal-header h2",
+          "text": "Tambah pengguna internal",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 14,
+          "weight": "500",
+          "lineHeight": "21px",
+          "color": "rgb(87, 93, 105)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 465,
+            "y": 254.40625,
+            "width": 172.96875,
+            "height": 21
+          }
+        },
+        {
+          "selector": ".ws-modal-body",
+          "text": "Pengguna baruLengkapi identitas, lalu tentukan role dan cabangnya.Nama lengkapEmail (opsional)Telepo",
+          "font": "Inter, ui-sans-serif, system-ui, sans-serif",
+          "size": 13,
+          "weight": "400",
+          "lineHeight": "20.8px",
+          "color": "rgb(82, 89, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 441,
+            "y": 293.40625,
+            "width": 558,
+            "height": 402.6875
+          }
+        }
+      ]
+    }
+  ]
+}

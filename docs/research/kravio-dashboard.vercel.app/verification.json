@@ -1,0 +1,47 @@
+[
+  {
+    "desktop": "passed",
+    "motion": {
+      "wrapper": "width 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+      "interior": "opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+    },
+    "intermediateWidths": [
+      78.40625,
+      53,
+      24.3125,
+      16.328125,
+      10.828125
+    ],
+    "hover": {
+      "transform": "matrix(1.1, 0, 0, 1.1, 0, 0)",
+      "indent": "6px"
+    }
+  },
+  {
+    "width": 1023,
+    "height": 768,
+    "overlay": "passed",
+    "routing": "passed"
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "overlay": "passed",
+    "routing": "passed"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "overlay": "passed",
+    "routing": "passed"
+  },
+  {
+    "nestedSearch": "passed",
+    "resize": "passed",
+    "searchNavigation": "passed",
+    "reducedMotion": "passed",
+    "permissions": "passed",
+    "fieldMode": "passed",
+    "browserErrors": []
+  }
+]

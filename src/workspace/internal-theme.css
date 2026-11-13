@@ -1,0 +1,351 @@
+/* Asana screen anatomy → LaundryMoe comfortable work theme.
+ * Evidence and extraction: docs/design-references/asana-readability/README.md.
+ * Component styles own geometry; this final theme owns internal visual semantics.
+ * Scope includes body portals, while field/customer surfaces retain their own theme.
+ */
+html[data-workspace-mode='internal'] .workspace-theme {
+  --ws-text: #1e1f21;
+  --ws-secondary: #4b5563;
+  --ws-muted: #626873;
+  --ws-surface: #fff;
+  --ws-surface-subtle: #f6f7f8;
+  --ws-border: #dfe1e5;
+  --ws-control-border: #a3a8b1;
+  --ws-chrome: #2f2e31;
+  --ws-brand: #e60023;
+  --ws-brand-dark: #bf001d;
+  --ws-brand-soft: #fff0f2;
+  --ws-brand-line: #efb2bd;
+  --ws-success: #176344;
+  --ws-success-soft: #eaf6ef;
+  --ws-warning: #87500d;
+  --ws-warning-soft: #fff3d6;
+  --ws-info: #176861;
+  --ws-info-soft: #e2f4ef;
+  --ws-danger: #ac1b32;
+  --ws-danger-soft: #fff0f2;
+  --ws-grape: #65449a;
+  --ws-grape-soft: #efe9f8;
+  --ws-font-body: 14px;
+  --ws-font-meta: 12px;
+  --ws-font-label: 13px;
+  --color-ink: var(--ws-text);
+  --color-canvas: var(--ws-surface-subtle);
+  --color-brand: var(--ws-brand);
+  --color-brand-dark: var(--ws-brand-dark);
+  --color-brand-soft: var(--ws-brand-soft);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--ws-font-body);
+  line-height: 1.5;
+  color: var(--ws-text);
+}
+
+/* Bridge the existing module-local aliases to the same semantic palette. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-workspace, .access-management, .settings-workspace) {
+  --work-border: var(--ws-border);
+  --am-brand: var(--ws-brand);
+  --am-ink: var(--ws-text);
+  --am-muted: var(--ws-muted);
+  --am-border: var(--ws-border);
+  --settings-line: var(--ws-border);
+  --settings-text: var(--ws-text);
+  --settings-muted: var(--ws-muted);
+  --matrix-ink: var(--ws-text);
+  --matrix-muted: var(--ws-muted);
+  --matrix-border: var(--ws-border);
+  color: var(--ws-text);
+  font-size: var(--ws-font-body);
+  line-height: 1.5;
+}
+
+/* Shell: quiet dark chrome with a recognisable rose/red active marker. */
+html[data-workspace-mode='internal'] .prototype-toolbar-internal { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+html[data-workspace-mode='internal'] .prototype-toolbar-internal select { font-family: inherit; font-size: 12px; }
+html[data-workspace-mode='internal'] .ws-global-search { min-height: 32px; font-size: 13px; }
+html[data-workspace-mode='internal'] .ws-global-search kbd { font-size: 12px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar { background: var(--ws-chrome); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar-navigation { --ws-sidebar-row-height: 40px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar-navigation :is(.ws-nav-link, .ws-sidebar-subitem) { font-size: 13px; font-weight: 450; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar-navigation :is(.ws-nav-link, .ws-sidebar-subitem)[aria-current='page'] { background: #494348; box-shadow: inset 3px 0 #ff718b; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar-navigation :is(.ws-nav-link, .ws-sidebar-subitem)[aria-current='page'] svg { color: #ff9eaf; }
+html[data-workspace-mode='internal'] .ws-fidelity :is(.ws-sidebar-search, .ws-nav-count) { font-size: 12px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar .ws-profile p { font-size: 13px; color: #fff; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar .ws-profile p + p { font-size: 12px; color: #c9c5cd; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-controls { top: 16px; }
+html[data-workspace-mode='internal'] .ws-fidelity :is(.ws-topbar select, .ws-mode-switch) { min-height: 36px; font-size: 13px; border-color: var(--ws-control-border); }
+
+/* Titles and work views. */
+html[data-workspace-mode='internal'] .ws-fidelity .ws-project-heading h1 { color: var(--ws-text); font-size: 24px; line-height: 1.3; font-weight: 650; letter-spacing: -.025em; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-project-heading p { margin-top: 5px; color: var(--ws-secondary); font-size: 13px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-project-symbol { color: var(--ws-brand-dark); background: var(--ws-brand-soft); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-project-header { min-height: 100px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-view-switch, .ws-orders-tabs, .intake-tabs, .dispatch-tabs, .schedule-view-tabs, .finance-tabs, .case-view-tabs, .users-view-tabs, .grant-view-tabs, .settings-tabs, .ws-detail-tabs, .case-content-tabs) > button {
+  flex-shrink: 0; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--ws-secondary);
+}
+html[data-workspace-mode='internal'] .workspace-theme .ws-project-viewbar > :is(.ws-orders-tabs, .intake-tabs, .dispatch-tabs, .schedule-view-tabs, .finance-tabs, .case-view-tabs, .users-view-tabs, .grant-view-tabs) { max-width: 100%; min-width: 0; overflow-x: auto; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-view-switch, .ws-orders-tabs, .intake-tabs, .dispatch-tabs, .schedule-view-tabs, .finance-tabs, .case-view-tabs, .users-view-tabs, .grant-view-tabs, .settings-tabs, .ws-detail-tabs, .case-content-tabs) > button[aria-pressed='true'] { color: var(--ws-brand-dark); font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-view-switch, .ws-orders-tabs, .intake-tabs, .dispatch-tabs, .schedule-view-tabs, .finance-tabs, .case-view-tabs, .users-view-tabs, .grant-view-tabs, .settings-tabs, .ws-detail-tabs, .case-content-tabs) > button[aria-pressed='true']::after { background: var(--ws-brand); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-orders-tabs, .intake-tabs, .dispatch-tabs, .finance-tabs, .case-view-tabs, .users-view-tabs, .grant-view-tabs, .settings-tabs, .case-content-tabs) > button > span { color: var(--ws-muted); font-size: 12px; font-weight: 500; }
+
+/* Shared controls: readable at rest, strong focus, explicit primary/secondary semantics. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-main, .ws-workspace, .ws-modal, .ws-drawer, .ws-popover) .ws-action {
+  min-height: 40px; padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: 600; line-height: 1.4;
+  border: 1px solid var(--ws-brand); background: var(--ws-brand); color: #fff;
+}
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-main, .ws-workspace, .ws-modal, .ws-drawer, .ws-popover) .ws-action[data-variant='secondary'] { border-color: var(--ws-control-border); background: var(--ws-surface); color: var(--ws-text); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-main, .ws-workspace, .ws-modal, .ws-drawer, .ws-popover) .ws-action:not(:disabled):hover { background: var(--ws-brand-dark); border-color: var(--ws-brand-dark); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-main, .ws-workspace, .ws-modal, .ws-drawer, .ws-popover) .ws-action[data-variant='secondary']:not(:disabled):hover { background: var(--ws-surface-subtle); border-color: var(--ws-muted); }
+html[data-workspace-mode='internal'] .workspace-theme .ws-action:disabled { opacity: .55; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-project-list .pd-task-actions > .ws-action {
+  flex: 0 0 auto; width: auto; min-height: 32px; padding: 5px 10px; font-size: 13px; line-height: 20px;
+}
+html[data-workspace-mode='internal'] .ws-fidelity .ws-production-workspace .ws-project-list .pd-task-actions > .ws-action {
+  width: 140px;
+}
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-filter-button, .ws-orders-group-button, .users-secondary, .grant-secondary, .matrix-secondary, .matrix-primary, .matrix-add-button, .dispatch-row-action, .finance-row-action, .case-row-action, .schedule-row-action, .grant-row-edit, .ws-popover-primary) { min-height: 40px; font-size: 13px; font-weight: 550; border-color: var(--ws-control-border); color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.matrix-primary, .matrix-add-button, .ws-popover-primary) { color: #fff; background: var(--ws-brand); border-color: var(--ws-brand); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-filter-button, .users-secondary, .grant-secondary)[data-active='true'] { color: var(--ws-brand-dark); background: var(--ws-brand-soft); border-color: var(--ws-brand-line); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-quick-filters, .finance-quick-filters, .settings-quick, .ws-filter-quick) button { min-height: 36px; font-size: 13px; font-weight: 500; color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-quick-filters, .finance-quick-filters, .settings-quick, .ws-filter-quick) button[aria-pressed='true'] { color: var(--ws-brand-dark); background: var(--ws-brand-soft); border-color: var(--ws-brand-line); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-quick-filters, .finance-quick-filters, .settings-quick) button > span { font-size: 12px; color: var(--ws-muted); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-search-box, .ws-project-search-input, .settings-search, .finance-search, .case-search, .dispatch-search, .schedule-search, .users-search, .grant-search, .matrix-search) { min-height: 40px; border-color: var(--ws-control-border); color: var(--ws-muted); border-radius: 6px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-search-box, .ws-project-search-input, .settings-search, .finance-search, .case-search, .dispatch-search, .schedule-search, .users-search, .grant-search, .matrix-search) input { min-height: 24px; padding: 0; font-size: 14px; line-height: 22px; color: var(--ws-text); border: 0; background: transparent; }
+html[data-workspace-mode='internal'] .workspace-theme :is(input, textarea)::placeholder { color: var(--ws-muted); opacity: 1; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-field, .ws-filter-rule, .dispatch-filter-fields, .schedule-filter-fields, .finance-filter-fields, .case-filter-fields, .users-filter-fields, .grant-filter-fields, .matrix-picker-fields) :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) { min-height: 44px; font-size: 14px; line-height: 1.5; color: var(--ws-text); border-color: var(--ws-control-border); }
+html[data-workspace-mode='internal'] .workspace-theme .ws-field { color: var(--ws-secondary); font-size: 13px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-field-hint { color: var(--ws-muted); font-size: 12px; font-weight: 400; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-field-error { color: var(--ws-danger); font-size: 13px; font-weight: 500; }
+html[data-workspace-mode='internal'] .workspace-theme :is(button, a, input, textarea, select, summary, [tabindex='0']):focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 3px; }
+
+/* Card layers: stable identity, primary title, customer, facts, next step. */
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-column { background: var(--ws-surface-subtle); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-column-head { color: var(--ws-text); font-size: 14px; font-weight: 650; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .count { color: var(--ws-muted); font-size: 12px; font-weight: 550; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-task { border-color: var(--ws-border); padding: 16px; gap: 12px; box-shadow: 0 1px 2px #1e1f2108; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-task-title { color: var(--ws-text); font-size: 15px; font-weight: 600; line-height: 1.5; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-task-code { color: var(--ws-secondary); font-size: 12px; font-weight: 550; line-height: 18px; letter-spacing: .01em; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace :is(.ws-card-customer-line, .ws-card-footer, .ws-card-owner, .ws-card-date, .ws-card-custody, .ws-task-meta, .ws-card-progress-label, .ws-card-quantity) { color: var(--ws-secondary); font-size: 13px; line-height: 20px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-card-custody > span { color: var(--ws-secondary); font-size: 12px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-task-avatar { width: 26px; height: 26px; flex-basis: 26px; font-size: 11px; font-weight: 600; color: var(--ws-brand-dark); background: var(--ws-brand-soft); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-task-avatar.unassigned { color: var(--ws-muted); border-color: var(--ws-control-border); background: var(--ws-surface); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-work-alert { padding: 10px; border: 1px solid #edcf99; border-radius: 5px; background: var(--ws-warning-soft); color: var(--ws-warning); font-size: 12px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-card-attention-tag { color: var(--ws-warning); background: var(--ws-warning-soft); font-size: 12px; font-weight: 550; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-task-heading.is-done .ws-task-title { color: var(--ws-muted); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-task[data-selected='true'] { border-color: var(--ws-brand); background: #fff8fa; box-shadow: 0 0 0 1px var(--ws-brand); }
+
+/* Badges use explicit tone metadata instead of inheriting low-opacity utility colors. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-workspace, .ws-modal, .ws-drawer, .access-management) .ws-badge { padding: 3px 7px; border-radius: 4px; font-size: 12px; font-weight: 550; line-height: 18px; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-badge[data-tone='neutral'] { color: var(--ws-secondary); background: #eef0f3; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-badge[data-tone='green'] { color: var(--ws-success); background: var(--ws-success-soft); }
+html[data-workspace-mode='internal'] .workspace-theme .ws-badge[data-tone='amber'] { color: var(--ws-warning); background: var(--ws-warning-soft); }
+html[data-workspace-mode='internal'] .workspace-theme .ws-badge[data-tone='red'] { color: var(--ws-danger); background: var(--ws-danger-soft); }
+html[data-workspace-mode='internal'] .workspace-theme .ws-badge[data-tone='blue'] { color: var(--ws-info); background: var(--ws-info-soft); }
+
+/* Lists share the same name/value hierarchy across operational modules. */
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace :is(.ws-project-list, .am-table, .settings-table) :is(th, td) { border-bottom-color: var(--ws-border); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace :is(.ws-project-list, .am-table, .settings-table) thead th { color: var(--ws-secondary); background: var(--ws-surface-subtle); font-size: 13px; font-weight: 600; line-height: 20px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace :is(.ws-project-list, .am-table, .settings-table) td { color: var(--ws-secondary); font-size: 14px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace :is(.ws-list-task-text > strong, .users-identity strong, .grant-user-identity strong, .settings-identity strong, .settings-record-name strong) { color: var(--ws-text); font-size: 14px; font-weight: 600; line-height: 21px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace :is(.ws-list-task-text > small, .users-identity small, .grant-user-identity small, .settings-identity small) { color: var(--ws-muted); font-size: 12px; line-height: 18px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-list-group-heading button { color: var(--ws-text); font-size: 15px; font-weight: 650; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace :is(.ws-project-list, .settings-table) tbody tr[data-selected='true'] td { background: var(--ws-brand-soft); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-project-list tr[data-selected='true'] td:first-child { box-shadow: inset 3px 0 var(--ws-brand); }
+
+/* Supporting text families share a readable metadata floor. */
+html[data-workspace-mode='internal'] .workspace-theme :is(
+  .ws-view-grouping, .ws-completed-toggle, .ws-column-empty, .ws-detail-breadcrumb,
+  .ws-orders-subtle, .ws-orders-footer, .intake-subtle, .intake-view-caption, .intake-queue-footer,
+  .dispatch-muted, .dispatch-view-caption, .dispatch-toolbar-note, .dispatch-footer,
+  .finance-muted, .finance-view-caption, .finance-footer, .finance-reference,
+  .case-muted, .case-view-caption, .case-toolbar-caption, .case-footer, .case-attachment-count,
+  .schedule-muted, .schedule-view-caption, .schedule-period, .schedule-footer, .schedule-day-empty,
+  .users-muted, .users-guide, .users-footer, .users-access-context, .users-section-hint,
+  .grant-guide, .grant-footer, .grant-date, .grant-id, .grant-hint, .grant-form-footer-note,
+  .settings-muted, .settings-footer, .settings-overline, .settings-policy-caption, .settings-expand-hint,
+  .settings-category-foot, .settings-aside-foot, .settings-policy-list-heading,
+  .matrix-guidance, .matrix-role-meta, .matrix-global-marker,
+  .ws-popover-caption, .ws-sort-hint, .ws-search-section-label, .ws-search-footer,
+  .ws-job-context, .intake-form-hint, .intake-reference-label, .dispatch-form-intro,
+  .finance-form-hint, .case-form-hint, .schedule-form-hint, .users-section-heading > span,
+  .grant-section-heading > span, .finance-section-heading > span, .case-section-heading > span,
+  .dispatch-section-heading > span, .schedule-section-heading > span
+) { color: var(--ws-muted); font-size: 12px; line-height: 1.6; }
+
+/* Body facts and descriptions are intentionally darker than metadata. */
+html[data-workspace-mode='internal'] .workspace-theme :is(
+  .ws-orders-service, .intake-service, .intake-state, .dispatch-state, .dispatch-address,
+  .finance-state, .finance-date, .finance-service, .case-state, .case-date, .case-claim-topic,
+  .schedule-state, .users-state, .users-access, .grant-state, .grant-scope-list, .settings-record-value,
+  .settings-inline, .settings-location, .settings-service-count, .settings-policy-copy small,
+  .settings-policy-heading p, .settings-catalog-heading p, .settings-coverage-copy p,
+  .settings-policy-explanation, .settings-policy-aside > p, .users-dialog-intro p, .users-profile p,
+  .grant-dialog-intro p, .finance-detail-heading p, .case-detail-heading p,
+  .dispatch-detail-heading p, .schedule-slot-heading p, .matrix-role-intro p,
+  .intake-saved-note, .intake-saved-lines, .dispatch-saved-note,
+  .users-note, .grant-note, .matrix-form-note, .finance-legacy-note
+) { color: var(--ws-secondary); font-size: 14px; line-height: 1.6; }
+
+/* Totals and primary facts: use ink, not pale decorative blue/pink. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.finance-amount, .ws-orders-amount, .case-refund-amount) { color: var(--ws-text); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-summary, .schedule-overview, .case-overview) { background: var(--ws-surface-subtle); border-color: var(--ws-border); }
+html[data-workspace-mode='internal'] .workspace-theme .settings-summary strong { color: var(--ws-text); font-size: 26px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+html[data-workspace-mode='internal'] .workspace-theme .settings-summary :is(span, small, p) { color: var(--ws-muted); font-size: 12px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .workspace-theme .case-overview { font-size: 13px; color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.case-overview strong, .schedule-overview strong, .dispatch-capacity strong, .intake-count-row strong, .finance-match-comparison strong, .case-refund-summary strong) { color: var(--ws-text); font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.schedule-overview, .dispatch-capacity, .intake-count-row, .finance-match-comparison, .case-refund-summary) :is(span, small, p) { color: var(--ws-secondary); font-size: 12px; line-height: 1.6; }
+
+/* Settings: category rail, readable configuration rows, clear policy values. */
+html[data-workspace-mode='internal'] .workspace-theme .settings-category-nav > button { min-height: 44px; font-size: 13px; color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme .settings-category-nav > button[aria-current='page'] { color: var(--ws-brand-dark); background: var(--ws-brand-soft); border-color: var(--ws-brand-line); font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-category-nav > p, .settings-category-nav small, .settings-section-heading > span, .settings-section-heading h2 > span, .settings-category-foot p, .settings-coverage-copy > span:not(.settings-identity)) { color: var(--ws-muted); font-size: 12px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-section-heading h2, .settings-policy-copy strong, .settings-record-name strong) { color: var(--ws-text); font-size: 15px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-catalog-heading h2, .settings-policy-heading h2, .settings-policy-aside h3) { color: var(--ws-text); font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-row-link, .settings-row-actions button, .settings-sort) { min-height: 40px; color: var(--ws-secondary); font-size: 13px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-policy-value strong, .settings-coverage-copy > div) { color: var(--ws-brand-dark); font-size: 13px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-policy-value small, .settings-policy-explanation > span, .settings-aside-rule strong, .settings-aside-rule span) { color: var(--ws-muted); font-size: 12px; }
+html[data-workspace-mode='internal'] .workspace-theme .settings-radius { color: var(--ws-info); background: var(--ws-info-soft); font-size: 12px; }
+html[data-workspace-mode='internal'] .workspace-theme .settings-status { color: var(--ws-secondary); font-size: 13px; }
+html[data-workspace-mode='internal'] .workspace-theme .settings-status[data-active='true'] { color: var(--ws-success); }
+
+/* Detail/property layout and all portalled form surfaces. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-modal-body, .ws-drawer-content, .ws-popover) { color: var(--ws-text); font-size: 14px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-modal-header h2 { color: var(--ws-text); font-size: 18px; font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-detail-title h2 { color: var(--ws-text); font-size: 24px; line-height: 1.3; font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-detail-title > p { color: var(--ws-secondary); font-size: 14px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-property, .ws-job-properties, .finance-properties, .case-properties, .dispatch-properties, .schedule-slot-properties, .users-properties, .grant-properties, .matrix-role-properties, .settings-detail dl) { font-size: 14px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-property > span:first-child, .ws-job-properties dt, .finance-properties dt, .case-properties dt, .dispatch-properties dt, .schedule-slot-properties dt, .users-properties dt, .grant-properties dt, .matrix-role-properties dt, .settings-detail dt) { color: var(--ws-secondary); font-size: 13px; font-weight: 500; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-property > span:last-child, .ws-job-properties dd, .finance-properties dd, .case-properties dd, .dispatch-properties dd, .schedule-slot-properties dd, .users-properties dd, .grant-properties dd, .matrix-role-properties dd, .settings-detail dd) { color: var(--ws-text); font-size: 14px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-detail-section h3, .intake-form-section h4, .intake-evidence h4, .dispatch-section-heading h3, .finance-section-heading h4, .case-section-heading h4, .schedule-section-heading h4, .users-section-heading h4, .grant-section-heading h4, .ws-popover-header h2) { color: var(--ws-text); font-size: 15px; font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.finance-detail-heading h3, .case-detail-heading h3, .dispatch-detail-heading h3, .schedule-slot-heading h3, .users-dialog-intro h3, .users-profile h3, .grant-dialog-intro h3) { color: var(--ws-text); font-size: 18px; font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-detail-section :is(p, li) { font-size: 14px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-history li { color: var(--ws-secondary); font-size: 14px; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-history li p { color: var(--ws-muted); font-size: 12px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-detail-tools button, .ws-modal-close) { color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.intake-lines, .finance-lines) :is(th, td) { color: var(--ws-secondary); font-size: 13px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.intake-lines, .finance-lines) thead th { color: var(--ws-secondary); font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.intake-totals > div, .intake-total-final, .finance-invoice-totals > div, .case-refund-summary > div) { color: var(--ws-secondary); font-size: 14px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.intake-total-final > strong, .finance-invoice-total strong, .finance-properties .finance-property-total) { color: var(--ws-text); font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.intake-total-final > strong:last-child, .finance-invoice-total strong:last-child) { color: var(--ws-brand-dark); }
+
+/* Readable warnings, errors, and success information preserve their meaning. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.intake-notice, .dispatch-notice, .dispatch-warning, .finance-warning, .finance-comparison-result, .case-action-blocked, .case-escalation, .users-work-impact, .grant-warning, .grant-work-context, .settings-note, .ws-list-cell-note, .pd-warning) { color: var(--ws-warning); font-size: 13px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.settings-note strong, .grant-cell-stack > .grant-warning, .grant-work-context h4, .grant-work-context > p) { color: var(--ws-warning); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.intake-form-error, .users-error, .grant-error, .matrix-error, .matrix-form-error, .ws-filter-error) { color: var(--ws-danger); font-size: 13px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.finance-comparison-result[data-match='true'], .case-closed-note, .users-created-banner, .dispatch-saved-banner, .schedule-change-preview, .users-access-active) { color: var(--ws-success); font-size: 13px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.finance-order-link, .case-order-link, .dispatch-order-link, .dispatch-inline-action, .grant-inline-action, .users-detail-link, .users-role-pairs > button) { color: var(--ws-brand-dark); font-size: 13px; font-weight: 550; }
+
+/* Case conversations: author → readable message → quieter timestamp. */
+html[data-workspace-mode='internal'] .workspace-theme .case-message-main strong { color: var(--ws-text); font-size: 14px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme .case-message-main p { color: var(--ws-text); font-size: 14px; line-height: 1.7; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.case-message-main time, .case-event-status, .case-evidence-grid strong, .case-evidence-empty) { color: var(--ws-muted); font-size: 12px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme .case-message-avatar { color: var(--ws-secondary); font-size: 11px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme .case-message[data-side='staff'] .case-message-avatar { color: var(--ws-brand-dark); }
+
+/* Capacity views and route facts. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.schedule-calendar-day > header button > span, .schedule-calendar-day > header small, .schedule-calendar-day > header > span, .schedule-event-branch, .schedule-event-status, .schedule-capacity-meter > span:first-child, .schedule-capacity-meter small, .schedule-reservations, .schedule-reservations small, .dispatch-stop small, .dispatch-candidates small) { color: var(--ws-muted); font-size: 12px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.schedule-event-heading strong, .schedule-capacity-meter strong, .schedule-reservations strong, .dispatch-candidates strong, .pd-branch-load-title strong) { color: var(--ws-text); font-size: 13px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme .schedule-calendar-day > header strong { color: var(--ws-text); font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme .schedule-capacity-track i { background: var(--ws-success); }
+html[data-workspace-mode='internal'] .workspace-theme .schedule-capacity-track[data-level='near'] i { background: #a36316; }
+html[data-workspace-mode='internal'] .workspace-theme .schedule-capacity-track[data-level='full'] i { background: var(--ws-brand); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.dispatch-stop p, .pd-branch-load-title span, .pd-return-route-info > small) { color: var(--ws-secondary); font-size: 13px; }
+
+/* Users, paired grants and permission matrix. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.users-role-pairs strong, .grant-role-name, .grant-selected-role strong, .grant-branch-option strong, .grant-fixed-user strong, .users-grant-list strong, .users-work-list strong, .grant-work-list strong) { color: var(--ws-text); font-size: 14px; font-weight: 550; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.users-role-pairs small, .grant-cell-stack > small, .grant-selected-role small, .grant-branch-option small, .grant-fixed-user > span, .grant-fixed-user small, .users-grant-list small, .users-work-list span, .users-work-list small, .grant-work-list span, .grant-work-list small, .grant-preview-counts small, .grant-preview > p, .users-section-hint, .grant-branch-picker > p, .grant-form-footer-note small, .am-source small, .am-grant-id) { color: var(--ws-muted); font-size: 12px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.users-grant-list p, .users-status-form > p, .grant-preview-counts > div, .grant-preview-selector, .users-expandable > summary, .grant-expandable > summary, .am-muted, .am-check) { color: var(--ws-secondary); font-size: 13px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.users-grant-state, .users-grant-state.is-revoked, .users-expandable > summary small) { font-size: 12px; color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme .users-grant-state:not(.is-revoked) { color: var(--ws-success); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.matrix-help-label, .matrix-module-heading .matrix-help-label, .matrix-role-heading strong) { color: var(--ws-text); font-size: 13px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.matrix-savebar strong, .matrix-review h4, .matrix-role-options label) { color: var(--ws-text); font-size: 14px; font-weight: 550; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.matrix-savebar small, .matrix-corner small, .matrix-role-meta, .matrix-review li small, .matrix-review section > p, .matrix-role-options small) { color: var(--ws-muted); font-size: 12px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .workspace-theme.matrix-tooltip { font-size: 13px; color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme.matrix-tooltip strong { font-size: 14px; color: var(--ws-text); }
+html[data-workspace-mode='internal'] .workspace-theme.matrix-tooltip code { font-size: 12px; color: var(--ws-muted); }
+
+/* Home panels retain the brand rose canvas with stronger content hierarchy. */
+html[data-workspace-mode='internal'] .ws-fidelity.ws-home-surface .ws-main { background-color: #faedef; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-heading h1 { color: var(--ws-text); font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
+html[data-workspace-mode='internal'] .ws-fidelity :is(.ws-home-heading > p, .ws-home-week) { color: #66515b; font-size: 13px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-panel { border-color: #e4d7dc; border-radius: 8px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-panel h2 { color: var(--ws-text); font-size: 17px; font-weight: 650; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-panel-count { color: var(--ws-muted); font-size: 12px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-tabs { flex-wrap: wrap; gap: 14px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-tabs button { min-height: 44px; color: var(--ws-secondary); font-size: 13px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-tabs button > span { color: var(--ws-muted); font-size: 12px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-tabs button[aria-pressed='true'] { color: var(--ws-brand-dark); border-color: var(--ws-brand); font-weight: 600; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-list > button { min-height: 46px; font-size: 14px; color: var(--ws-text); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-name { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-order-code { font-size: 14px; font-weight: 550; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-order-customer { font-size: 13px; color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-tag { max-width: 115px; color: var(--ws-secondary); font-size: 12px; padding: 3px 6px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-attention { color: var(--ws-warning); font-size: 13px; font-weight: 650; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-show-more { min-height: 40px; color: var(--ws-brand-dark); font-size: 13px; font-weight: 550; }
+html[data-workspace-mode='internal'] .ws-fidelity :is(.ws-home-module-grid strong, .ws-home-guide-copy strong) { color: var(--ws-text); font-size: 14px; font-weight: 600; line-height: 1.5; }
+html[data-workspace-mode='internal'] .ws-fidelity :is(.ws-home-module-grid small, .ws-home-guide-copy small, .ws-home-stage-grid > div, .ws-home-empty, .ws-home-empty span) { color: var(--ws-muted); font-size: 12px; line-height: 1.6; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-stage-grid { gap: 14px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-module-grid > button { min-height: 72px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-task-list > button:hover { background: var(--ws-brand-soft); }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-home-user-avatar { color: #76561a; background: #fff3c4; font-weight: 600; }
+html[data-workspace-mode='internal'] .ws-fidelity .mint { background: var(--ws-info-soft); color: var(--ws-info); }
+html[data-workspace-mode='internal'] .ws-fidelity .blue { background: #e7f1f6; color: #2f6074; }
+html[data-workspace-mode='internal'] .ws-fidelity .pink { background: #ffead9; color: var(--ws-warning); }
+html[data-workspace-mode='internal'] .ws-fidelity .lavender { background: var(--ws-grape-soft); color: var(--ws-grape); }
+html[data-workspace-mode='internal'] .ws-fidelity .rose { background: #ffe3e9; color: var(--ws-brand-dark); }
+html[data-workspace-mode='internal'] .ws-fidelity .sand { background: #fff3c4; color: #76561a; }
+
+/* Popovers, search, empty states and legacy utility-based management panels. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-filter-rule > label, .dispatch-filter-fields label, .schedule-filter-fields label, .finance-filter-fields label, .case-filter-fields label, .users-filter-fields label, .grant-filter-fields label) { color: var(--ws-secondary); font-size: 13px; font-weight: 500; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-filter-summary, .dispatch-filter-summary, .finance-filter-summary, .case-filter-summary, .schedule-filter-summary, .users-filter-summary, .grant-filter-summary) { font-size: 12px; color: var(--ws-muted); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-filter-summary, .dispatch-filter-summary, .finance-filter-summary, .case-filter-summary, .schedule-filter-summary, .users-filter-summary, .grant-filter-summary) button { font-size: 12px; color: var(--ws-secondary); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-filter-count, .ws-search-categories button > span, .ws-filter-footer > span, .users-toolbar-tools > span, .grant-toolbar > div > span) { color: var(--ws-muted); font-size: 12px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-sort-option, .ws-popover-link, .ws-search-categories button, .ws-search-entry input) { color: var(--ws-secondary); font-size: 14px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-main, .ws-popover, .ws-modal, .ws-drawer) kbd { color: var(--ws-muted); font-size: 12px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-search-escape, .dispatch-table-label, .settings-static-tab > span, .matrix-secondary > span) { color: var(--ws-muted); font-size: 12px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.users-avatar, .grant-user-avatar) { color: var(--ws-brand-dark); background: var(--ws-brand-soft); font-size: 12px; font-weight: 550; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-search-result-copy strong { color: var(--ws-text); font-size: 14px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-search-result-copy small, .ws-search-result-status) { color: var(--ws-muted); font-size: 12px; line-height: 1.5; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-orders-empty, .intake-empty, .dispatch-empty, .finance-empty, .case-empty, .schedule-empty, .users-empty, .grant-empty, .ws-empty, .ws-search-empty) { color: var(--ws-muted); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-orders-empty, .intake-empty, .dispatch-empty, .finance-empty, .case-empty, .schedule-empty, .users-empty, .grant-empty, .ws-empty, .ws-search-empty) :is(h2, strong, p:first-of-type) { color: var(--ws-text); font-size: 15px; font-weight: 600; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-orders-empty, .intake-empty, .dispatch-empty, .finance-empty, .case-empty, .schedule-empty, .users-empty, .grant-empty, .ws-empty, .ws-search-empty) p:last-child { color: var(--ws-muted); font-size: 13px; font-weight: 400; line-height: 1.6; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-section-heading h2 { font-size: 20px; font-weight: 650; }
+html[data-workspace-mode='internal'] .workspace-theme .ws-section-heading p { color: var(--ws-secondary); font-size: 14px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-section-heading { display: block; padding-block: 20px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-section-heading > div { min-height: 54px; padding-right: 380px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-section-heading h2 { color: var(--ws-text); font-size: 24px; line-height: 1.3; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-section-heading > .ws-action { margin-top: 16px; }
+html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-card :is(.ws-list-row, label:not(.ws-field)) { font-size: 14px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(.text-ink\/30, .text-ink\/35, .text-ink\/40, .text-ink\/45, .text-ink\/50, .text-ink\/60) { color: var(--ws-muted); }
+html[data-workspace-mode='internal'] .workspace-theme :is(.text-\[10px\], .text-\[11px\], .text-xs) { font-size: 12px; }
+
+@media (max-width: 1100px) {
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-home-panels { grid-template-columns: minmax(0, 1fr); }
+  html[data-workspace-mode='internal'] .prototype-toolbar-internal > div:last-child label > span { display: none; }
+}
+@media (max-width: 1023px), (any-pointer: coarse) {
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-sidebar-navigation { --ws-sidebar-row-height: 44px; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-action, .ws-filter-button, .ws-orders-group-button, .users-secondary, .grant-secondary, .matrix-secondary, .matrix-primary, .matrix-add-button, .dispatch-row-action, .finance-row-action, .case-row-action, .schedule-row-action, .grant-row-edit, .ws-popover-primary, .settings-row-link, .settings-row-actions button, .settings-sort) { min-height: 44px; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-main, .ws-modal, .ws-drawer, .ws-workspace .ws-column .pd-task-actions) .ws-action { min-height: 44px; }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-project-list .pd-task-actions > .ws-action { min-height: 44px; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-quick-filters, .finance-quick-filters, .settings-quick, .ws-filter-quick) button { min-height: 44px; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-search-box, .ws-project-search-input, .settings-search, .finance-search, .case-search, .dispatch-search, .schedule-search, .users-search, .grant-search, .matrix-search) { min-height: 44px; }
+  html[data-workspace-mode='internal'] .ws-fidelity :is(.ws-topbar select, .ws-mode-switch) { min-height: 44px; }
+}
+@media (max-width: 1023px) {
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-section-heading > div { min-height: 0; padding-right: 0; }
+}
+@media (max-width: 640px) {
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-controls { gap: 6px; }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-topbar select { width: 120px; max-width: 120px; padding-inline: 6px; }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-mode-switch { gap: 5px; padding-inline: 6px; font-size: 12px; }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-project-heading h1 { font-size: 23px; }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-home-heading h1 { font-size: 25px; }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-home-module-grid { grid-template-columns: minmax(0, 1fr); }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-column { flex-basis: min(320px, calc(100vw - 48px)); width: min(320px, calc(100vw - 48px)); }
+  html[data-workspace-mode='internal'] .workspace-theme .settings-summary strong { font-size: 23px; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.settings-policy-row summary, .ws-modal-footer) { flex-wrap: wrap; }
+  html[data-workspace-mode='internal'] .workspace-theme .settings-policy-value { align-items: flex-start; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.finance-match-comparison, .intake-count-row) { grid-template-columns: minmax(0, 1fr); }
+  html[data-workspace-mode='internal'] .workspace-theme .ws-search-result-status { max-width: 90px; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-modal, .ws-drawer) .ws-field :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { font-size: 16px; }
+}

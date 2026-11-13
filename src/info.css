@@ -1,0 +1,49 @@
+.info-page .page-body.page-narrow{display:block;max-width:760px;padding-top:20px;padding-bottom:24px}
+.info-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:750;letter-spacing:.12em;color:var(--color-brand)}
+.install-content{display:grid;gap:26px}
+.install-hero{overflow:hidden;border-radius:24px;background:#f7f3e9}
+.install-art{height:210px;position:relative;display:flex;align-items:center;justify-content:center;background:#eee8da;overflow:hidden}
+.install-orbit{position:absolute;width:245px;height:245px;border:1px solid #d6cbb3;border-radius:50%;transform:translate(60px,25px)}
+.install-orbit:after{content:'';position:absolute;inset:25px;border:1px solid #d6cbb3;border-radius:50%}
+.install-folded{position:absolute;width:210px;height:210px;object-fit:contain;left:calc(50% - 25px);top:14px;transform:rotate(-9deg)}
+.install-app-icon{position:relative;width:94px;height:94px;display:grid;place-items:center;background:white;border-radius:24px;transform:translate(-64px,-8px) rotate(-8deg);box-shadow:0 14px 32px #39290b15;border:1px solid #fff}
+.install-app-icon .brand-logo{width:63px;height:63px}.install-app-icon img{width:63px;height:63px}
+.install-art-label{position:absolute;bottom:26px;left:calc(50% - 116px);display:flex;align-items:center;gap:6px;background:white;padding:8px 12px;box-shadow:0 5px 18px #39290b08;border-radius:20px;font-size:11px;font-weight:700;transform:rotate(-5deg)}
+.install-art-label svg{color:var(--color-brand)}
+.install-hero-copy{position:relative;padding:26px 24px 28px;border-radius:40% 8% 0 0;background:#f7f3e9;margin-top:-18px}
+.install-hero h2{font-size:29px;font-weight:800;letter-spacing:-.045em;line-height:1.16;white-space:pre-line;margin:10px 0 12px;color:var(--color-ink)}
+.install-hero-copy>p{font-size:14px;line-height:1.65;color:var(--customer-secondary);max-width:380px}
+.install-state{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:11px;font-weight:650;padding:7px 10px;border:1px solid #ddd5c5;border-radius:20px;background:#ffffff80}
+.install-state[data-installed=true]{background:var(--color-brand-soft);border-color:transparent;color:var(--color-brand)}
+.install-benefit-section>h3,.install-guide-heading h3{font-size:17px;font-weight:750;letter-spacing:-.02em;margin-bottom:14px}
+.install-page .install-benefits{gap:0}
+.install-page .install-benefits li{border:0;border-radius:0;padding:15px 0;gap:14px;align-items:center}
+.install-page .install-benefits li+li{border-top:1px solid var(--customer-separator)}
+.install-benefits li>span{flex-shrink:0;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--customer-tile)}
+.install-page .install-benefits .lucide{margin:0}.install-benefits h4{font-size:14px;font-weight:700}.install-benefits p{font-size:13px;line-height:1.55;color:var(--customer-secondary);margin-top:4px}
+.install-page .install-manual{padding:20px;border-radius:20px;background:#fafafa;border-color:var(--customer-separator);scroll-margin-top:20px}
+.install-guide-heading h3{margin:7px 0}.install-guide-heading p{font-size:13px;line-height:1.55;color:var(--customer-secondary)}
+.install-platforms{display:flex;gap:4px;padding:4px;border:1px solid var(--customer-separator);border-radius:999px;background:white;margin:18px 0}
+.install-platforms button{min-height:44px;display:flex;justify-content:center;align-items:center;gap:5px;flex:1;font-size:12px;border-radius:999px}
+.install-platforms button[aria-pressed=true]{background:var(--color-ink);color:white;font-weight:650}
+.install-instructions h4{font-size:13px;font-weight:750}.install-page .install-manual ol{list-style:none;padding:0;margin-top:14px;gap:14px}
+.install-manual li{display:flex;gap:11px;align-items:flex-start}.install-manual li>span{display:grid;place-items:center;background:white;border:1px solid var(--customer-separator);width:25px;height:25px;flex-shrink:0;border-radius:50%;font-size:11px;font-weight:700;color:var(--color-ink)}
+.install-manual li p{padding-top:2px;font-size:13px;line-height:1.6}.install-manual li p svg{display:inline;vertical-align:middle;margin-left:6px;color:var(--color-brand)}
+.install-browser-note{display:flex;align-items:flex-start;gap:7px;margin-top:20px;padding-top:15px;border-top:1px solid var(--customer-separator);font-size:11px;line-height:1.65;color:var(--customer-secondary)}.install-browser-note svg{flex-shrink:0;margin-top:2px}
+.install-data-note{font-size:11px;line-height:1.7;color:var(--customer-secondary)}
+.install-action{position:sticky;bottom:0;z-index:2;background:white;padding:14px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--customer-separator)}
+.install-action>p:empty{display:none}.install-action>p{font-size:12px;line-height:1.6;color:var(--customer-secondary);margin-bottom:12px}.install-action .customer-button{border-radius:999px;font-size:15px}
+.install-guide-link{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;font-size:12px;font-weight:650;margin-top:3px}.install-complete{display:flex;gap:9px;justify-content:center;align-items:center;min-height:48px;background:var(--color-brand-soft);color:var(--color-brand);border-radius:999px;font-size:14px;font-weight:700}
+.legal-content{display:grid;gap:20px}.legal-intro{padding:6px 0 4px}.legal-intro h2{font-size:26px;font-weight:800;line-height:1.25;letter-spacing:-.035em;margin:11px 0}.legal-intro>p{font-size:14px;line-height:1.65;color:var(--customer-secondary)}
+.legal-tabs{display:flex;border-bottom:1px solid var(--customer-separator);gap:20px}.legal-tabs button{display:flex;gap:7px;align-items:center;justify-content:center;min-height:48px;flex:1;border-bottom:2px solid transparent;color:var(--customer-secondary);font-size:13px;font-weight:650}.legal-tabs button[aria-selected=true]{border-color:var(--color-brand);color:var(--color-brand)}
+.legal-summary{display:flex;gap:12px;padding:16px;background:#f7f3e9;border-radius:16px;margin-bottom:24px}.legal-summary-icon{flex-shrink:0;color:var(--color-brand);margin-top:2px}.legal-summary h3{font-size:14px;font-weight:750;margin-bottom:5px}.legal-summary p{font-size:12px;line-height:1.7;color:var(--customer-secondary)}
+.legal-document-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.legal-document-title h3{font-size:16px;font-weight:750}.legal-document-title>span{font-size:11px;color:var(--customer-secondary);white-space:nowrap}
+.legal-content .terms-list{border:0;border-radius:0;gap:9px;overflow:visible}.legal-content .terms-item{border:1px solid var(--customer-separator);border-radius:10px;overflow:hidden}.legal-content .terms-item+.terms-item{border-top:1px solid var(--customer-separator)}
+.legal-content .terms-button{background:#f7f7f7;font-size:13px;font-weight:550;min-height:54px;padding:12px;gap:10px}.legal-content .terms-button>.legal-topic-number{flex:0;font-size:10px;color:var(--customer-secondary);min-width:18px;font-weight:600}.legal-content .terms-item[data-open=true] .terms-button{background:#f2eee5;color:var(--color-ink)}
+.legal-content .terms-text{padding:15px 16px;font-size:13px;line-height:1.8}.legal-content .terms-text p+p{margin-top:12px}.terms-text[hidden]{display:none}
+.legal-draft{font-size:11px;line-height:1.8;color:var(--customer-secondary)}.legal-draft>span{display:inline-block;padding:2px 7px;background:var(--customer-tile);border-radius:5px;font-weight:650;margin-right:4px;color:var(--color-ink)}
+.legal-related{border-top:1px solid var(--customer-separator);padding-top:4px}.legal-related button{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-height:60px}.legal-related button>span{flex:1;font-size:13px}.legal-related strong{display:block;font-size:13px;font-weight:650}.legal-related small{display:block;margin-top:3px;font-size:12px;color:var(--customer-secondary)}.legal-related button>svg:last-child{color:var(--customer-secondary)}
+.legal-compact{gap:16px}.legal-compact .legal-summary{margin-bottom:18px}
+.info-page button:focus-visible,.legal-content button:focus-visible{outline:2px solid var(--color-brand);outline-offset:3px}.install-manual:focus-visible{outline:2px solid var(--color-brand);outline-offset:4px}
+@media(min-width:640px){.install-hero-copy{padding:28px}.legal-content .terms-button{font-size:14px;padding:14px 16px}.install-page .install-manual{padding:24px}.install-platforms{max-width:390px}}
+@media(max-width:359px){.install-hero h2{font-size:25px}.install-hero-copy{padding:24px 20px}.legal-intro h2{font-size:23px}.install-page .install-manual{padding:16px}.install-platforms button{font-size:11px;gap:4px}.legal-tabs{gap:8px}.legal-tabs button{font-size:12px}}

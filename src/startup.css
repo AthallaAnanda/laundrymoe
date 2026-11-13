@@ -1,0 +1,12 @@
+html[data-starting], html[data-starting] body { margin: 0; background: #e60023 !important; }
+html[data-starting] body { overflow: hidden; }
+#startup-splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #e60023; }
+.startup-logo { box-sizing: border-box; display: grid; place-items: center; width: min(90%,440px); padding: 24px 22px; background: #3b1b22; clip-path: polygon(0 17%,34% 0,97% 12%,100% 86%,5% 100%); }
+.startup-logo > svg { display: block; width: 100%; height: auto; animation: startup-breathe 2.4s ease-in-out infinite; }
+.startup-dots { position: absolute; bottom: max(64px,env(safe-area-inset-bottom)); display: flex; gap: 12px; }
+.startup-dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: white; animation: startup-dot 1050ms ease-in-out infinite; }
+.startup-dots i:nth-child(2) { animation-delay: 175ms; }
+.startup-dots i:nth-child(3) { background: #ffd21a; animation-delay: 350ms; }
+@keyframes startup-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+@keyframes startup-dot { 0%,70%,100% { transform: translateY(0); opacity: .55; } 35% { transform: translateY(-7px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .startup-logo > svg, .startup-dots i { animation: none; transform: none; } }

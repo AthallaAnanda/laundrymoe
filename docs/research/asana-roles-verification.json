@@ -1,0 +1,116 @@
+[
+  {
+    "label": "roles-1440",
+    "x": 250,
+    "y": 249,
+    "width": 1190,
+    "height": 689,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false,
+    "ownOverflow": false
+  },
+  {
+    "label": "roles-1024",
+    "x": 250,
+    "y": 259,
+    "width": 774,
+    "height": 447,
+    "viewportWidth": 1024,
+    "viewportHeight": 768,
+    "pageOverflow": false,
+    "ownOverflow": true
+  },
+  {
+    "label": "roles-768",
+    "x": 0,
+    "y": 307,
+    "width": 768,
+    "height": 655,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false,
+    "ownOverflow": true
+  },
+  {
+    "label": "roles-390",
+    "x": 0,
+    "y": 414,
+    "width": 390,
+    "height": 368,
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "pageOverflow": false,
+    "ownOverflow": true
+  },
+  {
+    "label": "roles-1280",
+    "x": 250,
+    "y": 249,
+    "width": 1030,
+    "height": 289,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false,
+    "ownOverflow": true
+  },
+  {
+    "label": "permission-editor-1440",
+    "x": 200,
+    "y": 90,
+    "width": 1040,
+    "height": 820,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false,
+    "ownOverflow": false
+  },
+  {
+    "label": "permission-editor-1024",
+    "x": 32,
+    "y": 32,
+    "width": 960,
+    "height": 704,
+    "viewportWidth": 1024,
+    "viewportHeight": 768,
+    "pageOverflow": false,
+    "ownOverflow": false
+  },
+  {
+    "label": "permission-editor-768",
+    "x": 32,
+    "y": 102,
+    "width": 704,
+    "height": 820,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false,
+    "ownOverflow": false
+  },
+  {
+    "label": "permission-editor-390",
+    "x": 16,
+    "y": 16,
+    "width": 358,
+    "height": 812,
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "pageOverflow": false,
+    "ownOverflow": false
+  },
+  {
+    "label": "permission-editor-1280",
+    "x": 120,
+    "y": 16,
+    "width": 1040,
+    "height": 568,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false,
+    "ownOverflow": false
+  },
+  {
+    "flow": "list tabs/search/filter/sort, scoped usage, create/duplicate/rename, cross-module dependency locks and bulk selection, changes preview, archive/restore, stale reload, last-admin protection, read-only and limited global delegation, persistence",
+    "browserErrors": []
+  }
+]

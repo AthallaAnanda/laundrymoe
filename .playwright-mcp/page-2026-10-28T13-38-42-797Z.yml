@@ -1,0 +1,141 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]: PROTOTYPE
+    - button "Cari pekerjaan atau modul" [ref=e8] [cursor=pointer]:
+      - generic [ref=e19]: Cari di LaundryMoe
+      - generic [ref=e20]: ⌘ K
+    - generic [ref=e12]:
+      - generic [ref=e13]:
+        - generic [ref=e14]: Pratinjau akun
+        - combobox "Pilih akun prototype" [ref=e15]:
+          - option "Pelanggan"
+          - option "Dina Safitri" [selected]
+          - option "Bima Putra"
+          - option "Andi Prasetyo"
+          - option "Sari Wulandari"
+          - option "Nadia Rahma"
+          - option "Satria"
+      - button "Reset demo" [ref=e16] [cursor=pointer]
+  - generic [ref=e403]:
+    - complementary "Menu workspace" [ref=e405]:
+      - generic [ref=e406]:
+        - button "Ciutkan sidebar" [expanded] [ref=e407] [cursor=pointer]
+        - img "LaundryMoe" [ref=e412]
+      - button "Cari pekerjaan" [ref=e413] [cursor=pointer]:
+        - generic [ref=e418]: ⌘ K
+      - navigation "Navigasi workspace" [ref=e420]:
+        - generic [ref=e421]:
+          - button "Beranda tim" [ref=e422] [cursor=pointer]
+          - button "Tugas saya" [ref=e429] [cursor=pointer]
+          - button "Butuh perhatian" [ref=e434] [cursor=pointer]:
+            - generic [aria-hidden] [ref=e439]: "8"
+        - region [ref=e440]:
+          - heading "Operasional" [level=2] [ref=e441]
+          - generic [ref=e442]:
+            - button "Perjalanan pesanan" [ref=e443] [cursor=pointer]
+            - button "Semua pesanan" [ref=e448] [cursor=pointer]
+            - button "Penerimaan & inspeksi" [ref=e454] [cursor=pointer]
+            - button "Produksi & QC" [ref=e460] [cursor=pointer]
+        - region [ref=e467]:
+          - heading "Jemput & antar" [level=2] [ref=e468]
+          - generic [ref=e469]:
+            - button "Jadwal & kapasitas" [ref=e470] [cursor=pointer]
+            - button "Rute & pengantaran" [ref=e475] [cursor=pointer]
+        - region [ref=e483]:
+          - heading "Layanan & keuangan" [level=2] [ref=e484]
+          - generic [ref=e485]:
+            - button "Pembayaran & rekonsiliasi" [ref=e486] [cursor=pointer]
+            - button "Bantuan & laporan" [ref=e492] [cursor=pointer]
+            - button "Klaim & refund" [ref=e502] [cursor=pointer]
+        - region [ref=e508]:
+          - heading "Pengguna & akses" [level=2] [ref=e509]
+          - generic [ref=e510]:
+            - button "Pengguna" [ref=e511] [cursor=pointer]
+            - button "Role & permission" [ref=e519] [cursor=pointer]
+            - button "Penugasan akses" [ref=e525] [cursor=pointer]
+            - button "Izin efektif" [ref=e533] [cursor=pointer]
+        - region [ref=e539]:
+          - heading "Laporan & sistem" [level=2] [ref=e540]
+          - generic [ref=e541]:
+            - button "Laporan" [ref=e542] [cursor=pointer]
+            - button "Audit aktivitas" [ref=e548] [cursor=pointer]
+      - generic [ref=e556]:
+        - button "Sisi pelanggan" [ref=e557] [cursor=pointer]
+        - generic [ref=e561]:
+          - generic [ref=e562]: DS
+          - generic [ref=e563]:
+            - paragraph [ref=e564]: Dina Safitri
+            - paragraph [ref=e565]: Akses sesuai penugasan
+    - generic [ref=e566]:
+      - banner:
+        - generic [ref=e567]:
+          - combobox "Cabang aktif" [ref=e568]:
+            - option "Surabaya Pusat" [selected]
+          - button "Buka pekerjaan yang perlu perhatian" [ref=e569] [cursor=pointer]
+          - generic [ref=e573]: DS
+      - main [ref=e574]:
+        - generic [ref=e575]:
+          - generic [ref=e582]:
+            - heading "Penerimaan & inspeksi" [level=1] [ref=e583]
+            - paragraph [ref=e584]: 1 dibawa driver, 1 siap diperiksa, 0 tertahan
+          - generic [ref=e585]:
+            - group "Tampilan penerimaan dan inspeksi" [ref=e586]:
+              - button "Dibawa driver" [ref=e587] [cursor=pointer]:
+                - text: Dibawa driver
+                - generic [aria-hidden] [ref=e588]: "1"
+              - button "Siap diperiksa" [pressed] [ref=e589] [cursor=pointer]:
+                - text: Siap diperiksa
+                - generic [aria-hidden] [ref=e590]: "1"
+              - button "Tertahan" [ref=e591] [cursor=pointer]:
+                - text: Tertahan
+                - generic [aria-hidden] [ref=e592]: "0"
+              - button "Harga final" [ref=e593] [cursor=pointer]:
+                - text: Harga final
+                - generic [aria-hidden] [ref=e594]: "13"
+            - generic [ref=e595]: Diterima cabang → inspeksi → harga final
+          - generic [ref=e596]:
+            - group "Filter cepat pekerjaan" [ref=e597]:
+              - button "Semua" [pressed] [ref=e598] [cursor=pointer]
+              - button "Selisih kantong" [ref=e599] [cursor=pointer]
+            - generic [ref=e600]:
+              - button "Cari dalam tampilan" [ref=e602] [cursor=pointer]
+              - button "Filter" [ref=e606] [cursor=pointer]
+              - button "Urutkan pekerjaan" [ref=e609] [cursor=pointer]: Urutkan
+          - generic: 1 hasil
+          - region "Daftar penerimaan dan inspeksi" [ref=e613]:
+            - table "Daftar penerimaan dan inspeksi" [ref=e614]:
+              - rowgroup [ref=e623]:
+                - row [ref=e624]:
+                  - columnheader "Pesanan / pelanggan" [ref=e625]
+                  - columnheader "Layanan" [ref=e626]
+                  - columnheader "Kantong" [ref=e627]
+                  - columnheader "Pemeriksaan" [ref=e628]
+                  - columnheader "Posisi barang" [ref=e629]
+                  - columnheader "Tagihan" [ref=e630]
+                  - columnheader "Langkah berikutnya" [ref=e631]
+              - rowgroup [ref=e632]:
+                - row [ref=e633] [cursor=pointer]:
+                  - cell [ref=e634]:
+                    - button "Buka LM-261028-0304" [ref=e635]:
+                      - generic [ref=e637]:
+                        - strong [ref=e638]: LM-261028-0304
+                        - generic [ref=e639]: Rina Pratiwi
+                  - cell "Bed Cover" [ref=e640]
+                  - cell "2 kantong tercatat Fisik belum tercatat" [ref=e642]:
+                    - generic [ref=e643]:
+                      - generic [ref=e644]: 2 kantong tercatat
+                      - generic [ref=e645]: Fisik belum tercatat
+                  - cell "Siap diperiksa" [ref=e646]:
+                    - generic "Siap diperiksa" [ref=e649]
+                  - cell "Cabang" [ref=e651]
+                  - cell "Rp75.000 Estimasi" [ref=e654]:
+                    - generic [ref=e655]:
+                      - generic [ref=e656]: Rp75.000
+                      - generic [ref=e657]: Estimasi
+                  - cell [ref=e658]:
+                    - generic [ref=e659]:
+                      - button "Lihat detail" [active] [ref=e660]
+                      - button "Label" [ref=e661]
+          - generic [ref=e666]:
+            - generic [ref=e667]: 1 pesanan ditampilkan
+            - generic [ref=e668]: Driver menyerahkan → cabang memeriksa → invoice final

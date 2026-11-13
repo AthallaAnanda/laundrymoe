@@ -1,0 +1,44 @@
+.ws-orders-tabs { display: flex; flex-shrink: 0; align-items: center; gap: 24px; min-height: 44px; }
+.ws-orders-tabs button { position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 1px; color: #868d99; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.ws-orders-tabs button > span { color: #a1a7b2; font-size: 11px; font-weight: 400; }
+.ws-orders-tabs button[aria-pressed='true'] { color: #c40027; }
+.ws-orders-tabs button[aria-pressed='true']::after { content: ''; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #e60023; }
+.ws-orders-tabs button[aria-pressed='true'] > span { color: #df869b; }
+.ws-orders-group-button { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 5px 8px; border-radius: 5px; color: #8a919f; font-size: 12px; white-space: nowrap; }
+.ws-orders-group-button:hover { color: #626c7e; background: #f5f5f7; }
+.ws-orders-group-button[data-active='true'] { color: #c70029; background: #fff3f6; }
+.ws-fidelity .ws-orders-workspace .ws-project-list { min-width: var(--orders-table-width); }
+.ws-fidelity .ws-orders-workspace .ws-project-list td { height: 70px; padding: 12px; font-size: 12px; }
+.ws-fidelity .ws-orders-workspace .ws-project-list tbody tr:not(.ws-list-group-heading) { cursor: pointer; }
+.ws-fidelity .ws-orders-workspace .ws-project-list thead th:first-child { position: sticky; left: 0; z-index: 3; background: #fff; box-shadow: 1px 0 0 #eeeff2; }
+.ws-fidelity .ws-orders-workspace .ws-project-list tbody tr:not(.ws-list-group-heading) > td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #eeeff2; }
+.ws-fidelity .ws-orders-workspace .ws-project-list tbody tr:not(.ws-list-group-heading):hover > td:first-child { background: #faf9fb; }
+.ws-fidelity .ws-orders-workspace .ws-project-list tbody tr[data-selected='true'] > td:first-child { background: #fff3f7; }
+.ws-fidelity .ws-orders-workspace .ws-list-group-heading button { position: sticky; left: 0; width: max-content; max-width: 100%; padding-right: 12px; }
+.ws-fidelity .ws-orders-workspace .ws-orders-identity { align-items: flex-start; }
+.ws-fidelity .ws-orders-workspace .ws-orders-identity .ws-list-task-text > strong { font-size: 13px; font-weight: 500; letter-spacing: -.01em; }
+.ws-fidelity .ws-orders-workspace .ws-orders-identity:hover .ws-list-task-text > strong { color: #c50028; }
+.ws-fidelity .ws-orders-workspace .ws-orders-identity .ws-list-task-text > small { color: #929aa7; font-size: 12px; }
+.ws-orders-service { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #707988; font-size: 12px; line-height: 19px; }
+.ws-orders-subtle { color: #a0a6b2; font-size: 11px; line-height: 17px; }
+.ws-orders-amount { color: #6b7484; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ws-orders-footer { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; margin-inline: -22px; padding: 10px 22px; border-top: 1px solid #eceef1; color: #a0a7b3; background: #fff; font-size: 11px; }
+.ws-orders-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 140px; padding: 24px; color: #b1b6c0; text-align: center; }
+.workspace-theme .ws-orders-empty h2 { color: #717b8b; font-size: 15px; font-weight: 500; }
+.ws-orders-empty p { max-width: 350px; color: #a1a8b4; font-size: 12px; line-height: 19px; }
+@media (max-width: 1100px) {
+  .ws-fidelity .ws-orders-workspace .ws-orders-viewbar { flex-wrap: wrap; gap: 4px 12px; }
+}
+@media (max-width: 1023px), (any-pointer: coarse) {
+  .ws-orders-group-button { min-height: 44px; }
+  .ws-fidelity .ws-orders-workspace .ws-orders-identity { align-items: center; min-height: 44px; }
+}
+@media (max-width: 900px) {
+  .ws-orders-footer { margin-inline: -16px; padding-inline: 16px; }
+}
+@media (max-width: 600px) {
+  .ws-orders-tabs { gap: 16px; }
+  .ws-orders-tabs button { gap: 4px; font-size: 12px; }
+  .ws-orders-group-button { padding-left: 0; }
+  .ws-orders-footer > span:last-child { display: none; }
+}

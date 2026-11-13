@@ -1,0 +1,14 @@
+# Catalog and order presentation specification
+Targets: Services.tsx, ServiceDetail.tsx, Orders.tsx, OrderDetail.tsx and ReceiptSheet.tsx, PaySheet.tsx, Fulfillment.tsx, OrderProgress.tsx. Interaction: preserve existing state/callbacks and all pricing/fulfillment guards.
+Use shared TopBar/Button/Sheet/StatusPill; existing ServiceArt and illustration exports will use generated icons. Root .customer-page; content .page-body. Main font Manrope 14px with 20px sections, 28px titles, weight700; colors #CC291F/#18232D/#F0F3F1/white. Cards24px, panels32px, buttons20px radius >=48px. Gentle shadow, dashed ticket dividers. Remove cartoon badges/rotations and hard shadows. Existing fields/states/messages remain.
+Services: white search in red header; rounded category controls; cards show icon, name, duration, price/unit. .page-grid =1/2/3 columns at <768/768/1024. Ensure narrow widths handle long prices and text. Keep search/filter empty state.
+Orders: active/history tabs, .page-grid at 1/2 columns; ticket cards for active and completed/cancelled states, status visible alongside progress; amount may be "Belum ditimbang". Preserve all filters and reorder routing.
+Service detail: two-column >=1024 (main narrative, white booking summary). Keep quantity constraints and booking arguments. Footer uses .action-dock; side CTA on desktop. Mobile keep one column.
+Order detail: .detail-layout >=1024 with .detail-main and .detail-aside; timeline/info in main, pricing/payment/next-action summary beside. Move structure only where safe. Preserve every action/sheet/exception/state including claim deadlines, price approval/rejection, payment verification, delivery and pickup.
+ReceiptSheet: ticket appearance; downloaded HTML uses new red/ink/logo with meaningful spacing and dashed divider, safe escaping retained. Pay/Fulfillment sheets keep original validation; shared Sheet provides responsive modal behavior. OrderProgress thin quiet lines with visible active/completed semantics.
+Focus and clickable controls >=44px, transition200ms, reduced motion inherited. Decorative generated art has empty alt. No fake QR/wallet/integrations.
+Validate npx tsc --noEmit; report any pre-existing errors separately. Edit only listed files. Shared CSS/foundation handled by root.
+
+Catalog density refinement: service cards use a 64px icon beside the title and tagline, with a compact footer combining duration and price. Padding is 16px, gaps are 12px, corners are 20px, and the responsive catalog uses one/two/three columns. No extra vertical spacer or arrow action is used.
+
+Current tracking and billing override: five focused phases, final invoice after inspection without approval, parallel DOKU payment during care, and a 24-hour deadline after readiness. See ../../api/PAYMENTS.md. Approval/rejection sheets and manual payment verification are removed for new orders.

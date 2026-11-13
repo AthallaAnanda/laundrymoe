@@ -1,0 +1,37 @@
+.customer-app .help-page { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+.help-heading { margin-bottom: 16px; font-size: 22px; font-weight: 650; letter-spacing: -.025em; line-height: 1.35; }
+.help-search { margin-bottom: 20px; }
+.help-search .icon-button { border: 0; width: 44px; background: transparent; }
+.help-search input::-webkit-search-cancel-button { display: none; }
+.help-shortcuts { padding: 4px 14px; border-radius: 12px; background: var(--color-brand-soft); }
+.help-shortcuts > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; text-align: left; font-size: 15px; }
+.help-shortcuts > button + button { border-top: 1px solid rgb(217 45 32 / .1); }
+.help-shortcuts > button > span { flex: 1; }
+.help-shortcuts svg { flex-shrink: 0; }
+.help-shortcuts svg:first-child { color: var(--color-brand); }
+.help-shortcuts svg:last-child { color: var(--customer-secondary); }
+.help-topics { margin-top: 24px; }
+.help-topics > h2 { margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+.help-topic-row, .help-contact-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 78px; padding: 14px 0; text-align: left; border-bottom: 1px solid var(--customer-separator); }
+.help-topic-row > span, .help-contact-link > span { flex: 1; min-width: 0; }
+.help-topic-row strong, .help-contact-link strong { display: block; font-size: 15px; line-height: 1.45; font-weight: 500; }
+.help-topic-row span > span, .help-contact-link span > span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--customer-secondary); }
+.help-topic-row svg, .help-contact-link svg { flex-shrink: 0; }
+.help-topic-row svg:last-child, .help-contact-link svg:last-child { color: var(--customer-secondary); }
+.help-contact { margin-top: 24px; }
+.help-contact-link { border: 0; padding: 12px 14px; background: var(--customer-tile); border-radius: 12px; }
+.help-contact > p { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--customer-secondary); }
+.help-result-count { margin-bottom: 8px; font-size: 14px; color: var(--customer-secondary); }
+.help-answer { border-bottom: 1px solid var(--customer-separator); }
+.help-question { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 16px 0; text-align: left; }
+.help-question > span { flex: 1; min-width: 0; }
+.help-question strong { display: block; font-size: 15px; line-height: 1.55; font-weight: 600; }
+.help-question > svg { flex-shrink: 0; color: var(--customer-secondary); transition: transform .16s; }
+.help-question > svg.is-open { transform: rotate(180deg); }
+.help-answer-topic { display: block; margin-bottom: 4px; font-size: 12px; color: var(--customer-secondary); }
+.help-answer-body { padding-bottom: 16px; }
+.help-answer-body p { font-size: 15px; line-height: 1.7; color: var(--customer-secondary); }
+.help-answer-body .text-action { margin-top: 8px; text-align: left; }
+.help-empty p { margin-top: 16px; font-size: 15px; line-height: 1.65; color: var(--customer-secondary); }
+.help-topic-row:focus-visible, .help-question:focus-visible { border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .help-question > svg { transition: none; } }

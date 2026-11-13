@@ -1,0 +1,16 @@
+{
+  "geometry": {
+    "chrome": 44,
+    "sidebar": 232,
+    "boardTop": 217,
+    "cardTop": 261,
+    "cardHeight": 111
+  },
+  "checks": [
+    "Desktop proportions: chrome 44px, sidebar 232px, board starts 217px, first card 111px high",
+    "Desktop detail is nonmodal, keeps list/board visible and permits selecting another authorized order; grouped list sections collapse",
+    "Global search and Ctrl+K navigate only permitted modules and scoped orders",
+    "Tablet/mobile layouts fit; compact desktop styling expands touch controls and detail retains modal behavior"
+  ],
+  "errors": []
+}

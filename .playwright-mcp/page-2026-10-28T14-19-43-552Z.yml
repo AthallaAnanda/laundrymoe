@@ -1,0 +1,209 @@
+- generic [ref=f3e3]:
+  - generic [ref=f3e4]:
+    - generic [ref=f3e5]: PROTOTYPE
+    - button "Cari pekerjaan atau modul" [ref=f3e7] [cursor=pointer]:
+      - generic [ref=f3e159]: Cari di LaundryMoe
+      - generic [ref=f3e160]: ⌘ K
+    - generic [ref=f3e11]:
+      - generic [ref=f3e12]:
+        - generic [ref=f3e161]: Pratinjau akun
+        - combobox "Pilih akun prototype" [ref=f3e13]:
+          - option "Pelanggan"
+          - option "Dina Safitri" [selected]
+          - option "Bima Putra"
+          - option "Andi Prasetyo"
+          - option "Sari Wulandari"
+          - option "Nadia Rahma"
+          - option "Satria"
+      - button "Reset demo" [ref=f3e14] [cursor=pointer]
+  - generic [ref=f3e162]:
+    - complementary "Menu workspace" [ref=f3e164]:
+      - generic [ref=f3e165]:
+        - button "Ciutkan sidebar" [expanded] [ref=f3e166] [cursor=pointer]
+        - img "LaundryMoe" [ref=f3e171]
+      - button "Cari pekerjaan" [ref=f3e172] [cursor=pointer]:
+        - generic [ref=f3e177]: ⌘ K
+      - navigation "Navigasi workspace" [ref=f3e179]:
+        - generic [ref=f3e180]:
+          - button "Beranda tim" [ref=f3e181] [cursor=pointer]
+          - button "Tugas saya" [ref=f3e188] [cursor=pointer]
+          - button "Butuh perhatian" [ref=f3e193] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e198]: "8"
+        - region [ref=f3e199]:
+          - heading "Operasional" [level=2] [ref=f3e200]
+          - generic [ref=f3e201]:
+            - button "Perjalanan pesanan" [ref=f3e202] [cursor=pointer]
+            - button "Semua pesanan" [ref=f3e207] [cursor=pointer]
+            - button "Penerimaan & inspeksi" [ref=f3e213] [cursor=pointer]
+            - button "Produksi & QC" [ref=f3e219] [cursor=pointer]
+        - region [ref=f3e226]:
+          - heading "Jemput & antar" [level=2] [ref=f3e227]
+          - generic [ref=f3e228]:
+            - button "Jadwal & kapasitas" [ref=f3e229] [cursor=pointer]
+            - button "Rute & pengantaran" [ref=f3e234] [cursor=pointer]
+        - region [ref=f3e242]:
+          - heading "Layanan & keuangan" [level=2] [ref=f3e243]
+          - generic [ref=f3e244]:
+            - button "Pembayaran & rekonsiliasi" [ref=f3e245] [cursor=pointer]
+            - button "Bantuan & laporan" [ref=f3e251] [cursor=pointer]
+            - button "Klaim & refund" [ref=f3e261] [cursor=pointer]
+        - region [ref=f3e267]:
+          - heading "Pengguna & akses" [level=2] [ref=f3e268]
+          - generic [ref=f3e269]:
+            - button "Pengguna" [ref=f3e270] [cursor=pointer]
+            - button "Role & permission" [ref=f3e278] [cursor=pointer]
+            - button "Penugasan akses" [ref=f3e284] [cursor=pointer]
+            - button "Izin efektif" [ref=f3e292] [cursor=pointer]
+        - region [ref=f3e298]:
+          - heading "Laporan & sistem" [level=2] [ref=f3e299]
+          - generic [ref=f3e300]:
+            - button "Laporan" [ref=f3e301] [cursor=pointer]
+            - button "Audit aktivitas" [ref=f3e307] [cursor=pointer]
+      - generic [ref=f3e315]:
+        - button "Sisi pelanggan" [ref=f3e316] [cursor=pointer]
+        - generic [ref=f3e320]:
+          - generic [ref=f3e321]: DS
+          - generic [ref=f3e322]:
+            - paragraph [ref=f3e323]: Dina Safitri
+            - paragraph [ref=f3e324]: Akses sesuai penugasan
+    - generic [ref=f3e325]:
+      - banner:
+        - generic [ref=f3e326]:
+          - combobox "Cabang aktif" [ref=f3e327]:
+            - option "Surabaya Pusat" [selected]
+          - button "Buka pekerjaan yang perlu perhatian" [ref=f3e328] [cursor=pointer]
+          - generic [ref=f3e332]: DS
+      - main [ref=f3e333]:
+        - generic [ref=f3e334]:
+          - generic [ref=f3e335]:
+            - paragraph [ref=f3e336]: Rabu, 28 Oktober
+            - heading "Selamat bekerja, Dina" [level=1] [ref=f3e337]
+            - generic [ref=f3e338]:
+              - generic [ref=f3e339]: Hari ini
+              - generic [ref=f3e340]: 18 pesanan aktif
+              - generic [ref=f3e344]: 0 tugas saya
+          - generic [ref=f3e350]:
+            - generic [ref=f3e351]:
+              - generic [ref=f3e352]:
+                - generic [ref=f3e353]: D
+                - heading "Pekerjaan tim" [level=2] [ref=f3e354]
+                - generic [ref=f3e355]: "18"
+              - group "Antrean beranda" [ref=f3e356]:
+                - button "Berikutnya18" [pressed] [ref=f3e357] [cursor=pointer]
+                - button "Tugas saya0" [ref=f3e358] [cursor=pointer]
+                - button "Perlu perhatian8" [ref=f3e359] [cursor=pointer]
+              - generic [ref=f3e360]:
+                - button "Buka LM-261028-0301, Rina Pratiwi" [ref=f3e361] [cursor=pointer]:
+                  - generic [ref=f3e363]:
+                    - generic [ref=f3e364]: LM-261028-0301
+                    - generic [ref=f3e365]: Rina Pratiwi
+                  - generic [ref=f3e366]: Menunggu jemput
+                - button "Buka LM-261028-0319, Rina Pratiwi" [ref=f3e367] [cursor=pointer]:
+                  - generic [ref=f3e369]:
+                    - generic [ref=f3e370]: LM-261028-0319
+                    - generic [ref=f3e371]: Rina Pratiwi
+                  - generic [ref=f3e372]: Menunggu jemput
+                  - generic "Jemput gagal. Jadwalkan ulang penjemputan." [ref=f3e373]: "!"
+                - button "Buka LM-261028-0302, Rina Pratiwi" [ref=f3e374] [cursor=pointer]:
+                  - generic [ref=f3e376]:
+                    - generic [ref=f3e377]: LM-261028-0302
+                    - generic [ref=f3e378]: Rina Pratiwi
+                  - generic [ref=f3e379]: Penjemputan
+                - button "Buka LM-261028-0303, Rina Pratiwi" [ref=f3e380] [cursor=pointer]:
+                  - generic [ref=f3e382]:
+                    - generic [ref=f3e383]: LM-261028-0303
+                    - generic [ref=f3e384]: Rina Pratiwi
+                  - generic [ref=f3e385]: Terima & inspeksi
+                - button "Buka LM-261028-0304, Rina Pratiwi" [ref=f3e386] [cursor=pointer]:
+                  - generic [ref=f3e388]:
+                    - generic [ref=f3e389]: LM-261028-0304
+                    - generic [ref=f3e390]: Rina Pratiwi
+                  - generic [ref=f3e391]: Terima & inspeksi
+                - button "Buka LM-261028-0305, Rina Pratiwi" [ref=f3e392] [cursor=pointer]:
+                  - generic [ref=f3e394]:
+                    - generic [ref=f3e395]: LM-261028-0305
+                    - generic [ref=f3e396]: Rina Pratiwi
+                  - generic [ref=f3e397]: Terima & inspeksi
+                - button "Buka LM-261028-0306, Rina Pratiwi" [ref=f3e398] [cursor=pointer]:
+                  - generic [ref=f3e400]:
+                    - generic [ref=f3e401]: LM-261028-0306
+                    - generic [ref=f3e402]: Rina Pratiwi
+                  - generic [ref=f3e403]: Perawatan
+              - button "Lihat semua pekerjaan" [ref=f3e404] [cursor=pointer]
+            - generic [ref=f3e408]:
+              - generic [ref=f3e409]:
+                - heading "Modul kerja" [level=2] [ref=f3e410]
+                - generic [ref=f3e411]: Sesuai akses
+              - generic [ref=f3e412]:
+                - button "Perjalanan pesanan 18 pesanan aktif" [ref=f3e413] [cursor=pointer]:
+                  - generic [ref=f3e417]:
+                    - strong [ref=f3e418]: Perjalanan pesanan
+                    - generic [ref=f3e419]: 18 pesanan aktif
+                - button "Semua pesanan Buka ruang kerja" [ref=f3e420] [cursor=pointer]:
+                  - generic [ref=f3e425]:
+                    - strong [ref=f3e426]: Semua pesanan
+                    - generic [ref=f3e427]: Buka ruang kerja
+                - button "Penerimaan & inspeksi 1 siap diperiksa" [ref=f3e428] [cursor=pointer]:
+                  - generic [ref=f3e433]:
+                    - strong [ref=f3e434]: Penerimaan & inspeksi
+                    - generic [ref=f3e435]: 1 siap diperiksa
+                - button "Produksi & QC 3 pesanan dirawat" [ref=f3e436] [cursor=pointer]:
+                  - generic [ref=f3e442]:
+                    - strong [ref=f3e443]: Produksi & QC
+                    - generic [ref=f3e444]: 3 pesanan dirawat
+                - button "Jadwal & kapasitas Buka ruang kerja" [ref=f3e445] [cursor=pointer]:
+                  - generic [ref=f3e449]:
+                    - strong [ref=f3e450]: Jadwal & kapasitas
+                    - generic [ref=f3e451]: Buka ruang kerja
+                - button "Rute & pengantaran Buka ruang kerja" [ref=f3e452] [cursor=pointer]:
+                  - generic [ref=f3e459]:
+                    - strong [ref=f3e460]: Rute & pengantaran
+                    - generic [ref=f3e461]: Buka ruang kerja
+                - button "Pembayaran & rekonsiliasi Buka ruang kerja" [ref=f3e462] [cursor=pointer]:
+                  - generic [ref=f3e467]:
+                    - strong [ref=f3e468]: Pembayaran & rekonsiliasi
+                    - generic [ref=f3e469]: Buka ruang kerja
+                - button "Bantuan & laporan Buka ruang kerja" [ref=f3e470] [cursor=pointer]:
+                  - generic [ref=f3e479]:
+                    - strong [ref=f3e480]: Bantuan & laporan
+                    - generic [ref=f3e481]: Buka ruang kerja
+          - generic [ref=f3e482]:
+            - generic [ref=f3e483]:
+              - heading "Langkah kerja LaundryMoe" [level=2] [ref=f3e484]
+              - generic [ref=f3e485]: Satu tim, cucian beres.
+            - generic [ref=f3e486]:
+              - button "Penerimaan & inspeksi Driver menyerahkan di cabang, lalu petugas mencatat pemeriksaan dan harga final." [ref=f3e487] [cursor=pointer]:
+                - generic [ref=f3e493]:
+                  - strong [ref=f3e494]: Penerimaan & inspeksi
+                  - generic [ref=f3e495]: Driver menyerahkan di cabang, lalu petugas mencatat pemeriksaan dan harga final.
+              - button "Kerjakan & periksa QC Ikuti langkah berikutnya. QC lulus sebelum dikemas." [ref=f3e496] [cursor=pointer]:
+                - generic [ref=f3e502]:
+                  - strong [ref=f3e503]: Kerjakan & periksa QC
+                  - generic [ref=f3e504]: Ikuti langkah berikutnya. QC lulus sebelum dikemas.
+              - button "Jemput & antar Susun rute, cocokkan paket, lalu konfirmasi serah-terima." [ref=f3e505] [cursor=pointer]:
+                - generic [ref=f3e512]:
+                  - strong [ref=f3e513]: Jemput & antar
+                  - generic [ref=f3e514]: Susun rute, cocokkan paket, lalu konfirmasi serah-terima.
+          - generic [ref=f3e515]:
+            - generic [ref=f3e516]:
+              - heading "Perjalanan cabang" [level=2] [ref=f3e517]
+              - generic [ref=f3e518]: Data dalam cakupan yang diizinkan
+            - generic [ref=f3e519]:
+              - generic [ref=f3e520]:
+                - generic [ref=f3e522]: Menunggu jemput
+                - strong [ref=f3e523]: "2"
+              - generic [ref=f3e524]:
+                - generic [ref=f3e526]: Penjemputan
+                - strong [ref=f3e527]: "1"
+              - generic [ref=f3e528]:
+                - generic [ref=f3e530]: Terima & inspeksi
+                - strong [ref=f3e531]: "3"
+              - generic [ref=f3e532]:
+                - generic [ref=f3e534]: Perawatan
+                - strong [ref=f3e535]: "3"
+              - generic [ref=f3e536]:
+                - generic [ref=f3e538]: Siap diserahkan
+                - strong [ref=f3e539]: "7"
+              - generic [ref=f3e540]:
+                - generic [ref=f3e542]: Pengantaran
+                - strong [ref=f3e543]: "2"
