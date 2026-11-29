@@ -32,12 +32,12 @@
 .ws-fidelity .ws-workspace .ws-filter-summary[data-active='true'] { padding: 10px 0; border-bottom: 1px solid var(--work-border); }
 .ws-fidelity .ws-workspace .ws-filter-summary button { min-height: 28px; padding: 4px 8px; border-color: #e5e6e8; background: #f8f8f9; font-size: 12px; }
 .ws-fidelity .ws-workspace .ws-board { display: flex; flex: 1; align-items: stretch; min-height: 0; height: auto; max-width: none; gap: 16px; margin: 0 -22px; padding: 20px 22px 18px; overflow: auto; background: #fff; }
-.ws-fidelity .ws-workspace .ws-column { display: flex; flex: 0 0 296px; flex-direction: column; align-self: flex-start; width: 296px; max-height: 100%; padding: 0 8px 8px; overflow: hidden; border: 0; border-radius: 8px; background: #f6f7f8; }
+.ws-fidelity .ws-workspace .ws-column { display: flex; flex: 0 0 296px; flex-direction: column; align-self: stretch; width: 296px; max-height: 100%; padding: 0 8px 8px; overflow: hidden; border: 0; border-radius: 8px; background: #f6f7f8; }
 .ws-lane-header { flex-shrink: 0; padding: 4px 5px; }
 .ws-fidelity .ws-workspace .ws-column-head { display: flex; align-items: center; justify-content: flex-start; min-height: 44px; gap: 8px; padding: 7px 0; margin: 0; color: #383a43; font-size: 13px; font-weight: 600; line-height: 20px; }
 .ws-lane-dot { display: inline-block; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--lane-color, #a8a9af); }
 .ws-fidelity .ws-workspace .count { margin-left: 2px; color: #92949e; font-size: 12px; font-weight: 400; }
-.ws-column-scroll { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #d7d8dc transparent; }
+.ws-column-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #d7d8dc transparent; }
 .ws-fidelity .ws-workspace .ws-column-empty { padding: 12px 10px 18px; color: #9597a1; font-size: 12px; line-height: 18px; }
 .ws-fidelity .ws-workspace .ws-task { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 14px; margin-bottom: 8px; border: 1px solid #e0e2e6; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px #22242a04; text-align: left; transition: border-color 150ms, box-shadow 150ms; }
 .ws-fidelity .ws-workspace .ws-task:is(:hover, :focus-within) { transform: none; border-color: #c3c6ce; box-shadow: 0 2px 5px #22242a09; }
@@ -47,6 +47,23 @@
 .ws-fidelity .ws-workspace .ws-task-title { min-width: 0; color: #30323a; font-size: 14px; font-weight: 500; line-height: 20px; }
 .ws-fidelity .ws-workspace .ws-task-heading.is-done .ws-task-title { color: #92959e; }
 .ws-card-reference { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ws-drag-card { position: relative; display: flow-root; cursor: grab; user-select: none; }
+.ws-drag-card :is(.ws-order-task, .ws-task-open) { cursor: inherit; }
+.ws-drag-card[data-dragging='true'] { opacity: .3; cursor: grabbing; }
+.ws-drag-select { position: absolute; inset: 8px 8px auto auto; background: #fff; }
+.ws-drag-select:not(:focus) { width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.ws-fidelity.ws-drag-preview { height: auto; background: transparent; pointer-events: none; }
+.ws-drag-preview .ws-workspace { background: transparent; }
+.ws-fidelity.ws-drag-preview .ws-workspace .ws-task { margin: 0; box-shadow: 0 8px 24px #25262b29; }
+.ws-fidelity .ws-workspace .ws-column[data-drop] { outline: 1px dashed #9b3150; outline-offset: -2px; }
+.ws-fidelity .ws-workspace .ws-column[data-drop='over'] { outline: 2px solid #9b3150; }
+.ws-drop-slot { position: absolute; inset: 0 0 auto; height: max(0px, calc(var(--ws-drop-height) - 8px)); border: 1px dashed #c891a2; border-radius: 8px; background: #fff2f5; opacity: 0; pointer-events: none; }
+.ws-lane-cards { transition: transform 180ms var(--motion-ease-out); }
+.ws-column[data-drop='over'] .ws-drop-slot { opacity: 1; }
+.ws-column[data-drop='over'] .ws-lane-cards { transform: translateY(var(--ws-drop-height)); }
+@media (prefers-reduced-motion: reduce) {
+  .ws-lane-cards { transition: none; }
+}
 .ws-fidelity .ws-workspace .ws-task-code { color: #888b96; font-size: 11px; line-height: 16px; letter-spacing: .015em; }
 .ws-card-customer-line { display: flex; align-items: center; gap: 6px; color: #71747f; font-size: 12px; line-height: 18px; }
 .ws-fidelity .ws-workspace .ws-card-tags { min-height: 0; gap: 5px; }

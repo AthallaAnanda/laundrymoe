@@ -20,7 +20,9 @@ pnpm build
 pnpm preview
 ```
 
-Buka URL yang dicetak Vite. **Pratinjau akun** memilih identitas user, bukan privilege role. Menu dan tindakan mengikuti grant aktif pada cabang yang diizinkan. Hash lama `#customer`, `#admin`, `#operator`, `#courier`, `#owner`, `#system` tetap menjadi entry demo awal; nama role/hash tidak memberikan hak akses. Pilihan akun internal bertahan per tab setelah reload.
+Buka URL yang dicetak Vite untuk melihat landing page, atau buka `/app/` langsung untuk mencoba prototipe. **Pratinjau akun** memilih identitas user, bukan privilege role. Menu dan tindakan mengikuti grant aktif pada cabang yang diizinkan. Tautan lama dari beranda (`/#customer`, `/#admin`, `/#operator`, `/#courier`, `/#owner`, `/#system`) tetap mengarah ke demo; nama role/hash tidak memberikan hak akses. Pilihan akun internal bertahan per tab setelah reload.
+
+Landing page memakai struktur, gaya, aset, dan animasi Wilun (Temlis) dengan konten LaundryMoe. Font, ilustrasi, dan runtime animasi disajikan secara lokal; bundle React hanya dimuat saat membuka prototipe. Untuk skrip QA pelanggan yang menerima `APP_URL`, gunakan URL prototipe lengkap (misalnya `http://localhost:5173/app/`).
 
 ## RBAC dan workspace bergaya Asana
 

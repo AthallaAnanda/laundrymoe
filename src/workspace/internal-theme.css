@@ -116,6 +116,20 @@ html[data-workspace-mode='internal'] .workspace-theme .ws-field { color: var(--w
 html[data-workspace-mode='internal'] .workspace-theme .ws-field-hint { color: var(--ws-muted); font-size: 12px; font-weight: 400; line-height: 1.6; }
 html[data-workspace-mode='internal'] .workspace-theme .ws-field-error { color: var(--ws-danger); font-size: 13px; font-weight: 500; }
 html[data-workspace-mode='internal'] .workspace-theme :is(button, a, input, textarea, select, summary, [tabindex='0']):focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 3px; }
+html[data-workspace-mode='internal'] .workspace-theme :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color']), textarea, select):focus-visible {
+  outline: 2px solid var(--ws-brand-dark);
+  outline-offset: -2px;
+}
+
+/* Search inputs share the visible border with their icon and clear button. */
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-search-entry, .ws-search-box, .ws-project-search-input, .settings-search, .finance-search, .case-search, .dispatch-search, .schedule-search, .users-search, .grant-search, .matrix-search):has(input:focus-visible) {
+  outline: 2px solid var(--ws-brand-dark);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+html[data-workspace-mode='internal'] .workspace-theme :is(.ws-search-entry, .ws-search-box, .ws-project-search-input, .settings-search, .finance-search, .case-search, .dispatch-search, .schedule-search, .users-search, .grant-search, .matrix-search) input:focus-visible {
+  outline: none;
+}
 
 /* Card layers: stable identity, primary title, customer, facts, next step. */
 html[data-workspace-mode='internal'] .ws-fidelity .ws-workspace .ws-column { background: var(--ws-surface-subtle); }
@@ -317,6 +331,49 @@ html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-section-heading
 html[data-workspace-mode='internal'] .ws-fidelity .ws-main > .ws-card :is(.ws-list-row, label:not(.ws-field)) { font-size: 14px; }
 html[data-workspace-mode='internal'] .workspace-theme :is(.text-ink\/30, .text-ink\/35, .text-ink\/40, .text-ink\/45, .text-ink\/50, .text-ink\/60) { color: var(--ws-muted); }
 html[data-workspace-mode='internal'] .workspace-theme :is(.text-\[10px\], .text-\[11px\], .text-xs) { font-size: 12px; }
+
+/* Keep frequent navigation and filtering still; animate only the feedback. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-quick-filters button, .ws-filter-button, .ws-view-switch button, .ws-sidebar-navigation :is(.ws-nav-link, .ws-sidebar-subitem)) {
+    transition: background-color 120ms var(--motion-ease-out);
+  }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-filter-quick > button, .ws-sort-options > button, .ws-search-result),
+  html[data-workspace-mode='internal'] .workspace-theme :is(.settings-policy-row, .grant-expandable, .users-expandable) > summary,
+  html[data-workspace-mode='internal'] .ws-fidelity :is(.ws-project-list, .settings-table) tr[data-selected] > td {
+    transition: background-color 120ms var(--motion-ease-out);
+  }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-view-switch, .ws-orders-tabs, .intake-tabs, .dispatch-tabs, .schedule-view-tabs, .finance-tabs, .case-view-tabs, .users-view-tabs, .grant-view-tabs, .settings-tabs, .ws-detail-tabs, .case-content-tabs) > button[aria-pressed]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--ws-brand);
+    opacity: 0;
+    transition: opacity 120ms var(--motion-ease-out);
+  }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-view-switch, .ws-orders-tabs, .intake-tabs, .dispatch-tabs, .schedule-view-tabs, .finance-tabs, .case-view-tabs, .users-view-tabs, .grant-view-tabs, .settings-tabs, .ws-detail-tabs, .case-content-tabs) > button[aria-pressed='true']::after {
+    opacity: 1;
+  }
+  html[data-workspace-mode='internal'] .workspace-theme .settings-tabs > button[aria-pressed]::after { bottom: 0; }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-card-progress > span, .dispatch-progress > i) {
+    transition: scale 180ms var(--motion-ease-out);
+  }
+  html[data-workspace-mode='internal'] .ws-fidelity .ws-drop-slot {
+    transition: opacity 100ms var(--motion-ease-out);
+  }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-action, .ws-popover-primary) {
+    transition: background-color 120ms var(--motion-ease-out), scale 150ms var(--motion-ease-out);
+  }
+  html[data-workspace-mode='internal'] .workspace-theme :is(.ws-action, .ws-popover-primary):not(:disabled):active {
+    scale: .96;
+  }
+  html[data-workspace-mode='internal'] .workspace-theme .ws-notice[data-error='false'] {
+    transition: opacity 150ms var(--motion-ease-out);
+  }
+  @starting-style {
+    html[data-workspace-mode='internal'] .workspace-theme .ws-notice[data-error='false'] { opacity: 0; }
+  }
+}
 
 @media (max-width: 1100px) {
   html[data-workspace-mode='internal'] .ws-fidelity .ws-home-panels { grid-template-columns: minmax(0, 1fr); }

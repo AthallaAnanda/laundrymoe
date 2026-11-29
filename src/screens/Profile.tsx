@@ -1,44 +1,232 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { MailCheck, MailWarning, Smartphone } from 'lucide-react'
+import { Camera, CheckCircle2, ImagePlus, Trash2, X } from 'lucide-react'
 import { setState, useStore } from '../store'
-import { AuthError, changePassword, customerId, getAccount, requestVerification, verifyEmail, validEmail } from '../auth'
-import { AccountField, accountInput, focusField, PasswordField, PhotoPicker } from '../components/AccountFields'
+import { AuthError, requestVerification, verifyEmail, validEmail } from '../auth'
+import { focusField } from '../components/AccountFields'
 import DemoMailbox from '../components/DemoMailbox'
-import { Button, TopBar } from '../ui'
+import { TopBar } from '../ui'
+import '../settings.css'
 
-export default function Profile({ onBack, onLogout }: { onBack: () => void; onLogout: () => void }) {
+function formatPhoneDisplay(e164: string) {
+  const digits = e164.replace(/\D/g, '')
+  if (!digits.startsWith('62')) return e164
+  const local = digits.slice(2)
+  if (local.length <= 3) return `+62 ${local}`
+  if (local.length <= 7) return `+62 ${local.slice(0, 3)}-${local.slice(3)}`
+  return `+62 ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`
+}
+
+export default function Profile({ onBack }: { onBack: () => void; onLogout: () => void }) {
   const profile = useStore(state => state.profile)
-  const account = getAccount(customerId() ?? '')
-  const hasPassword = !!account?.passwordHash || account?.id === 'demo-rina'
-  const [name, setName] = useState(profile.name); const [email, setEmail] = useState(profile.email); const [avatar, setAvatar] = useState(profile.avatar)
-  const [notice, setNotice] = useState(''); const [error, setError] = useState(''); const [fields, setFields] = useState<Record<string, string>>({})
-  const [oldPassword, setOldPassword] = useState(''); const [password, setPassword] = useState(''); const [confirmation, setConfirmation] = useState('')
-  const [passwordNotice, setPasswordNotice] = useState(''); const [passwordError, setPasswordError] = useState(''); const [passwordFields, setPasswordFields] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false); const pending = useRef(false)
-  const form = useRef<HTMLFormElement>(null); const passwordForm = useRef<HTMLFormElement>(null)
+  const [name, setName] = useState(profile.name)
+  const [email, setEmail] = useState(profile.email)
+  const [avatar, setAvatar] = useState(profile.avatar)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [photoError, setPhotoError] = useState('')
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const [showMailbox, setShowMailbox] = useState(false)
+  const [fields, setFields] = useState<Record<string, string>>({})
+  const form = useRef<HTMLFormElement>(null)
+  const gallery = useRef<HTMLInputElement>(null)
+  const camera = useRef<HTMLInputElement>(null)
+
+  const selectPhoto = async (file?: File) => {
+    if (!file) return
+    setPhotoError('')
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setPhotoError('Pilih foto JPEG, PNG, atau WebP maksimal 5 MB.')
+      return
+    }
+    setPhotoBusy(true)
+    const url = URL.createObjectURL(file)
+    try {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      const size = Math.min(image.naturalWidth, image.naturalHeight)
+      canvas.width = canvas.height = Math.min(256, size)
+      const context = canvas.getContext('2d')
+      if (!context || !size) throw new Error('Foto tidak dapat dibaca.')
+      context.drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2, size, size, 0, 0, canvas.width, canvas.height)
+      setAvatar(canvas.toDataURL('image/jpeg', .82))
+      setNotice('')
+    } catch {
+      setPhotoError('Foto tidak dapat dibaca. Pilih file lain.')
+    } finally {
+      URL.revokeObjectURL(url)
+      setPhotoBusy(false)
+      if (gallery.current) gallery.current.value = ''
+      if (camera.current) camera.current.value = ''
+    }
+  }
+
   const save = (event: FormEvent) => {
-    event.preventDefault(); setNotice(''); setError('')
+    event.preventDefault()
+    setNotice('')
+    setError('')
     const errors: Record<string, string> = {}
     if (name.trim().length < 2) errors.name = 'Isi nama minimal 2 karakter.'
     if (email.trim() && !validEmail(email.trim())) errors.email = 'Isi email yang valid.'
     setFields(errors)
     if (Object.keys(errors).length) { focusField(form.current, errors); return }
-    try { setState(state => ({ profile: { ...state.profile, name: name.trim(), email: email.trim(), avatar } })); setNotice('Profil sudah disimpan di browser ini.') } catch (exception) { setError(exception instanceof Error ? exception.message : 'Profil belum tersimpan. Coba lagi.') }
+    try {
+      setState(state => ({ profile: { ...state.profile, name: name.trim(), email: email.trim(), avatar } }))
+      setNotice('Perubahan profil tersimpan.')
+    } catch (exception) {
+      setError(exception instanceof Error ? exception.message : 'Profil belum tersimpan. Coba lagi.')
+    }
   }
-  const security = (action: () => void, success: string) => {
-    setError(''); setNotice('')
-    try { action(); setNotice(success) } catch (exception) { const failure = exception instanceof AuthError ? exception : new AuthError('Perubahan belum tersimpan.'); setError(failure.retryAt ? `${failure.message} Coba lagi setelah ${new Date(failure.retryAt).toLocaleTimeString('id-ID')}.` : failure.message) }
+
+  const security = (action: () => void, success: string, openMailbox = false) => {
+    setError('')
+    setNotice('')
+    try {
+      action()
+      if (openMailbox) setShowMailbox(true)
+      setNotice(success)
+    } catch (exception) {
+      const failure = exception instanceof AuthError ? exception : new AuthError('Perubahan belum tersimpan.')
+      setError(failure.retryAt ? `${failure.message} Coba lagi setelah ${new Date(failure.retryAt).toLocaleTimeString('id-ID')}.` : failure.message)
+    }
   }
-  const change = async (event: FormEvent) => {
-    event.preventDefault(); if (pending.current) return
-    pending.current = true; setBusy(true); setPasswordError(''); setPasswordFields({}); setPasswordNotice('')
-    try { await changePassword(oldPassword, password, confirmation); setOldPassword(''); setPassword(''); setConfirmation(''); setPasswordNotice('Kata sandi diperbarui. Sesi pada tab lain telah diakhiri.') }
-    catch (exception) { const failure = exception instanceof AuthError ? exception : new AuthError('Kata sandi belum diperbarui.'); setPasswordError(failure.message); setPasswordFields(failure.fields); focusField(passwordForm.current, failure.fields) }
-    finally { pending.current = false; setBusy(false) }
-  }
-  return <div className="customer-page"><TopBar title="Profil & keamanan" onBack={onBack} sub={profile.name} /><div className="page-body page-narrow space-y-5">
-    <form ref={form} onSubmit={save} noValidate className="space-y-5 rounded-3xl bg-white p-5 md:p-7"><div><h2 className="text-xl font-bold">Informasi pribadi</h2><p className="mt-2 text-sm leading-6 text-ink/55">Pastikan informasi kontakmu selalu sesuai.</p></div><PhotoPicker name={name} value={avatar} onChange={setAvatar} /><AccountField name="name" label="Nama lengkap" error={fields.name}><input name="name" autoComplete="name" className={accountInput} value={name} onChange={event => { setName(event.target.value); setNotice('') }} aria-invalid={!!fields.name} /></AccountField><AccountField name="phone" label="Nomor telepon" hint="Nomor digunakan untuk masuk. Verifikasi nomor belum tersedia dalam simulasi."><input type="tel" className={`${accountInput} text-ink/50`} value={profile.phone} readOnly /></AccountField><AccountField name="email" label="Email pemulihan (opsional)" error={fields.email}><input name="email" type="email" autoComplete="email" className={accountInput} value={email} onChange={event => { setEmail(event.target.value); setNotice('') }} aria-invalid={!!fields.email} /></AccountField><p className={`flex gap-2 rounded-2xl p-4 text-xs leading-6 ${profile.emailVerified ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>{profile.emailVerified ? <MailCheck className="mt-1 size-4 shrink-0" /> : <MailWarning className="mt-1 size-4 shrink-0" />}{profile.emailVerified ? 'Email pemulihan sudah diverifikasi dalam simulasi lokal.' : profile.email ? 'Email belum diverifikasi. Simpan profil, lalu buka tautan melalui kotak pesan demo.' : 'Tambahkan email agar pemulihan kata sandi dapat dicoba.'}</p>{error && <p role="alert" className="text-xs leading-6 text-red-800">{error}</p>}{notice && <p role="status" className="text-xs leading-6 text-emerald-800">{notice}</p>}<button type="submit" className="customer-button min-h-12 w-full rounded-2xl bg-brand px-5 py-3 text-sm font-bold text-white">Simpan profil</button>{profile.email && !profile.emailVerified && <><Button variant="ghost" className="w-full" disabled={email.trim().toLowerCase() !== profile.email || name.trim() !== profile.name} onClick={() => security(requestVerification, 'Tautan verifikasi tersedia di kotak pesan demo.')}>Kirim tautan verifikasi simulasi</Button>{(email.trim().toLowerCase() !== profile.email || name.trim() !== profile.name) && <p className="text-xs text-amber-800">Simpan perubahan profil sebelum meminta tautan.</p>}</>}<DemoMailbox onOpen={message => security(() => verifyEmail(message.id), 'Email berhasil diverifikasi dalam simulasi.')} /></form>
-    {hasPassword ? <form ref={passwordForm} noValidate onSubmit={event => void change(event)} className="space-y-4 rounded-3xl bg-white p-5 md:p-7"><h2 className="text-xl font-bold">Ubah kata sandi</h2><PasswordField name="oldPassword" label="Kata sandi lama" value={oldPassword} onChange={setOldPassword} error={passwordFields.oldPassword} /><PasswordField value={password} onChange={setPassword} error={passwordFields.password} label="Kata sandi baru" autoComplete="new-password" hint="Minimal 8 karakter, dengan huruf dan angka." /><PasswordField name="confirmation" value={confirmation} onChange={setConfirmation} error={passwordFields.confirmation} label="Konfirmasi kata sandi baru" autoComplete="new-password" />{passwordError && <p role="alert" className="text-xs leading-6 text-red-800">{passwordError}</p>}{passwordNotice && <p role="status" className="text-xs leading-6 text-emerald-800">{passwordNotice}</p>}<button type="submit" disabled={busy} className="customer-button min-h-12 w-full rounded-2xl bg-brand px-5 py-3 text-sm font-bold text-white disabled:opacity-45">{busy ? 'Menyimpan…' : 'Perbarui kata sandi'}</button></form> : <section className="rounded-3xl bg-white p-5 md:p-7"><h2 className="text-xl font-bold">Masuk dengan kode telepon</h2><p className="mt-2 text-sm leading-6 text-ink/55">Akun ini dibuat dengan kode telepon demo. Gunakan nomor yang sama dan pilih kode simulasi untuk masuk kembali, tanpa kata sandi.</p></section>}
-    <section className="rounded-3xl bg-white p-5 md:p-7"><span className="grid size-11 place-items-center rounded-2xl bg-brand-soft text-brand"><Smartphone className="size-5" /></span><h2 className="mt-4 text-lg font-bold">Browser ini</h2><p className="mt-2 text-sm leading-6 text-ink/55">Sesi berlaku di tab ini. Profil dan data akun disimpan lokal; pesan pemulihan tidak dikirim ke email nyata.</p><Button variant="ghost" className="mt-5 w-full" onClick={onLogout}>Keluar dari akun</Button></section>
-  </div></div>
+
+  const dirty = name.trim() !== profile.name || email.trim().toLowerCase() !== (profile.email || '').toLowerCase() || avatar !== profile.avatar
+  const initial = (name.trim()[0] || profile.name.trim()[0] || 'L').toUpperCase()
+
+  return (
+    <div className="customer-page profile-page">
+      <TopBar title="Informasi akun" onBack={onBack} />
+      <form ref={form} onSubmit={save} noValidate className="page-body profile-body">
+        <div className="profile-content">
+          <div className="profile-avatar-row">
+            {avatar ? (
+              <img src={avatar} alt={`Foto profil ${name}`} className="profile-avatar-circle" />
+            ) : (
+              <span className="profile-avatar-circle is-initial" aria-label={`Inisial ${name}`}>{initial}</span>
+            )}
+            <div className="profile-avatar-meta">
+              <strong>Foto profil</strong>
+              <div className="profile-avatar-actions">
+                <button type="button" className="profile-chip-button" disabled={photoBusy} onClick={() => gallery.current?.click()}>
+                  <ImagePlus size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+                  {avatar ? 'Ganti' : 'Galeri'}
+                </button>
+                <button type="button" className="profile-chip-button" disabled={photoBusy} onClick={() => camera.current?.click()}>
+                  <Camera size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+                  Kamera
+                </button>
+                {avatar && (
+                  <button type="button" className="profile-chip-button is-danger" disabled={photoBusy} aria-label="Hapus foto profil" onClick={() => { setAvatar(undefined); setNotice('') }}>
+                    <Trash2 size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+            <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Pilih foto dari galeri" onChange={event => void selectPhoto(event.target.files?.[0])} />
+            <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="hidden" aria-label="Ambil foto dari kamera" onChange={event => void selectPhoto(event.target.files?.[0])} />
+          </div>
+          {photoBusy && <p role="status" className="profile-hint">Menyiapkan foto…</p>}
+          {photoError && <p role="alert" className="profile-field-error">{photoError}</p>}
+
+          <div className="profile-fields">
+            <div className={`profile-underline-field ${fields.name ? 'has-error' : ''}`}>
+              <span className="profile-field-label">Nama lengkap<span aria-hidden="true">*</span></span>
+              <div className="profile-underline-control">
+                <input
+                  name="name"
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  value={name}
+                  onChange={event => { setName(event.target.value); setNotice(''); setFields(prev => ({ ...prev, name: '' })) }}
+                  placeholder="Contoh: Rina Pratiwi"
+                  aria-label="Nama lengkap"
+                  aria-invalid={!!fields.name}
+                />
+                {name && (
+                  <button type="button" className="onboarding-clear-button" aria-label="Hapus nama lengkap" onClick={() => { setName(''); setNotice('') }}>
+                    <X size={12} strokeWidth={2.6} absoluteStrokeWidth aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {fields.name && <span role="alert" className="profile-field-error">{fields.name}</span>}
+            </div>
+
+            <div className="profile-underline-field is-readonly">
+              <span className="profile-field-label">Nomor telepon</span>
+              <div className="profile-underline-control">
+                <input
+                  name="phone"
+                  type="tel"
+                  className="tabular-nums"
+                  value={formatPhoneDisplay(profile.phone)}
+                  aria-label="Nomor telepon"
+                  readOnly
+                />
+              </div>
+            </div>
+
+            <div className={`profile-underline-field ${fields.email ? 'has-error' : ''}`}>
+              <span className="profile-field-label">Email</span>
+              <div className="profile-underline-control">
+                <input
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  value={email}
+                  onChange={event => { setEmail(event.target.value); setNotice(''); setFields(prev => ({ ...prev, email: '' })) }}
+                  placeholder="Contoh: nama@email.com"
+                  aria-label="Email"
+                  aria-invalid={!!fields.email}
+                />
+                {email && (
+                  <button type="button" className="onboarding-clear-button" aria-label="Hapus email" onClick={() => { setEmail(''); setNotice('') }}>
+                    <X size={12} strokeWidth={2.6} absoluteStrokeWidth aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {fields.email && <span role="alert" className="profile-field-error">{fields.email}</span>}
+              {profile.emailVerified ? (
+                <span className="profile-email-status is-verified">
+                  <CheckCircle2 size={13} strokeWidth={2.2} absoluteStrokeWidth aria-hidden="true" />
+                  Terverifikasi
+                </span>
+              ) : profile.email ? (
+                <div className="profile-email-verify">
+                  <span>Belum diverifikasi</span>
+                  <button
+                    type="button"
+                    disabled={dirty}
+                    onClick={() => security(requestVerification, 'Tautan verifikasi dikirim ke kotak pesan demo.', true)}
+                  >
+                    Verifikasi
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          {error && <p role="alert" className="profile-banner is-error">{error}</p>}
+          {notice && <p role="status" className="profile-banner is-success">{notice}</p>}
+
+          {showMailbox && !profile.emailVerified && (
+            <DemoMailbox onOpen={message => security(() => { verifyEmail(message.id); setShowMailbox(false) }, 'Email berhasil diverifikasi.')} />
+          )}
+        </div>
+
+        <footer className="profile-footer">
+          <button type="submit" className="profile-save-button" disabled={name.trim().length < 2}>
+            Simpan
+          </button>
+        </footer>
+      </form>
+    </div>
+  )
 }

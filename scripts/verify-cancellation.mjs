@@ -34,7 +34,7 @@ const fit = async () => {
 }
 try {
   await fixedTime('07:30:00')
-  await page.goto(process.env.APP_URL || 'http://localhost:5173'); await page.locator('.home-order-card').click()
+  await page.goto(process.env.APP_URL || 'http://localhost:5173/app/'); await page.locator('.home-order-card').click()
   await page.evaluate(async () => { const { change }=await import('/src/prototype.ts'); change('Cancellation QA','sby1','Initialize','',{});window.__cancelBase=JSON.parse(localStorage.getItem('lm-prototype-v2')).orders.find(order => order.id==='o1') })
   await fixture({}); await section('.tracking-order-actions'); await shot('01-cancel-entry')
   assert.equal(await button('Ubah jadwal').count(),1)
@@ -106,7 +106,7 @@ try {
   await page.reload()
   await page.locator('.customer-nav-item').filter({ hasText:'Pesanan' }).click()
   const cancelledCard=page.locator(`.order-summary[data-order-code="${order.code}"]`)
-  await cancelledCard.getByRole('button',{ name:'Lihat rincian',exact:true }).click(); await page.locator('.cancelled-order').waitFor()
+   await cancelledCard.getByRole('button',{ name:/Lihat pesanan/ }).click(); await page.locator('.cancelled-order').waitFor()
   assert.equal((await stored()).cancelled.at,order.cancelled.at)
   await shot('08-reloaded-cancellation')
   pass('Cancellation survives reload and remains reachable from the order history')

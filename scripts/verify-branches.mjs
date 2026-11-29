@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ['--no-sandbox'] })
 const errors = []
-const url = process.env.APP_URL || 'http://localhost:5173'
+const url = process.env.APP_URL || 'http://localhost:5173/app/'
 const open = async page => {
   await page.goto(url)
   await page.locator('.home-page').waitFor()
@@ -18,7 +18,7 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   await open(page)
   assert.equal(await page.locator('.branches-item').count(), 4)
-  assert.match(await page.locator('.branches-context').innerText(), /Surabaya Pusat melayani/)
+  assert.match(await page.locator('.branches-matched').innerText(), /Melayani alamat ini/)
   assert.equal(await page.locator('.branches-matched').count(), 1)
   assert.doesNotMatch(await page.locator('.branches-page').innerText(), /SB01|DOKU|Rp5.000/)
   for (const [width,height] of [[320,640],[390,844],[768,1024],[1440,900],[844,390]]) {

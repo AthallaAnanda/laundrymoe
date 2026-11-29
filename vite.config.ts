@@ -7,7 +7,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        app: 'index.html',
+        landing: 'index.html',
+        app: 'app/index.html',
         brandGuideline: 'brand guideline/index.html',
         brandComponents: 'brand guideline/components.html',
       },

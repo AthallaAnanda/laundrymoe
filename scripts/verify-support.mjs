@@ -12,10 +12,10 @@ const errors = []
 page.on('pageerror', error => errors.push(error.message))
 const button = name => page.getByRole('button', { name, exact: true })
 const shot = name => page.screenshot({ path: `${output}/${name}.png` })
-const openAccount = async () => { await page.goto(process.env.APP_URL || 'http://localhost:5173'); await page.locator('.home-page').waitFor(); await button('Akun').click(); await page.locator('.account-page').waitFor() }
+const openAccount = async () => { await page.goto(process.env.APP_URL || 'http://localhost:5173/app/'); await page.locator('.home-page').waitFor(); await button('Akun').click(); await page.locator('.account-page').waitFor() }
 const menuText = () => page.locator('.account-menu').innerText()
 try {
-  await page.goto(process.env.APP_URL || 'http://localhost:5173')
+  await page.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await page.locator('.home-page, .account-page').first().waitFor()
   await openAccount()
   for (const heading of ['Pesanan & dukungan', 'Alamat & cabang', 'Bantuan & aplikasi']) {
@@ -107,7 +107,7 @@ try {
   await guestCtx.addInitScript(() => { localStorage.setItem('lm-onboarding-v1', 'done') })
   const guest = await guestCtx.newPage()
   guest.on('pageerror', error => errors.push(`guest: ${error.message}`))
-  await guest.goto(process.env.APP_URL || 'http://localhost:5173')
+  await guest.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await guest.locator('.home-page').waitFor()
   await guest.getByRole('button', { name: 'Akun', exact: true }).click()
   await guest.locator('.guest-page').waitFor()

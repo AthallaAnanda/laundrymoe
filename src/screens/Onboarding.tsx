@@ -11,7 +11,7 @@ export function onboardingDone() { try { return localStorage.getItem(ONBOARDING_
 export function onboardingArea() { try { return branches.find(branch => branch.id === localStorage.getItem(ONBOARDING_AREA_KEY)) ?? branches[0] } catch { return branches[0] } }
 
 export default function Onboarding({ onDone, onAuthenticate, onDemo, initialScreen = 'splash' }: {
-  onDone: () => void; onAuthenticate: (entry: 'phone' | 'password') => void; onDemo: () => void; initialScreen?: 'splash' | 'welcome'
+  onDone: () => void; onAuthenticate: () => void; onDemo: () => void; initialScreen?: 'splash' | 'welcome'
 }) {
   const [screen, setScreen] = useState<'splash' | 'area' | 'welcome'>(initialScreen)
   const [area, setArea] = useState(onboardingArea)
@@ -37,26 +37,22 @@ export default function Onboarding({ onDone, onAuthenticate, onDemo, initialScre
   }, [ownsStartup, screen])
   useEffect(() => {
     if (screen !== 'splash') { heading.current?.focus({ preventScroll: true }); return }
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const duration = reduced ? 250 : 1700
     let cancelled = false
-    let timer: ReturnType<typeof setTimeout>
     const photo = new Image()
     photo.src = welcomeHeroAsset
-    // Keep the opaque splash until both the minimum duration and photo decoding finish.
-    const photoReady = photo.decode().catch(() => { /* Welcome still renders if the photo is unavailable. */ })
-    const delay = new Promise<void>(resolve => { timer = setTimeout(resolve, duration) })
-    Promise.all([photoReady, delay]).then(() => { if (!cancelled) setScreen('welcome') })
-    return () => { cancelled = true; clearTimeout(timer) }
+    // The splash covers loading, not an artificial minimum display time.
+    void photo.decode().catch(() => {}).then(() => { if (!cancelled) setScreen('welcome') })
+    return () => { cancelled = true }
   }, [screen])
-  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', screen === 'splash' ? '#E60023' : '#FFFFFF') }, [screen])
   const markDone = () => { try { localStorage.setItem(ONBOARDING_KEY, 'done') } catch { /* Optional */ } }
   const finish = () => { markDone(); onDone() }
-  const authenticate = (entry: 'phone' | 'password') => { markDone(); onAuthenticate(entry) }
+  const authenticate = () => { markDone(); onAuthenticate() }
   if (screen === 'splash' && ownsStartup) return <div data-startup-owner className="onboarding-splash" aria-hidden="true" />
-  if (screen === 'splash') return <div className="onboarding-splash" aria-label="Memuat LaundryMoe" role="status">
-    <div className="onboarding-splash-logo"><BrandLogo inverse /></div>
-    <div className="onboarding-loading" aria-hidden="true"><i /><i /><i /></div>
+  if (screen === 'splash') return <div className="loading-splash onboarding-splash" aria-label="Memuat LaundryMoe" role="status">
+    <div className="loading-splash-stack">
+      <div className="loading-splash-logo" aria-hidden="true"><BrandLogo /></div>
+      <div className="loading-splash-dots" aria-hidden="true"><i /><i /><i /></div>
+    </div>
   </div>
 
   if (screen === 'area') return <div className="onboarding-area-page">
@@ -73,5 +69,5 @@ export default function Onboarding({ onDone, onAuthenticate, onDemo, initialScre
     </section>
   </div>
 
-  return <WelcomeScreen onPhone={() => authenticate('phone')} onPassword={() => authenticate('password')} onSkip={finish} onArea={() => setScreen('area')} areaName={area.name.replace('LaundryMoe ', '')} error={error} onDemo={() => { try { loginDemo(); markDone(); onDemo() } catch (exception) { setError(exception instanceof Error ? exception.message : 'Akun demo belum tersedia.') } }} />
+  return <WelcomeScreen onPhone={authenticate} onSkip={finish} onArea={() => setScreen('area')} areaName={area.name.replace('LaundryMoe ', '')} error={error} onDemo={() => { try { loginDemo(); markDone(); onDemo() } catch (exception) { setError(exception instanceof Error ? exception.message : 'Akun demo belum tersedia.') } }} />
 }

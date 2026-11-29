@@ -28,7 +28,7 @@ const picker = async branch => {
 }
 
 try {
-  await page.goto(process.env.APP_URL || 'http://localhost:5173')
+  await page.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await button('Akun').click(); await button('Alamat tersimpan').click()
   await button('Tambah alamat baru').click()
   await page.getByRole('heading', { name: 'Alamat baru' }).waitFor()
@@ -145,7 +145,7 @@ try {
   await guestContext.addInitScript(() => localStorage.setItem('lm-onboarding-v1', 'done'))
   const guest = await guestContext.newPage()
   guest.on('pageerror', error => errors.push(error.message))
-  await guest.goto(process.env.APP_URL || 'http://localhost:5173')
+  await guest.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await guest.getByRole('button', { name: 'Pesan jemput', exact: true }).click()
   await guest.getByRole('button', { name: 'Tambah alamat', exact: true }).click()
   assert.equal(await guest.getByRole('button', { name: 'Saya penerimanya', exact: true }).count(), 0)

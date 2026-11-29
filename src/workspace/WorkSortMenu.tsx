@@ -16,7 +16,7 @@ export default function WorkSortMenu({ value, direction, onChange, onDirectionCh
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   return <>
-    <button ref={anchor} type="button" className="ws-filter-button" aria-label="Urutkan pekerjaan" aria-haspopup="menu" aria-expanded={open} data-active={value !== 'default'} onClick={()=>setOpen(!open)}><ArrowDownWideNarrow size={14}/>Urutkan{value !== 'default'&&<><span className="ws-filter-count">1</span>{direction==='desc'?<ArrowDown size={12}/>:<ArrowUp size={12}/>}</>}</button>
+    <button ref={anchor} type="button" className="ws-filter-button" aria-label="Urutkan pekerjaan" aria-haspopup="menu" aria-expanded={open} data-active={value !== 'default'} onClick={()=>setOpen(!open)}><ArrowDownWideNarrow size={14} strokeWidth={2} absoluteStrokeWidth/>Urutkan{value !== 'default'&&<><span className="ws-filter-count">1</span>{direction==='desc'?<ArrowDown size={12}/>:<ArrowUp size={12}/>}</>}</button>
     <WorkspacePopover open={open} onClose={()=>setOpen(false)} anchor={anchor} title="Urutkan pekerjaan" width={260} role="menu">
       <div className="ws-popover-caption">Urutkan berdasarkan</div>
       <div className="ws-sort-options">{options.filter(option=>!fields||fields.includes(option.id)).map(({id,label,icon:Icon})=><button key={id} type="button" className="ws-sort-option" role="menuitemradio" aria-checked={value===id} onClick={()=>{onChange(id);if(id==='default'){onDirectionChange('asc');setOpen(false)}}}><Icon size={15}/><span>{label}</span>{value===id&&<Check size={14} className="ws-sort-check"/>}</button>)}</div>

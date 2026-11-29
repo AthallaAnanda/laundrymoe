@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock, Check, Clock3 } from 'lucide-react'
+import { CalendarClock, Info } from 'lucide-react'
 import { type Order } from '../data'
 import { displayText } from '../displayText'
-import { dateKey, dayLabel, MAX_PICKUP_DAYS_AHEAD, slotAvailable, type Slot } from '../prototype'
+import { dateKey, dayLabel, MAX_PICKUP_DAYS_AHEAD, slotAvailable, slotUsage, type Slot } from '../prototype'
 import { pushNotif } from '../store'
 import { Button, Sheet } from '../ui'
 import BookingDatePicker, { pickupDateParts } from './BookingDatePicker'
 
-const slotLabel = (slot: Slot) => `${dayLabel(slot.day)}, ${slot.label}`
+const normalizeDash = (value: string) => value.replace(/\s*[–—]\s*/g, '-')
+const formatSlotTime = (label: string) => label.replace(/\s*[–—-]\s*/g, ' - ')
+const slotLabel = (slot: Slot) => `${dayLabel(slot.day)}, ${normalizeDash(slot.label)}`
 
 export default function PickupRescheduleSheet({ order, slots, open, allowed, onClose, onUpdate }: {
   order: Order
@@ -19,7 +21,7 @@ export default function PickupRescheduleSheet({ order, slots, open, allowed, onC
 }) {
   const branchSlots = slots.filter(slot => slot.branchId === order.branchId && slot.day >= dateKey() && slot.day <= dateKey(MAX_PICKUP_DAYS_AHEAD))
   const units = order.bags + order.serviceIds.filter(id => id === 'bed').length
-  const currentSlot = slots.find(slot => slot.branchId === order.branchId && slotLabel(slot) === order.pickupSlot)
+  const currentSlot = slots.find(slot => slot.branchId === order.branchId && normalizeDash(slotLabel(slot)) === normalizeDash(order.pickupSlot))
   const available = (slot: Slot) => slotAvailable(slot, units, order.id)
   const initialDay = branchSlots.find(slot => slot.id === currentSlot?.id)?.day ?? branchSlots.find(available)?.day ?? dateKey()
   const [day, setDay] = useState(initialDay)
@@ -35,7 +37,7 @@ export default function PickupRescheduleSheet({ order, slots, open, allowed, onC
 
   const daySlots = branchSlots.filter(slot => slot.day === day).sort((a, b) => a.start - b.start)
   const selectedSlot = daySlots.find(slot => slot.id === selectedId)
-  const changed = !!selectedSlot && slotLabel(selectedSlot) !== order.pickupSlot
+  const changed = !!selectedSlot && normalizeDash(slotLabel(selectedSlot)) !== normalizeDash(order.pickupSlot)
   const canSave = allowed && changed && !!selectedSlot && available(selectedSlot)
   const unavailableSelection = changed && selectedSlot && !available(selectedSlot)
 
@@ -62,34 +64,40 @@ export default function PickupRescheduleSheet({ order, slots, open, allowed, onC
   return <Sheet open={open} onClose={onClose} title="Ubah jadwal jemput" footer={
     <div className="pickup-reschedule-footer">
       <div className="pickup-reschedule-preview" aria-live="polite" aria-atomic="true">
-        {changed && selectedSlot ? <><span>Jadwal baru</span><strong>{dayLabel(day)} · {selectedSlot.label} WIB</strong></> : <p>{selectedSlot ? 'Pilih tanggal atau jam baru untuk mengubah jadwal.' : 'Pilih jam jemput untuk melanjutkan.'}</p>}
+        {changed && selectedSlot ? <><span>Jadwal baru</span><strong>{dayLabel(day)} · {formatSlotTime(selectedSlot.label)} WIB</strong></> : <p>{selectedSlot ? 'Pilih tanggal atau jam baru untuk mengubah jadwal.' : 'Pilih jam jemput untuk melanjutkan.'}</p>}
       </div>
       <Button className="w-full" disabled={!canSave} onClick={save}>Simpan jadwal baru</Button>
     </div>
   }>
     <div className="pickup-reschedule-content">
       <div className="pickup-reschedule-current">
-        <CalendarClock size={21} aria-hidden="true" />
-        <div><span>Jadwal saat ini</span>{currentSlot ? <><strong>{pickupDateParts(currentSlot.day).full}</strong><p>{currentSlot.label} WIB</p></> : <strong>{displayText(order.pickupSlot)}</strong>}</div>
+        <span className="pickup-reschedule-icon" aria-hidden="true">
+          <CalendarClock size={20} strokeWidth={2} absoluteStrokeWidth />
+        </span>
+        <div><span>Jadwal saat ini</span>{currentSlot ? <><strong>{pickupDateParts(currentSlot.day).full}</strong><p>{formatSlotTime(currentSlot.label)} WIB</p></> : <strong>{displayText(order.pickupSlot)}</strong>}</div>
       </div>
       <BookingDatePicker value={day} onChange={selectDay} isDayAvailable={nextDay => branchSlots.some(slot => slot.day === nextDay && (slot.id === currentSlot?.id || available(slot)))} />
       <section className="pickup-reschedule-times" aria-label="Jam penjemputan">
-        <div className="booking-field-heading"><h3>Jam jemput</h3><span>WIB</span></div>
-        <div className="pickup-reschedule-time-options" role="group" aria-label="Pilihan jam jemput">
+        <div className="booking-field-heading"><h3>Jam penjemputan</h3><span>WIB</span></div>
+        <div className="booking-slot-options" role="radiogroup" aria-label="Pilihan jam jemput">
           {daySlots.map(slot => {
             const selected = slot.id === selectedId
             const usable = available(slot)
-            return <button key={slot.id} type="button" aria-label={slot.label} aria-pressed={selected} disabled={!usable} className="pickup-reschedule-time" onClick={() => { setSelectedId(slot.id); setError('') }}>
-              <Clock3 size={18} aria-hidden="true" />
-              <strong>{slot.label}</strong>
-              <span>{!usable ? 'Tidak tersedia' : slot.id === currentSlot?.id ? 'Jadwal saat ini' : 'Tersedia'}</span>
-              <span className="pickup-reschedule-check" aria-hidden="true">{selected && <Check size={12} />}</span>
-            </button>
+            const isCurrent = slot.id === currentSlot?.id
+            const used = slotUsage(slot)
+            const reason = usable ? (isCurrent ? 'Jadwal saat ini' : 'Tersedia') : slot.closed ? 'Tidak tersedia' : used.units + units > slot.maxUnits ? 'Kapasitas tidak cukup' : used.stops >= slot.maxStops ? 'Jadwal penuh' : 'Sudah ditutup'
+            return <label key={slot.id} className="booking-slot-option" data-selected={selected} data-disabled={!usable}>
+              <input type="radio" name="reschedule-pickup-slot" value={slot.id} checked={selected} disabled={!usable} onChange={() => { setSelectedId(slot.id); setError('') }} aria-label={`${normalizeDash(slot.label)} WIB, ${reason}`} className="sr-only" />
+              <strong>{formatSlotTime(slot.label)}</strong>
+              {(!usable || isCurrent) && <span>{reason}</span>}
+            </label>
           })}
         </div>
-        {!daySlots.some(available) ? <p className="pickup-reschedule-helper">Tidak ada jam jemput tersedia di tanggal ini. Pilih tanggal lain.</p> : <p className="pickup-reschedule-helper">Kurir datang dalam rentang waktu yang dipilih.</p>}
+        {!daySlots.some(available)
+          ? <p role="status" className="booking-inline-error"><Info size={16} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><span>Tidak ada jam jemput tersedia di tanggal ini. Pilih tanggal lain.</span></p>
+          : <p className="booking-helper">Kurir datang dalam rentang waktu yang dipilih.</p>}
       </section>
-      {(error || !allowed || unavailableSelection) && <p role="alert" className="pickup-reschedule-error">{!allowed ? 'Pesanan sudah masuk jadwal pelaksanaan kurir. Hubungi cabang untuk mengubah jadwal.' : unavailableSelection ? 'Jam yang dipilih tidak lagi tersedia. Pilih jam atau tanggal lain.' : error}</p>}
+      {(error || !allowed || unavailableSelection) && <p role="alert" className="booking-inline-error"><Info size={16} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><span>{!allowed ? 'Pesanan sudah masuk jadwal pelaksanaan kurir. Hubungi cabang untuk mengubah jadwal.' : unavailableSelection ? 'Jam yang dipilih tidak lagi tersedia. Pilih jam atau tanggal lain.' : error}</span></p>}
     </div>
   </Sheet>
 }

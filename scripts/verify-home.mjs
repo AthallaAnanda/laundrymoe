@@ -12,7 +12,7 @@ const page = await context.newPage()
 page.on('pageerror', error => errors.push(error.message))
 const button = name => page.getByRole('button', { name, exact: true })
 const shot = name => page.screenshot({ path: `${output}/${name}.png` })
-const home = async () => { await page.goto(process.env.APP_URL || 'http://localhost:5173'); await page.locator('.home-page').waitFor(); await page.evaluate(() => document.fonts.ready) }
+const home = async () => { await page.goto(process.env.APP_URL || 'http://localhost:5173/app/'); await page.locator('.home-page').waitFor(); await page.evaluate(() => document.fonts.ready) }
 const section = async selector => {
   await page.locator(selector).evaluate(element => {
     const scroller = document.querySelector('.customer-scroller')

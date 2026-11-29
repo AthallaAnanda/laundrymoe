@@ -17,7 +17,7 @@ import { lockWorkspaceSurface } from './WorkspaceDialog'
 import './detail-panel.css'
 
 const handoffNames = { pickup: 'Dijemput dari pelanggan', intake: 'Diterima di cabang', dispatch: 'Diserahkan kepada kurir', failed_return: 'Diterima kembali di cabang', delivery: 'Diterima pelanggan', branch_handover: 'Diambil di cabang' }
-export default function OrderWorkspaceDetail({ orderId, branchId, role, run, onClose, onNavigate, highlight, open = true }: { orderId: string; branchId: string; role: Role; run: Run; onClose: () => void; onNavigate: (page: string) => void; highlight?: string; open?:boolean }) {
+export default function OrderWorkspaceDetail({ orderId, branchId, role, run, onClose, onNavigate, highlight, open = true, onExited }: { orderId: string; branchId: string; role: Role; run: Run; onClose: () => void; onNavigate: (page: string) => void; highlight?: string; open?:boolean; onExited?: () => void }) {
   const state = usePrototype(s => s)
   const order = state.orders.find(o => o.id === orderId && inScope(branchId,o.branchId) && can('orders.read',o.branchId))
   const [count, setCount] = useState(order?.packageCount ?? 1)
@@ -37,6 +37,19 @@ export default function OrderWorkspaceDetail({ orderId, branchId, role, run, onC
   close.current = onClose
   const shown=useRef(open)
   shown.current=open
+  const exit=useRef(onExited)
+  exit.current=onExited
+  useLayoutEffect(()=>{
+    const panel=dialog.current
+    if(open||!panel)return
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){exit.current?.();return}
+    panel.inert=true
+    const animations=panel.getAnimations().filter(animation=>animation.playState!=='finished')
+    if(!animations.length){exit.current?.();return}
+    let closing=true
+    void Promise.allSettled(animations.map(animation=>animation.finished)).then(()=>{if(closing)exit.current?.()})
+    return()=>{closing=false;panel.inert=false}
+  },[open])
   useEffect(()=>{
     const media=window.matchMedia('(max-width:1100px)')
     const changed=()=>setNarrow(media.matches)
@@ -108,7 +121,7 @@ export default function OrderWorkspaceDetail({ orderId, branchId, role, run, onC
   const branchPickup = authorize('handover.branch') && order?.stage === 6 && order.custody?.holder === 'branch' && (order.returnMethod === 'branch' || deliveryLost(order))
   const createdCaption=order&&/^\d{4}-\d{2}-\d{2}T/.test(order.createdAt)&&Number.isFinite(Date.parse(order.createdAt))?new Date(order.createdAt).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':order?.createdAt
   const activity=state.audit.filter(event=>event.target===order?.code||event.target===order?.id).slice(0,30)
-  return createPortal(<div className="workspace-theme ws-drawer-layer" data-modal={modal} data-expanded={expanded} data-tab={tab} data-state={open?'open':'closing'}><button type="button" className="ws-drawer-backdrop" aria-label="Tutup detail pesanan" tabIndex={-1} onClick={onClose} /><div ref={dialog} className="ws-drawer" role="dialog" aria-modal={modal} aria-labelledby="ws-order-title" tabIndex={-1}>
+  return createPortal(<div className="workspace-theme ws-drawer-layer" data-modal={modal} data-expanded={expanded} data-tab={tab} data-state={open?'open':'closing'}><button type="button" className="ws-drawer-backdrop" aria-label="Tutup detail pesanan" tabIndex={-1} onClick={open?onClose:undefined} /><div ref={dialog} className="ws-drawer" role="dialog" aria-modal={modal} aria-labelledby="ws-order-title" tabIndex={-1}>
     <header className="ws-drawer-header"><div className="ws-detail-breadcrumb"><Package size={14}/><span>{copied?'Nomor pesanan disalin':order?.code??'Detail pesanan'}</span></div><div className="ws-detail-tools"><button type="button" aria-label="Salin nomor pesanan" title="Salin nomor pesanan" disabled={!order} onClick={copyCode}>{copied?<Check size={16}/>:<Copy size={16}/>}</button><button type="button" aria-label={expanded?'Kecilkan panel detail':'Perbesar panel detail'} title={expanded?'Kecilkan panel detail':'Perbesar panel detail'} onClick={()=>setExpanded(value=>!value)}>{expanded?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button><button type="button" ref={closeButton} aria-label="Tutup detail" title="Tutup detail" onClick={onClose}><PanelRightClose size={18}/></button></div></header>
     <div className="ws-detail-tabs" role="group" aria-label="Tampilan detail pesanan"><button type="button" aria-pressed={tab==='detail'} onClick={()=>setTab('detail')}>Detail</button><button type="button" aria-pressed={tab==='history'} onClick={()=>setTab('history')}>Riwayat</button></div>
     <div className="ws-drawer-content" onChange={() => setError('')}>{error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">{error}</p>}{!order ? <p role="alert">Pesanan tidak ditemukan atau berada di luar cabang aktif.</p> : <>

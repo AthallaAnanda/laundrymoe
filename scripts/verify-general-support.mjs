@@ -5,7 +5,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},reducedM
 await context.addInitScript(()=>{localStorage.setItem('lm-onboarding-v1','done');sessionStorage.setItem('lm-session-v1',JSON.stringify({customerId:'demo-rina',version:0}))})
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message))
 const button=name=>page.getByRole('button',{name,exact:true})
-const url=process.env.APP_URL||'http://localhost:5173'
+const url=process.env.APP_URL||'http://localhost:5173/app/'
 const home=async()=>{await page.goto(url);await page.locator('.home-page').waitFor();await button('Akun').click();await page.getByRole('button',{name:/Bantuan & FAQ/}).click();await page.locator('.help-page').waitFor()}
 const report=async(code,type)=>{await home();await button('Laporkan masalah pesanan').click();await button('Aktif').click();await page.locator('.report-order').filter({hasText:code}).click();await button('Laporkan masalah').click();await button(type).click()}
 const shot=name=>page.screenshot({path:`/tmp/opencode/general-support-${name}.png`})

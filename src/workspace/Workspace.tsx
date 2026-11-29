@@ -107,7 +107,7 @@ export default function Workspace({ role, userId, branchId, onBranch, onCustomer
     window.addEventListener('workspace-search-open',open);document.addEventListener('keydown',shortcut)
     return()=>{window.removeEventListener('workspace-search-open',open);document.removeEventListener('keydown',shortcut)}
   },[])
-  return <div data-sidebar-collapsed={sidebarCollapsed} className={`workspace-theme ${field?'workspace-courier':'ws-shell ws-asana ws-fidelity'} ${!field&&currentPage==='dashboard'?'ws-home-surface':''} ${!field&&selected?'ws-detail-open':''}`}>
+  return <div data-sidebar-collapsed={sidebarCollapsed} className={`workspace-theme ${field?'workspace-courier':'ws-shell ws-asana ws-fidelity'} ${!field&&currentPage==='dashboard'?'ws-home-surface':''}`}>
     {!field&&<WorkspaceSidebar desktop={desktopSidebar} collapsed={sidebarCollapsed} open={mobileMenu} onClose={closeSidebar} onPin={()=>setSidebarCollapsed(false)} onSearch={()=>{setSearchOpen(true);setMobileMenu(false)}} footer={<><button className="ws-nav-link w-full" aria-label="Sisi pelanggan" onClick={onCustomer}><ArrowRight size={15}/><span className="ws-sidebar-footer-label">Sisi pelanggan</span></button><div className="ws-profile"><span className="ws-avatar">{account?.name.split(' ').map(n=>n[0]).slice(0,2).join('')}</span><div><p className="text-xs font-medium">{account?.name??'Pengguna tidak tersedia'}</p><p className="mt-1 text-[10px] text-white/50">Akses sesuai penugasan</p></div></div></>}>
       <SidebarNavigation menus={menus} currentPage={currentPage} queue={queue} attentionCount={attention.length} onDashboard={next=>{setQueue(next);navigate('dashboard')}} onNavigate={navigate}/>
     </WorkspaceSidebar>}
@@ -117,7 +117,7 @@ export default function Workspace({ role, userId, branchId, onBranch, onCustomer
       {notice&&<div className="ws-notice" data-error={noticeError} role={noticeError?'alert':'status'}>{notice}<button aria-label="Tutup pemberitahuan" onClick={()=>setNotice('')}><X size={15}/></button></div>}
       {(!account?.active||!allowedBranches.length)?<Card><Empty title="Belum ada akses kerja aktif" detail="Pengguna atau penugasan tidak aktif. Pengelola akses dapat memberikan role dan cabang melalui akun yang berwenang."/></Card>:<>
       {currentPage==='dashboard'&&<WorkspaceDashboard key={`${userId}:${branchId}:${queue}`} userId={userId} branchId={branchId} modules={menus} onNavigate={navigate} onOrder={openOrder} initialQueue={queue}/>}
-       {currentPage==='pipeline'&&<OperationsBoard branchId={branchId} role={role} onSelect={openOrder} selected={selected}/>}
+        {currentPage==='pipeline'&&<OperationsBoard branchId={branchId} role={role} onSelect={openOrder} selected={selected} run={run}/>}
        {currentPage==='orders'&&<OrdersPanel branchId={branchId} selected={selected} onSelect={id=>id&&openOrder(id)} role={role} run={run}/>}
        {currentPage==='slots'&&<SlotsPanel branchId={branchId} run={run} onSelect={openOrder}/>}
        {currentPage==='batches'&&<RouteWorkspace branchId={branchId} run={run} onSelect={openOrder}/>}
@@ -135,8 +135,8 @@ export default function Workspace({ role, userId, branchId, onBranch, onCustomer
       <footer className="ws-footer"><span>LaundryMoe. Satu tim, cucian beres.</span><span>Prototype lokal, Asia/Jakarta</span></footer>
     </main></div>
     {field&&<nav className="ws-courier-nav" aria-label="Navigasi kurir">{[['today','Tugas'],['account','Akun']].map(([id,label])=><button key={id} aria-current={currentPage===id?'page':undefined} onClick={()=>navigate(id)}>{id==='today'?<Bike size={21}/>:<Users size={21}/>} {label}</button>)}</nav>}
-    <ModalPresence>{selected&&<OrderWorkspaceDetail key={`${selected}:${userId}`} orderId={selected} branchId={branchId} role={role} run={run} onClose={()=>setSelected(null)} onNavigate={navigate} highlight={highlight}/>}</ModalPresence>
-    {searchOpen&&<WorkspaceSearch key={`${userId}:${branchId}`} menus={menus} orders={scope} scopeKey={`${userId}:${branchId}`} onClose={()=>setSearchOpen(false)} onModule={id=>{setMode('workspace');navigate(id)}} onOrder={id=>{setMode('workspace');navigate('pipeline');openOrder(id)}}/>}
+    <ModalPresence waitForExit>{selected&&scope.some(order=>order.id===selected)&&<OrderWorkspaceDetail key={`${selected}:${userId}`} orderId={selected} branchId={branchId} role={role} run={run} onClose={()=>setSelected(null)} onNavigate={navigate} highlight={highlight}/>}</ModalPresence>
+    <ModalPresence>{searchOpen&&<WorkspaceSearch key={`${userId}:${branchId}`} menus={menus} orders={scope} scopeKey={`${userId}:${branchId}`} onClose={()=>setSearchOpen(false)} onModule={id=>{setMode('workspace');navigate(id)}} onOrder={id=>{setMode('workspace');navigate('pipeline');openOrder(id)}}/>}</ModalPresence>
   </div>
 }
 export type Run=(fn:()=>void,success?:string)=>void

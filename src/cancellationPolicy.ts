@@ -14,9 +14,11 @@ export function slotPickupAt(slot: Pick<PickupSlot, 'day' | 'start'>): string | 
   return date.toISOString()
 }
 
+const normalizeSlotDash = (value?: string) => value?.replace(/\s*[–—]\s*/g, '-') ?? ''
+
 /** Match the actual slot first; persisted timestamps also cover older slots no longer in the catalog. */
 export function resolvePickupAt(order: Pick<Order, 'branchId' | 'pickupSlot' | 'pickupAt'>, slots: readonly PickupSlot[]): string | undefined {
-  const slot = slots.find(slot => slot.branchId === order.branchId && `${new Date(`${slot.day}T12:00:00+07:00`).toLocaleDateString('id-ID', { weekday:'short', day:'numeric', month:'short', timeZone:'Asia/Jakarta' })}, ${slot.label}` === order.pickupSlot)
+  const slot = slots.find(slot => slot.branchId === order.branchId && normalizeSlotDash(`${new Date(`${slot.day}T12:00:00+07:00`).toLocaleDateString('id-ID', { weekday:'short', day:'numeric', month:'short', timeZone:'Asia/Jakarta' })}, ${slot.label}`) === normalizeSlotDash(order.pickupSlot))
   if (slot) return slotPickupAt(slot)
   // A timezone is mandatory: never interpret a human caption in the device's timezone.
   if (order.pickupAt && /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(order.pickupAt) && Number.isFinite(Date.parse(order.pickupAt))) return new Date(order.pickupAt).toISOString()

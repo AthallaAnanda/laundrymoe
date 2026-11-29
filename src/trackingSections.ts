@@ -20,10 +20,10 @@ const weekdays: Record<string, string> = { Sen: 'Senin', Sel: 'Selasa', Rab: 'Ra
 
 /** Keep recorded slot dates; never infer a new appointment from an old pickup. */
 export function trackingSlot(label: string, value: string, previous = false): TrackingSchedule {
-  const match = value.match(/^(.*?)[,\s]+(\d{1,2}[.:]\d{2})\s*(?:–|-|sampai)\s*(\d{1,2}[.:]\d{2})(?:\s*WIB)?$/)
+  const match = value.match(/^(.*?)[,\s]+(\d{1,2}[.:]\d{2})\s*(?:–|—|-|sampai)\s*(\d{1,2}[.:]\d{2})(?:\s*WIB)?$/)
   if (!match) return { label, date: value, previous }
   const date = match[1].trim().replace(/^(Sen|Sel|Rab|Kam|Jum|Sab|Min)(?=,|\s)/, abbreviation => weekdays[abbreviation])
-  return { label, date, time: `${match[2].replace(':', '.')}–${match[3].replace(':', '.')} WIB`, previous }
+  return { label, date, time: `${match[2].replace(':', '.')}-${match[3].replace(':', '.')} WIB`, previous }
 }
 
 function recordedSchedule(label: string, value?: string): TrackingSchedule | undefined {

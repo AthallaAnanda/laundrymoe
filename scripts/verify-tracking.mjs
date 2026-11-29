@@ -42,7 +42,7 @@ const fit = async () => {
   assert.deepEqual(broken,[])
 }
 try {
-  await page.goto(process.env.APP_URL || 'http://localhost:5173')
+  await page.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await page.locator('.home-order-card').click(); await page.locator('.tracking-page').waitFor()
   await page.evaluate(async () => { const { change } = await import('/src/prototype.ts'); change('Tracking QA','sby1','Initialize visual fixtures','',{}); const state = JSON.parse(localStorage.getItem('lm-prototype-v2')); window.__trackingBase = state.orders.find(order => order.id === 'o1') })
   await scenario(); await page.evaluate(() => document.fonts.ready)
@@ -63,7 +63,7 @@ try {
   await shot('03-journey-mobile'); await close()
   await section('.tracking-billing'); await button('Lihat invoice & rincian').click()
   await page.getByRole('dialog',{ name:'Invoice',exact:true }).waitFor(); await close()
-  await button('Bayar tagihan').click(); await page.getByRole('dialog',{ name:'Bayar tagihan',exact:true }).waitFor(); await close()
+  await page.getByRole('button',{ name:/^Bayar tagihan Rp/ }).click(); await page.getByRole('dialog',{ name:'Bayar tagihan',exact:true }).waitFor(); await close()
   await top(); await button('Bantuan pesanan').click(); await page.getByRole('dialog',{ name:'Bantuan pesanan',exact:true }).waitFor(); await close()
   assert.equal(await page.locator('.tracking-contact').count(),0)
   await page.evaluate(async () => { const { change } = await import('/src/prototype.ts'); const state = JSON.parse(localStorage.getItem('lm-prototype-v2')); change('Tracking QA','sby1','Contact fixture','',{ staff:state.staff.map(person => person.id === 'andi' ? { ...person,phone:'+6281234567890' } : person) }); window.dispatchEvent(new StorageEvent('storage',{ key:'lm-prototype-v2',newValue:localStorage.getItem('lm-prototype-v2') })) })
@@ -96,7 +96,7 @@ try {
   await button('Ubah jadwal').click(); await page.getByRole('dialog',{ name:'Ubah jadwal jemput' }).waitFor(); await close()
   pass('Scheduled/collected/inspection show contextual banners without premature invoice/payment; valid schedule edit opens')
 
-  await scenario({ payment:'pending' }); assert.equal(await button('Lanjutkan pembayaran').count(),1)
+  await scenario({ payment:'pending' }); assert.equal(await page.getByRole('button',{ name:/^Cek pembayaran Rp/ }).count(),1)
   assert.match(await page.locator('.tracking-billing').innerText(),/Menunggu konfirmasi/)
   await shot('07-payment-pending')
   await scenario({ checkout:{ status:'expired' } }); assert.match(await page.locator('.tracking-billing').innerText(),/Sesi kedaluwarsa/)

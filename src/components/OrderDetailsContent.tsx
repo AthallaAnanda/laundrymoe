@@ -21,9 +21,9 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
   return <div className="order-details-info"><dt>{label}</dt><dd>{children}</dd></div>
 }
 
-export default function OrderDetailsContent({ order, address, returnAddress, branchName, branchReturn, routine, onInvoice, onPay }: {
+export default function OrderDetailsContent({ order, address, returnAddress, branchName, branchReturn, routine, onInvoice }: {
   order: Order; address: Address; returnAddress?: Address; branchName: string; branchReturn: boolean
-  routine?: ReactNode; onInvoice: () => void; onPay?: () => void
+  routine?: ReactNode; onInvoice: () => void
 }) {
   const sameAddress = !!returnAddress && (returnAddress.id === address.id && returnAddress.line === address.line)
   const lines = order.invoice?.lines ?? order.final ?? order.estimate
@@ -51,6 +51,6 @@ export default function OrderDetailsContent({ order, address, returnAddress, bra
       {unknown && <p className="order-details-price-note">Belum termasuk layanan yang perlu ditimbang.</p>}
       {order.final && total !== estTotal && <p className="order-details-estimate-diff">Estimasi awal {rupiah(estTotal)}<span>{total >= estTotal ? '+' : '−'}{rupiah(Math.abs(total - estTotal))}</span></p>}
     </section>
-    {(onPay || !estimated) && <div className="order-details-actions">{onPay && <button type="button" className="order-details-action is-primary" onClick={onPay}>{order.payment === 'pending' ? 'Lanjutkan pembayaran' : 'Bayar tagihan'}</button>}{!estimated && <button type="button" className="order-details-action is-outline" onClick={onInvoice}><FileText size={17} />{order.payment === 'paid' ? 'Lihat bukti pembayaran' : 'Lihat tagihan'}</button>}</div>}
+    {!estimated && <div className="order-details-actions"><button type="button" className="order-details-action" onClick={onInvoice}><FileText size={17} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />{order.payment === 'paid' ? 'Lihat bukti pembayaran' : 'Lihat tagihan'}</button></div>}
   </div>
 }

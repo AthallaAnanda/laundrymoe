@@ -58,8 +58,8 @@ test('failed delivery names the return destination without claiming packages hav
 })
 
 test('slot formatting preserves WIB and falls back honestly for legacy or incomplete captions', () => {
-  assert.deepEqual(trackingSlot('Jadwal jemput', 'Kam, 15 Okt, 10.00–12.00'), { label: 'Jadwal jemput', date: 'Kamis, 15 Okt', time: '10.00–12.00 WIB', previous: false })
-  assert.equal(trackingSlot('Jadwal antar', 'Kamis, 15 Okt, 16:00 sampai 18:00 WIB').time, '16.00–18.00 WIB')
+  assert.deepEqual(trackingSlot('Jadwal jemput', 'Kam, 15 Okt, 10.00–12.00'), { label: 'Jadwal jemput', date: 'Kamis, 15 Okt', time: '10.00-12.00 WIB', previous: false })
+  assert.equal(trackingSlot('Jadwal antar', 'Kamis, 15 Okt, 16:00 sampai 18:00 WIB').time, '16.00-18.00 WIB')
   assert.deepEqual(trackingSlot('Jadwal antar', 'Menunggu kabar cabang'), { label: 'Jadwal antar', date: 'Menunggu kabar cabang', previous: false })
 })
 

@@ -64,7 +64,7 @@ export default function OrdersPanel({branchId,onSelect,selected}:{branchId:strin
     const person=assignee(order),stage=registryStage(order),note=attention(order)
     const names=order.serviceIds.map(id=>services.find(service=>service.id===id)?.name??id).join(', ')
     const date=order.pickupAt&&Number.isFinite(Date.parse(order.pickupAt))?new Date(order.pickupAt).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}):order.pickupSlot.split(',').slice(0,2).join(',')
-    const time=order.pickupSlot.match(/\d{1,2}[.:]\d{2}\s*[–-]\s*\d{1,2}[.:]\d{2}/)?.[0]
+    const time=order.pickupSlot.match(/\d{1,2}[.:]\d{2}\s*[–—-]\s*\d{1,2}[.:]\d{2}/)?.[0]?.replace(/\s*[–—]\s*/g,'-')
     return <tr key={order.id} data-selected={selected===order.id} data-order-state={stage.id} onClick={()=>onSelect(order.id)}>
       <td><TableCell detail={<TableDetail title="Tindak lanjut pesanan" label={order.code} notes={[note,order.rejectedPrice&&'Harga ditolak pelanggan.']}/>}><button type="button" className="ws-list-task ws-orders-identity" aria-label={`Buka ${order.code}`} onClick={event=>{event.stopPropagation();onSelect(order.id)}}><span className={`ws-check-outline ${isCompleted(order)?'is-done':''}`}>{isCompleted(order)?<Check size={11}/>:order.cancelled?<Minus size={11}/>:null}</span><span className="ws-list-task-text"><strong>{order.code}</strong><small>{order.customerName??'Pelanggan'}</small>{branchId==='all'&&<small>{branches.find(branch=>branch.id===order.branchId)?.name.replace('LaundryMoe ','')??order.branchId}</small>}</span></button></TableCell></td>
       <td><span className="ws-orders-service" title={names}>{names}</span></td>

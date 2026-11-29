@@ -1,7 +1,6 @@
 .cancel-order-entry { margin: 0; padding-bottom: 6px; }
 .tracking-page .tracking-order-actions .cancel-order-entry > button { border-bottom: 0; color: #b42318; }
 .cancel-order-entry > button > .lucide { color: inherit; }
-.tracking-page .tracking-order-actions .cancel-order-entry > button:hover { color: #b42318; background: #fff6f3; }
 .tracking-page .tracking-order-actions .cancel-order-entry > button:disabled { color: #a0a0a0; cursor: not-allowed; background: transparent; }
 .cancel-order-entry > p { padding-left: 31px; margin-top: -6px; color: #777; font-size: 11px; line-height: 1.6; }
 .customer-dialog:has(.cancel-sheet-content) { --color-brand: #e60023; }
@@ -31,8 +30,11 @@
 .cancel-sheet-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .cancel-pill { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: 12px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: white; border: 1px solid #242424; }
 .cancel-pill.is-primary { border-color: #e60023; background: #e60023; color: #fff; }
-.cancel-pill.is-outline:hover { background: #faf5f1; }
-.cancel-pill.is-primary:hover { background: #bf001d; border-color: #bf001d; }
+@media (hover: hover) and (pointer: fine) {
+  .tracking-page .tracking-order-actions .cancel-order-entry > button:enabled:hover { color: #b42318; background: #fff6f3; }
+  .cancel-pill.is-outline:enabled:hover { background: #faf5f1; }
+  .cancel-pill.is-primary:enabled:hover { background: #bf001d; border-color: #bf001d; }
+}
 .cancel-pill:disabled { opacity: .4; cursor: not-allowed; }
 .customer-app .tracking-page[data-state='cancelled'] { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .cancelled-order-hero { padding: 16px 16px 72px; background: #faeaea; }
@@ -64,6 +66,7 @@
 .cancelled-order-help { display: flex; align-items: center; width: calc(100% - 32px); margin: 0 16px; gap: 10px; min-height: 52px; border-top: 1px solid #eee; font-size: 14px; color: #626262; }
 .cancelled-order-help > span { flex: 1; text-align: left; }
 .customer-app .tracking-page .cancelled-order-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.customer-app .tracking-page .cancelled-order-actions .cancel-pill { pointer-events: auto; box-shadow: 0 4px 14px -2px oklch(0 0 0 / .16), 0 2px 6px -1px oklch(0 0 0 / .08); }
 @media (max-width:359px) {
   .cancel-pill { font-size: 12px; }
   .cancelled-order-status h1 { font-size: 19px; }

@@ -17,7 +17,7 @@ async function load(entry) {
   const output = Array.isArray(result) ? result[0] : result
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64') + '#' + instance++)
 }
-const [prototype, workflow, billing] = await Promise.all(['scripts/fixtures/customer-runtime.ts', 'src/workflow.ts', 'src/orderBilling.ts'].map(load))
+const [prototype, workflow, billing, board] = await Promise.all(['scripts/fixtures/customer-runtime.ts', 'src/workflow.ts', 'src/orderBilling.ts', 'src/workspace/boardMoves.ts'].map(load))
 const state = () => JSON.parse(storage.get('lm-prototype-v2'))
 const order = id => state().orders.find(order => order.id === id)
 const context = (role, staffId, branchId = 'sby1') => prototype.setStaffContext({ role, staffId:staffId??({owner:'nadia',system:'satria'}[role]), branchId })
@@ -38,6 +38,35 @@ function finishProduction(id) {
     }
   }
 }
+
+test('Kanban offers only production transitions the actor can complete', () => {
+  const has = (...permissions) => permission => permissions.includes(permission)
+  assert.deepEqual(board.productionMoves({status:'queued'}, has('production.start')), ['working'])
+  assert.deepEqual(board.productionMoves({status:'working'}, has('production.start')), [])
+  assert.deepEqual(board.productionMoves({status:'working'}, has('production.complete')), ['qc'])
+  const qc = {status:'qc', reworks:0}
+  assert.deepEqual(board.productionMoves(qc, has('packing.confirm')), [])
+  assert.deepEqual(board.productionMoves(qc, has('qc.inspect', 'packing.confirm', 'qc.rework')), ['packed', 'rework'])
+  assert.deepEqual(board.productionMoves({...qc,qc:{passed:true}}, has('packing.confirm')), ['packed'])
+  const repeated = {...qc,reworks:1,qc:{passed:false}}
+  assert.deepEqual(board.productionMoves(repeated, has('qc.inspect', 'packing.confirm', 'qc.rework')), [])
+  assert.deepEqual(board.productionMoves(repeated, has('qc.approve_rework', 'qc.rework')), ['rework'])
+  assert.deepEqual(board.productionMoves({status:'packed'}, () => true), [])
+})
+
+test('Kanban does not bypass physical receipt, payment or branch permissions', () => {
+  const all = () => true
+  const inspection = {stage:3,pricing:'estimated',custody:{holder:'branch'}}
+  assert.deepEqual(board.orderMoves(inspection, all), ['care'])
+  assert.deepEqual(board.orderMoves({...inspection,stage:2}, all), [])
+  assert.deepEqual(board.orderMoves({...inspection,bagDiscrepancy:{status:'open'}}, all), [])
+  assert.deepEqual(board.orderMoves(inspection, permission => permission === 'inspection.read'), [])
+  const ready = {stage:6,pricing:'finalized',payment:'paid',returnMethod:'delivery',custody:{holder:'branch'}}
+  assert.deepEqual(board.orderMoves(ready, all), ['delivery'])
+  assert.deepEqual(board.orderMoves({...ready,payment:'unpaid'}, all), [])
+  assert.deepEqual(board.orderMoves({...ready,returnMethod:'branch'}, all), ['done'])
+  assert.deepEqual(board.orderMoves({...ready,stage:8}, all), [])
+})
 
 test('new booking crosses roles, follows batches and QC, pays discounted invoice, delivers, and refunds with evidence', () => {
   reset()

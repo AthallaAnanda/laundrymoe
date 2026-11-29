@@ -23,7 +23,8 @@ export function validateBatch(state: State, batch: Batch, slotLabel: string) {
   const orders = activeIds.map(id => state.orders.find(order => order.id === id))
   if (orders.some(order => !order || order.branchId !== batch.branchId || order.cancelled || order.rejectedPrice || order.pickupFailure || !([0, 1].includes(order.stage) || order.stage === 7 && canDispatchDelivery(order)))) throw new Error('Periksa kelayakan seluruh kunjungan sebelum menyimpan atau berangkat.')
   const visits = orders as Order[]
-  if (visits.some(order => (order.stage <= 1 ? order.pickupSlot : order.delivery?.slot) !== slotLabel)) throw new Error('Jadwal kunjungan harus sesuai slot batch.')
+  const normalizeDash = (value?: string) => value?.replace(/\s*[–—]\s*/g, '-') ?? ''
+  if (visits.some(order => normalizeDash(order.stage <= 1 ? order.pickupSlot : order.delivery?.slot) !== normalizeDash(slotLabel))) throw new Error('Jadwal kunjungan harus sesuai slot batch.')
   if (visits.length > Math.min(8, slot.maxStops) || visits.reduce((sum, order) => sum + loadUnits(order), 0) > Math.min(12, slot.maxUnits)) throw new Error('Muatan melebihi kapasitas slot atau kendaraan (8 titik / 12 unit).')
   if (state.batches.some(other => other.id !== batch.id && !other.cancelled && other.orderIds.some(id => activeIds.includes(id) && !other.completedOrderIds?.includes(id)))) throw new Error('Kunjungan sudah digunakan batch lain.')
   if (state.batches.some(other => other.id !== batch.id && !other.cancelled && other.courier === batch.courier && other.slotId === batch.slotId && other.orderIds.some(id => !other.completedOrderIds?.includes(id)))) throw new Error('Kurir sudah memiliki rute aktif pada slot ini.')

@@ -8,7 +8,7 @@ const page=await context.newPage()
 page.on('pageerror',e=>errors.push(e.message))
 const button=name=>page.getByRole('button',{name,exact:true})
 const shot=name=>page.screenshot({path:`/tmp/opencode/help-center-${name}.png`})
-const home=async()=>{await page.goto(process.env.APP_URL||'http://localhost:5173');await page.locator('.home-page').waitFor();await button('Akun').click();await page.getByRole('button',{name:/Bantuan & FAQ/}).click();await page.getByRole('heading',{name:'Bantuan & FAQ',exact:true}).waitFor()}
+const home=async()=>{await page.goto(process.env.APP_URL||'http://localhost:5173/app/');await page.locator('.home-page').waitFor();await button('Akun').click();await page.getByRole('button',{name:/Bantuan & FAQ/}).click();await page.getByRole('heading',{name:'Bantuan & FAQ',exact:true}).waitFor()}
 try {
   await home()
   assert.equal(await page.locator('.account-menu button').filter({hasText:'Klaim & refund'}).count(),0)
@@ -107,7 +107,7 @@ try {
   const guest=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'})
   await guest.addInitScript(()=>localStorage.setItem('lm-onboarding-v1','done'))
   const g=await guest.newPage();g.on('pageerror',e=>errors.push(e.message))
-  await g.goto(process.env.APP_URL||'http://localhost:5173');await g.locator('.home-page').waitFor()
+  await g.goto(process.env.APP_URL||'http://localhost:5173/app/');await g.locator('.home-page').waitFor()
   await g.getByRole('button',{name:'Akun',exact:true}).click();await g.getByRole('button',{name:'Bantuan & FAQ',exact:true}).click()
   await g.getByRole('button',{name:'Laporkan masalah pesanan',exact:true}).click()
   await g.getByRole('heading',{name:'Berapa nomor teleponmu?',exact:true}).waitFor()

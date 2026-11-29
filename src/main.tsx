@@ -11,6 +11,7 @@ import './order-details.css'
 import './cancellation.css'
 import './reschedule.css'
 import './support.css'
+import './customer-motion.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

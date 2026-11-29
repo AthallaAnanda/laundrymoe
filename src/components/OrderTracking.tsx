@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, Clock3, FileText, MapPin, MessageCircle, MessageSquare, PackageCheck, Phone, Store, Truck, UserRound, ShoppingBag, WashingMachine } from 'lucide-react'
-import { rupiah, services, type Order } from '../data'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { CalendarClock, Check, ChevronRight, Clock3, Copy, FileText, Home, MessageCircle, PackageCheck, Phone, ShieldCheck, Store, Truck } from 'lucide-react'
+import { estimateIncomplete, orderDiscount, rupiah, services, type Order } from '../data'
 import { branches, useStore } from '../store'
 import { orderTotal, usePrototype } from '../prototype'
 import { isPositionLive, useCourierPosition } from '../courierTracking'
@@ -9,37 +9,98 @@ import { deliveryPaymentDeadline, deliveryLost } from '../paymentPolicy'
 import { displayText } from '../displayText'
 import TrackingProgress from './TrackingProgress'
 import ArtIcon from './ArtIcon'
-import ServiceArt from './ServiceArt'
 import CourierMap from './CourierMap'
-import { trackingContext, trackingLocation } from '../trackingSections'
+import { trackingLocation } from '../trackingSections'
+import deliveryHeroArt from '../assets/landing/cara-delivery-illustration.webp'
+import careHeroArt from '../assets/services/wash-iron.webp'
+import readyHeroArt from '../assets/services/wash-fold.webp'
 
 const dateTime = (value: string) => new Date(value).toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
 const jobLabels = { queued: 'Menunggu giliran', working: 'Sedang dikerjakan', qc: 'Pemeriksaan kualitas', rework: 'Perawatan ulang', packed: 'Siap dan dikemas' }
+const handoverLabels: Record<string, string> = {
+  direct: 'Serahkan ke kurir',
+  deposit: 'Titip ke orang lain',
+  unattended: 'Diletakkan di titik aman',
+}
 
-function StageCard({ children }: { children: ReactNode }) { return <section className="tracking-info-card tracking-care-section" aria-label="Progres layanan">{children}</section> }
+function createdLabel(value: string) {
+  const local = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s+(\d{1,2})[.:](\d{2}))?/)
+  if (local && Number(local[2]) >= 1 && Number(local[2]) <= 12) {
+    const [, day, month, year, hour, minute] = local
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+    return `${Number(day)} ${months[Number(month) - 1]} ${year}${hour ? `, ${hour.padStart(2, '0')}.${minute}` : ''}`
+  }
+  if (/^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value))) {
+    return new Date(value).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+  }
+  return displayText(value)
+}
 
-function CareServiceRow({ id, order }: { id: string; order: Order }) {
-  const service = services.find(item => item.id === id)
-  const job = order.jobs?.find(item => item.serviceId === id)
-  return <div className="care-service-row"><ServiceArt id={id} className="size-11 rounded-lg" art="size-9" /><div className="min-w-0 flex-1"><p className="text-[15px] font-medium">{service?.name ?? 'Layanan cucian'}</p><p className="mt-1 text-[14px] text-ink/60">{job ? jobLabels[job.status] : 'Menunggu pembaruan cabang'}</p></div>{job?.status === 'packed' && <Check className="size-5 text-emerald-700" />}</div>
+export function trackingHeroIllustration(presentation: TrackingPresentation) {
+  if (presentation.phase === 'care') return careHeroArt
+  if (presentation.phase === 'ready') return readyHeroArt
+  return deliveryHeroArt
+}
+
+function heroCircleCopy(order: Order, presentation: TrackingPresentation) {
+  if (presentation.exception) return { eyebrow: 'Status', value: '!', unit: '', dense: false }
+  const raw = presentation.state === 'scheduled' || presentation.mapLeg === 'pickup'
+    ? order.pickupSlot
+    : presentation.state === 'delivery-scheduled' || presentation.mapLeg === 'delivery'
+      ? order.delivery?.slot
+      : presentation.phase === 'care'
+        ? order.eta
+        : undefined
+  const match = raw?.match(/(\d{2})\.(\d{2})\s*[–-]\s*(\d{2})\.(\d{2})/)
+  if (match) {
+    const [, h1, m1, h2, m2] = match
+    const compact = m1 === '00' && m2 === '00' ? `${Number(h1)}-${Number(h2)}` : `${h1}.${m1}-${h2}.${m2}`
+    return {
+      eyebrow: 'Jadwal',
+      value: compact,
+      unit: 'WIB',
+      dense: compact.length > 6,
+    }
+  }
+  return {
+    eyebrow: 'Pesanan',
+    value: `${order.bags}`,
+    unit: 'kantong',
+    dense: false,
+  }
 }
 
 export function TrackingHero({ order, presentation, onJourney }: { order: Order; presentation: TrackingPresentation; onJourney: () => void }) {
-  const time = presentation.state === 'scheduled' || presentation.mapLeg === 'pickup' ? order.pickupSlot : presentation.phase === 'care' ? order.eta : presentation.state === 'delivery-scheduled' || presentation.mapLeg === 'delivery' ? order.delivery?.slot : undefined
-  const heading = presentation.exception ? 'Ada pembaruan pesanan' : presentation.state === 'complete' ? 'Terima kasih!' : time ? presentation.phase === 'care' ? 'Estimasi selesai' : presentation.mapLeg === 'delivery' || presentation.state === 'delivery-scheduled' ? 'Jadwal pengantaran' : 'Jadwal penjemputan' : presentation.state === 'branch-pickup' ? 'Ambil di cabang' : presentation.state === 'ready' ? 'Siap kembali ke kamu' : 'Perjalanan cucianmu'
-  const badge = presentation.exception ? 'Perlu perhatian' : presentation.state === 'complete' ? 'Selesai' : TRACKING_PHASES[presentation.phaseIndex].short
-  return <button type="button" onClick={onJourney} className="tracking-status-card" aria-label="Rincian perjalanan pesanan" data-exception={presentation.exception}>
-    <div className="tracking-status-top">{presentation.state === 'complete' ? <span className="tracking-success-icon" aria-hidden="true"><CheckCircle2 size={28} /></span> : <span className="tracking-order-icon" aria-hidden="true"><ShoppingBag size={23} /></span>}<div className="tracking-headline"><h2>{heading}</h2>{time && !presentation.exception && <p className="tracking-eta"><Clock3 size={13} />{displayText(time)}</p>}</div><span className="tracking-phase-badge">{badge}</span></div>
+  const complete = presentation.state === 'complete'
+  const showOrb = !!presentation.mapLeg && !presentation.exception && !complete
+  const badge = presentation.exception ? 'Perlu perhatian' : complete ? 'Selesai' : TRACKING_PHASES[presentation.phaseIndex].short
+  const circle = heroCircleCopy(order, presentation)
+  return <button type="button" onClick={onJourney} className="tracking-status-card" aria-label="Rincian perjalanan pesanan" data-exception={presentation.exception} data-complete={complete} data-orb={showOrb}>
+    {showOrb ? (
+      <div className="tracking-status-orb-wrap" aria-hidden="true">
+        <div className="tracking-status-orb">
+          {circle.eyebrow && <span className="tracking-orb-eyebrow">{circle.eyebrow}</span>}
+          <strong className={`tracking-orb-value ${circle.dense ? 'is-dense' : ''}`}>{circle.value}</strong>
+          {circle.unit && <span className="tracking-orb-unit">{circle.unit}</span>}
+        </div>
+        <span className="tracking-phase-badge">{badge}</span>
+      </div>
+    ) : (
+      <span className="tracking-sheet-handle" aria-hidden="true" />
+    )}
+    <div className="tracking-status-bottom tracking-hero-copy">
+      <h2>{presentation.title}</h2>
+      <p>{displayText(presentation.description)}</p>
+    </div>
     <TrackingProgress order={order} presentation={presentation} />
-    <div className="tracking-status-bottom"><div><h3>{presentation.title}</h3><p>{displayText(presentation.description)}</p></div><ChevronRight size={23} /></div>
   </button>
 }
 
 function LiveJourney({ order, leg, presentation, onJourney }: { order: Order; leg: TrackingLeg; presentation: TrackingPresentation; onJourney: () => void }) {
   const stored = useStore(state => state.addresses)
-   const batches = usePrototype(state => state.batches)
-   const batch = batches.find(item => item.orderIds.includes(order.id) && !item.completedOrderIds?.includes(order.id) && item.locked)
-   const courierId = batch?.courier ?? order.assignedCourier
+  const batches = usePrototype(state => state.batches)
+  const batch = batches.find(item => item.orderIds.includes(order.id) && !item.completedOrderIds?.includes(order.id) && item.locked)
+  const courierId = batch?.courier ?? order.assignedCourier
   const address = leg === 'delivery' ? order.returnAddressSnapshot ?? (order.returnAddressId && order.returnAddressId !== order.addressId ? stored.find(item => item.id === order.returnAddressId) : order.addressSnapshot ?? stored.find(item => item.id === order.addressId)) : order.addressSnapshot ?? stored.find(item => item.id === order.addressId)
   const position = useCourierPosition(courierId, `${order.id}:${leg}`)
   const [, refresh] = useState(0)
@@ -62,10 +123,24 @@ export function TrackingContact({ order, presentation, onHelp }: { order: Order;
   if (!presentation.mapLeg && !presentation.exception) return null
   const phone = (showDriver ? driver.phone : branch.phone)?.replace(/[^+\d]/g, '')
   const name = showDriver ? driver.name : branch.name.replace(/^LaundryMoe\s*/, '')
-  return <section className="tracking-contact" aria-label={showDriver ? 'Kurir pesanan' : 'Cabang yang menangani'}>
-    {showDriver ? <span className="tracking-contact-art tracking-courier-motion" aria-hidden="true"><ArtIcon name="courier" className="tracking-courier-rider" /></span> : <ArtIcon name="washer" className="tracking-contact-art" />}
-    <div className="tracking-contact-copy"><h2>{name}</h2><p>{showDriver ? presentation.mapLeg === 'pickup' ? 'Sedang menuju alamat jemput' : 'Mengantar cucianmu kembali' : 'Cabang yang menangani pesananmu'}</p>{showDriver && batch?.vehicle && <span>{displayText(batch.vehicle)}</span>}</div>
-    <div className="tracking-contact-actions"><button type="button" onClick={onHelp} className="icon-button" aria-label={showDriver ? 'Bantuan kurir dan pesanan' : 'Hubungi cabang dan bantuan'}><MessageCircle size={20} /></button>{phone && <a href={`tel:${phone}`} aria-label={`Telepon ${name}`} className="icon-button"><Phone size={20} /></a>}</div>
+  return <section className="tracking-card tracking-contact-card" aria-label={showDriver ? 'Kurir pesanan' : 'Cabang yang menangani'}>
+    <div className="tracking-contact-head">
+      <div className="tracking-contact-copy">
+        <h2>{name}</h2>
+        {showDriver && batch?.vehicle && <span>{displayText(batch.vehicle)}</span>}
+      </div>
+      <div className="tracking-contact-actions">
+        {phone && <a href={`tel:${phone}`} aria-label={`Telepon ${name}`} className="tracking-circle-action"><Phone size={18} strokeWidth={2} absoluteStrokeWidth /></a>}
+        <button type="button" onClick={onHelp} className="tracking-circle-action" aria-label={showDriver ? 'Bantuan kurir dan pesanan' : 'Hubungi cabang dan bantuan'}><MessageCircle size={18} strokeWidth={2} absoluteStrokeWidth /></button>
+      </div>
+    </div>
+    <div className="tracking-contact-foot">
+      <div className="tracking-contact-meta">
+        <p>{showDriver ? presentation.mapLeg === 'pickup' ? 'Sedang menuju alamat jemput' : 'Mengantar cucianmu kembali' : 'Cabang yang menangani pesananmu'}</p>
+        <span className="tracking-contact-tip"><ShieldCheck size={15} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><span>Hubungi untuk arahan serah terima</span></span>
+      </div>
+      <ArtIcon name={showDriver ? 'courier' : 'washer'} className="tracking-contact-art" />
+    </div>
   </section>
 }
 
@@ -74,69 +149,211 @@ export function TrackingDestination({ order, presentation, onChange, onHelp }: {
   const branch = branches.find(item => item.id === order.branchId) ?? branches[0]
   const location = trackingLocation(order, presentation, branch, stored)
   const pickup = location.kind === 'pickup'
-  return <section className="tracking-destination" aria-label="Tujuan dan penyerahan" data-location={location.kind} data-pickup={pickup}>
-    <div className="tracking-destination-label">{location.label}</div>
-    <div className="tracking-destination-top">
-      <span className="tracking-destination-icon" aria-hidden="true">{location.kind === 'branch' ? <Store size={21} /> : <MapPin size={21} />}</span>
-      <div className="tracking-destination-copy">
-        <h2>{location.name}</h2>
-        <p className="tracking-destination-line">{displayText(location.line)}</p>
+  const showRoute = location.kind !== 'branch'
+  return <section className="tracking-card tracking-destination" aria-label="Tujuan dan penyerahan" data-location={location.kind} data-pickup={pickup}>
+    {showRoute ? (
+      <div className="tracking-route">
+        <div className="tracking-route-node">
+          <div className="tracking-route-rail" aria-hidden="true">
+            <span className="tracking-route-badge"><Store size={17} strokeWidth={2} absoluteStrokeWidth /></span>
+            <span className="tracking-route-line" />
+          </div>
+          <div className="tracking-route-copy">
+            <h2>{branch.name}</h2>
+            <p>{displayText(branch.address).replace(/\s*[·,]\s*(?:alamat|lokasi)\s+demo\s*$/i, '')}</p>
+          </div>
+          {onHelp && !presentation.exception && !order.cancelled && order.stage < 9 && (
+            <button type="button" onClick={onHelp} aria-label="Hubungi cabang" className="tracking-circle-action is-outline"><MessageCircle size={17} strokeWidth={2} absoluteStrokeWidth /></button>
+          )}
+        </div>
+        <div className="tracking-route-node">
+          <div className="tracking-route-rail" aria-hidden="true">
+            <span className="tracking-route-badge"><Home size={17} strokeWidth={2} absoluteStrokeWidth /></span>
+          </div>
+          <div className="tracking-route-copy">
+            <strong>{location.name}</strong>
+            <p>{displayText(location.line)}</p>
+            {location.contact && <p className="tracking-route-contact">{displayText(location.contact).replace(/,\s*/, ' · ')}</p>}
+          </div>
+        </div>
       </div>
-    </div>
-    {location.contact && <p className="tracking-destination-contact"><UserRound size={17} aria-hidden="true" /><span>{displayText(location.contact)}</span></p>}
+    ) : (
+      <div className="tracking-route-node">
+        <div className="tracking-route-rail" aria-hidden="true">
+          <span className="tracking-route-badge"><Store size={17} strokeWidth={2} absoluteStrokeWidth /></span>
+        </div>
+        <div className="tracking-route-copy">
+          <span className="tracking-destination-label">{location.label}</span>
+          <h2>{location.name}</h2>
+          <p>{displayText(location.line)}</p>
+        </div>
+      </div>
+    )}
+
     {location.schedule && <div className="tracking-pickup-schedule" data-previous={location.schedule.previous}>
-      <CalendarClock size={19} aria-hidden="true" />
+      <CalendarClock size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
       <div className="tracking-pickup-schedule-copy"><span>{location.schedule.label}</span><strong>{displayText(location.schedule.date)}</strong>{location.schedule.time && <p>{location.schedule.time}</p>}</div>
       {onChange && pickup && !location.schedule.previous && <button type="button" onClick={onChange} className="tracking-change">Ubah jadwal</button>}
     </div>}
-    {location.hours && <div className="tracking-location-row"><Clock3 size={19} aria-hidden="true" /><div><span>Jam operasional cabang</span><p>{location.hours}</p></div></div>}
-    {location.next && <div className="tracking-location-row">{location.kind === 'delivery' ? <CalendarClock size={19} aria-hidden="true" /> : order.returnMethod === 'branch' ? <PackageCheck size={19} aria-hidden="true" /> : <Truck size={19} aria-hidden="true" />}<div><span>{location.next.label}</span><p>{location.next.title}</p>{location.next.description && <small>{location.next.description}</small>}</div></div>}
-    {location.notes && <details className="tracking-address-note"><summary><MessageSquare size={18} aria-hidden="true" /><span>{pickup ? 'Catatan penjemputan' : 'Catatan pengantaran'}</span><ChevronDown size={17} aria-hidden="true" /></summary><p>{displayText(location.notes)}</p></details>}
-    {onChange && !pickup && <button type="button" onClick={onChange} className="tracking-location-change"><PackageCheck size={18} aria-hidden="true" /><span>Ubah cara menerima cucian</span><ChevronRight size={17} aria-hidden="true" /></button>}
-    {location.kind === 'branch' && onHelp && !presentation.exception && !order.cancelled && order.stage < 9 && <button type="button" onClick={onHelp} className="tracking-location-change"><MessageCircle size={18} aria-hidden="true" /><span>Hubungi cabang</span><ChevronRight size={17} aria-hidden="true" /></button>}
+    {location.hours && <div className="tracking-location-row"><Clock3 size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><div><span>Jam operasional cabang</span><p>{location.hours.replace(/\s*[–—]\s*/g, '-')}</p></div></div>}
+    {location.next && <div className="tracking-location-row">{location.kind === 'delivery' ? <CalendarClock size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /> : order.returnMethod === 'branch' ? <PackageCheck size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /> : <Truck size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />}<div><span>{location.next.label}</span><p>{location.next.title}</p>{location.next.description && <small>{location.next.description}</small>}</div></div>}
+    {location.notes && <div className="tracking-note-callout"><span>{pickup ? 'Catatan penjemputan' : 'Catatan pengantaran'}</span><p>{displayText(location.notes)}</p></div>}
+    {onChange && !pickup && <button type="button" onClick={onChange} className="tracking-location-change"><PackageCheck size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><span>Ubah cara menerima cucian</span><ChevronRight size={17} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /></button>}
+    {location.kind === 'branch' && onHelp && !presentation.exception && !order.cancelled && order.stage < 9 && <button type="button" onClick={onHelp} className="tracking-location-change"><MessageCircle size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><span>Hubungi cabang</span><ChevronRight size={17} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /></button>}
+  </section>
+}
+
+export function TrackingItemsCard({ order, presentation }: { order: Order; presentation: TrackingPresentation }) {
+  const lines = order.invoice?.lines ?? order.final ?? order.estimate
+  const caring = presentation.state === 'caring' && !presentation.exception
+  const packed = order.serviceIds.filter(id => order.jobs?.some(job => job.serviceId === id && job.status === 'packed')).length
+  const items = order.serviceIds.map(id => {
+    const service = services.find(item => item.id === id)
+    const line = lines.find(item => item.label === service?.name)
+    const job = order.jobs?.find(item => item.serviceId === id)
+    return {
+      id,
+      name: service?.name ?? 'Layanan cucian',
+      qtyLabel: line && line.unit && line.qty > 0 ? `${line.qty.toLocaleString('id-ID')} ${line.unit}` : 'Ditimbang',
+      jobStatus: job ? jobLabels[job.status] : undefined,
+      packed: job?.status === 'packed',
+    }
+  })
+  return <section className="tracking-card tracking-items-card" aria-label="Layanan dipesan">
+    <div className="tracking-card-head">
+      <h3>Layanan dipesan</h3>
+      {caring ? <span className="tracking-care-count" aria-label={`${packed} dari ${order.serviceIds.length} layanan sudah siap`}>{packed}/{order.serviceIds.length} siap</span> : <span className="tracking-card-meta">{order.bags} kantong</span>}
+    </div>
+    {caring && <div className="tracking-care-progress" role="progressbar" aria-label="Layanan siap" aria-valuemin={0} aria-valuemax={order.serviceIds.length} aria-valuenow={packed}><span style={{ width: `${order.serviceIds.length ? packed / order.serviceIds.length * 100 : 0}%` }} /></div>}
+    <ul className="tracking-items-list">
+      {items.map(item => <li key={item.id} className="tracking-item-row">
+        <div>
+          <strong>{displayText(item.name)}</strong>
+          {caring && item.jobStatus && <span className={item.packed ? 'is-packed' : ''}>{item.packed && <Check size={12} strokeWidth={2.5} absoluteStrokeWidth aria-hidden="true" />}{item.jobStatus}</span>}
+        </div>
+        <span className="tracking-item-qty">{item.qtyLabel}</span>
+      </li>)}
+    </ul>
+    <div className="tracking-note-callout">
+      {order.handover && <p>Serah terima: {handoverLabels[order.handover] ?? order.handover}</p>}
+      <p>Pengembalian: {order.returnMethod === 'delivery' ? 'Diantar kembali' : 'Ambil di cabang'}</p>
+      {order.note?.trim() && <p>Catatan: {displayText(order.note)}</p>}
+    </div>
   </section>
 }
 
 export function TrackingPayment({ order, presentation, onInvoice }: { order: Order; presentation: TrackingPresentation; onInvoice: () => void }) {
-  if (order.stage < 4 || order.pricing !== 'finalized' || !order.invoice && !order.final || presentation.exception && presentation.payment === 'hidden') return null
+  const estimated = order.pricing === 'estimated'
+  const lines = order.invoice?.lines ?? order.final ?? order.estimate
+  const total = orderTotal(order)
+  const discount = order.invoice?.discount ?? orderDiscount(order)
+  const unknown = estimateIncomplete(order)
   const state = order.payment
+  const finalized = !estimated && (!!order.invoice || !!order.final)
   const failed = order.checkout?.status === 'failed' || order.checkout?.status === 'expired'
-  const deadline = order.returnMethod === 'delivery' && state !== 'paid' ? deliveryPaymentDeadline(order) : undefined
-  const lost = deliveryLost(order)
+  const deadline = finalized && order.returnMethod === 'delivery' && state !== 'paid' ? deliveryPaymentDeadline(order) : undefined
+  const lost = finalized && deliveryLost(order)
   const minutes = deadline ? Math.max(0, Math.ceil((Date.parse(deadline) - Date.now()) / 60000)) : 0
   const remaining = minutes >= 60 ? `${Math.floor(minutes / 60)} jam${minutes % 60 ? ` ${minutes % 60} menit` : ''}` : `${minutes} menit`
-  const quantities = (order.invoice?.lines ?? order.final ?? []).filter(line => line.unit).map(line => `${line.qty.toLocaleString('id-ID')} ${line.unit}`).join(' · ')
-  return <section className="tracking-billing" aria-label="Tagihan dan pembayaran" data-paid={state === 'paid'}><div className="tracking-billing-top"><div><p className="tracking-billing-eyebrow">{state === 'paid' ? 'Pembayaran beres' : 'Tagihan cucianmu'}</p><strong className="tracking-billing-amount">{rupiah(orderTotal(order))}</strong><p className="tracking-billing-status">{state === 'paid' ? 'Lunas' : failed ? 'Pembayaran belum selesai' : state === 'pending' ? 'Menunggu konfirmasi pembayaran' : 'Belum dibayar'}</p></div><span className="tracking-billing-art" aria-hidden="true"><ArtIcon name="folded" /><span>{state === 'paid' ? <Check size={18} /> : <FileText size={18} />}</span></span></div>
-    {quantities && <p className="tracking-billing-quantities">Hasil pemeriksaan: {quantities}</p>}
-    {state !== 'paid' && order.stage === 5 && <p className="tracking-billing-note">Cucian tetap dirawat. Kamu bisa membayar selama perawatan.</p>}
-    {lost && state !== 'paid' && presentation.state !== 'branch-pickup' && <p className="mt-3 text-[15px] text-brand">Layanan antar tidak lagi tersedia. Lunasi lalu ambil di cabang.</p>}
-    {failed && state !== 'paid' && <p className="mt-3 text-[15px] text-brand">{order.checkout?.status === 'expired' ? 'Sesi kedaluwarsa.' : 'Pembayaran gagal.'} Silakan coba lagi.</p>}
-    {deadline && !lost && <div className="payment-deadline"><strong>Lunasi dalam {remaining}</strong><p>Paling lambat {dateTime(deadline)} agar tetap bisa diantar. Batas ini dihitung 24 jam sejak seluruh cucian siap.</p></div>}
-    <button type="button" onClick={onInvoice} className="tracking-invoice-link"><span>{state === 'paid' ? 'Lihat bukti pembayaran' : 'Lihat rincian tagihan'}</span><ChevronRight size={17} /></button>
+  const unweighed = estimated ? services.filter(service => order.serviceIds.includes(service.id) && !lines.some(line => line.label === service.name)) : []
+
+  if (presentation.exception && presentation.payment === 'hidden') return null
+
+  return <section className="tracking-card tracking-billing" aria-label="Rincian biaya" data-paid={finalized && state === 'paid'}>
+    <div className="tracking-card-head">
+      <h3>Rincian biaya</h3>
+      {finalized ? (
+        <span className="tracking-billing-status">{state === 'paid' ? 'Lunas' : failed ? 'Belum selesai' : state === 'pending' ? 'Menunggu konfirmasi' : 'Belum dibayar'}</span>
+      ) : (
+        <span className="tracking-card-meta">Estimasi</span>
+      )}
+    </div>
+    <dl className="tracking-summary-lines">
+      {unweighed.map(service => <div key={service.id}><dt>{service.name}</dt><dd className="is-muted">Ditimbang</dd></div>)}
+      {lines.map((line, index) => <div key={`${line.label}-${index}`}><dt>{displayText(line.label)}</dt><dd>{estimated && line.unit && line.qty === 0 ? 'Ditimbang' : rupiah(Math.round(line.qty * line.price))}</dd></div>)}
+      {discount > 0 && <div className="is-discount"><dt>Diskon{order.promo ? ` (${order.promo.code})` : ''}</dt><dd>−{rupiah(discount)}</dd></div>}
+      <div className="tracking-summary-total">
+        <dt>{unknown ? 'Subtotal sementara' : estimated ? 'Estimasi total' : 'Total pembayaran'}</dt>
+        <dd>{rupiah(total)}</dd>
+      </div>
+    </dl>
+    {estimated && <p className="tracking-billing-note">Tidak perlu bayar sekarang. Tagihan final terbit setelah pemeriksaan di cabang.</p>}
+    {finalized && state !== 'paid' && order.stage === 5 && <p className="tracking-billing-note">Cucian tetap dirawat. Kamu bisa membayar selama perawatan.</p>}
+    {lost && state !== 'paid' && presentation.state !== 'branch-pickup' && <p className="tracking-billing-alert">Layanan antar tidak lagi tersedia. Lunasi lalu ambil di cabang.</p>}
+    {failed && state !== 'paid' && <p className="tracking-billing-alert">{order.checkout?.status === 'expired' ? 'Sesi kedaluwarsa.' : 'Pembayaran gagal.'} Silakan coba lagi.</p>}
+    {deadline && !lost && <div className="payment-deadline"><strong>Lunasi dalam {remaining}</strong><p>Paling lambat {dateTime(deadline)} agar tetap bisa diantar.</p></div>}
+    {finalized && <button type="button" onClick={onInvoice} className="tracking-invoice-link"><FileText size={16} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><span>{state === 'paid' ? 'Lihat bukti pembayaran' : 'Lihat rincian tagihan'}</span><ChevronRight size={16} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /></button>}
+  </section>
+}
+
+export function TrackingOrderMetaCard({ order, children }: { order: Order; children?: ReactNode }) {
+  const [copied, setCopied] = useState(false)
+  const copyTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(copyTimer.current), [])
+  const copyCode = () => {
+    navigator.clipboard?.writeText(order.code).catch(() => {})
+    setCopied(true)
+    window.clearTimeout(copyTimer.current)
+    copyTimer.current = window.setTimeout(() => setCopied(false), 1600)
+  }
+  return <section className="tracking-card tracking-meta-card" aria-label="Nomor pesanan">
+    <div className="tracking-meta-head">
+      <div>
+        <div className="tracking-meta-code-row">
+          <strong>{order.code}</strong>
+          <button type="button" onClick={copyCode} className="tracking-copy-button" data-copied={copied} aria-label={copied ? 'Nomor pesanan disalin' : 'Salin nomor pesanan'}>
+            <span className="tracking-copy-icon is-copy" aria-hidden="true"><Copy size={15} strokeWidth={2} absoluteStrokeWidth /></span>
+            <span className="tracking-copy-icon is-check" aria-hidden="true"><Check size={15} strokeWidth={2.5} absoluteStrokeWidth /></span>
+          </button>
+        </div>
+        <p>{createdLabel(order.createdAt)}</p>
+      </div>
+    </div>
+    {children}
+  </section>
+}
+
+export function TrackingHelpCard({ onHelp }: { onHelp: () => void }) {
+  return <section className="tracking-card tracking-help-card" aria-label="Pusat bantuan">
+    <div className="tracking-help-copy">
+      <h3>Butuh bantuan?</h3>
+      <p>Ada kendala dengan pesananmu? Tim kami siap membantu.</p>
+      <button type="button" onClick={onHelp} className="tracking-help-cta">Buka Pusat bantuan</button>
+    </div>
+    <ArtIcon name="track" className="tracking-help-art" />
   </section>
 }
 
 export function TrackingHistory({ order }: { order: Order }) {
-  return <div className="tracking-journey-sheet"><p className="tracking-journey-code">{order.code}</p><ol className="journey-timeline">{getTrackingJourney(order).map(item => <li key={item.id} data-state={item.state} aria-current={item.state === 'current' ? 'step' : undefined}><span className="journey-dot">{item.state === 'done' && <Check className="size-3.5" />}</span><div className="journey-step-copy"><p>{item.title}</p>{item.at && <span>{Number.isFinite(Date.parse(item.at)) ? dateTime(item.at) : displayText(item.at.split('·')[0]).trim()}</span>}</div></li>)}</ol>
-    {order.payment === 'paid' && <div className="journey-payment"><Check className="size-5" /><div><strong>Pembayaran lunas</strong>{order.paidAt && <p>{dateTime(order.paidAt)}</p>}</div></div>}
+  const items = getTrackingJourney(order)
+  const currentIndex = items.findIndex(item => item.state === 'current')
+  const doneCount = items.filter(item => item.state === 'done').length
+  const progressLabel = doneCount === items.length ? 'Selesai' : currentIndex >= 0 ? `Tahap ${currentIndex + 1} dari ${items.length}` : `${doneCount} dari ${items.length} tahap`
+  return <div className="tracking-journey-sheet">
+    <div className="tracking-journey-meta">
+      <span className="tracking-journey-code">{order.code}</span>
+      <span className="tracking-journey-count">{progressLabel}</span>
+    </div>
+    <div className="tracking-journey-card">
+      <ol className="journey-timeline">
+        {items.map(item => <li key={item.id} data-state={item.state} aria-current={item.state === 'current' ? 'step' : undefined}>
+          <span className="journey-rail" aria-hidden="true">
+            <span className="journey-dot">{item.state === 'done' && <Check size={12} strokeWidth={2.75} absoluteStrokeWidth />}</span>
+          </span>
+          <div className="journey-step-copy">
+            <div className="journey-step-head">
+              <p>{item.title}</p>
+              {item.state === 'current' && <span className="journey-current-pill">Saat ini</span>}
+            </div>
+            {item.at && <span className="journey-step-time">{Number.isFinite(Date.parse(item.at)) ? dateTime(item.at) : displayText(item.at.split('·')[0]).trim()}</span>}
+          </div>
+        </li>)}
+      </ol>
+    </div>
   </div>
 }
 
 export default function OrderTracking({ order, presentation, onJourney }: { order: Order; presentation: TrackingPresentation; onJourney: () => void }) {
-  const context = trackingContext(order, presentation)
-  const packed = order.serviceIds.filter(id => order.jobs?.some(job => job.serviceId === id && job.status === 'packed')).length
   if (presentation.mapLeg) return <LiveJourney key={`${order.id}:${presentation.mapLeg}`} order={order} leg={presentation.mapLeg} presentation={presentation} onJourney={onJourney} />
-  return <div className="tracking-context">
-    {context && <section className="tracking-stage-banner" data-tone={context.tone} aria-label="Informasi tahap pesanan">
-      <div><h2>{context.title}</h2><p>{context.description}</p><div className="tracking-context-meta"><span><ShoppingBag size={14} aria-hidden="true" />{order.bags} kantong</span><span><WashingMachine size={14} aria-hidden="true" />{order.serviceIds.length} layanan</span></div></div>
-      <ArtIcon name={context.art} />
-      {context.timestamp && <p className="tracking-context-time"><CheckCircle2 size={15} aria-hidden="true" />{context.timestamp.label} {context.timestamp.date}, {context.timestamp.time}</p>}
-    </section>}
-    {presentation.state === 'caring' && !presentation.exception && <StageCard>
-      <div className="tracking-care-heading"><div><h3>Progres layanan</h3><p>{packed} dari {order.serviceIds.length} layanan siap</p></div><span className="tracking-care-count" aria-label={`${packed} dari ${order.serviceIds.length} layanan sudah siap`}>{packed}/{order.serviceIds.length}</span></div>
-      <div className="tracking-care-progress" role="progressbar" aria-label="Layanan siap" aria-valuemin={0} aria-valuemax={order.serviceIds.length} aria-valuenow={packed}><span style={{ width: `${order.serviceIds.length ? packed / order.serviceIds.length * 100 : 0}%` }} /></div>
-      <div className="tracking-care-services">{order.serviceIds.slice(0, 2).map(id => <CareServiceRow key={id} id={id} order={order} />)}</div>
-      {order.serviceIds.length > 2 && <details className="disclosure"><summary>{order.serviceIds.length - 2} layanan lainnya</summary><div className="disclosure-body">{order.serviceIds.slice(2).map(id => <CareServiceRow key={id} id={id} order={order} />)}</div></details>}
-    </StageCard>}
-  </div>
+  return null
 }

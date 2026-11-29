@@ -29,7 +29,7 @@ function workerHarness() {
     return {
       async addAll(urls) {
         for (const url of urls) {
-          const path = url === '/' ? resolve(dist, 'index.html') : resolve(dist, '.' + url)
+          const path = resolve(dist, '.' + url + (url.endsWith('/') ? 'index.html' : ''))
           assert.ok(existsSync(path), `Precache file must exist: ${url}`)
           installed.push(url)
           values.set(keyOf(url), new Response(readFileSync(path)))
@@ -89,8 +89,8 @@ function request(path, options = {}) {
 test('production installation precaches the complete existing shell, local font and generated art', async () => {
   const h = workerHarness()
   await h.dispatch('install')
-  const required = ['/', '/logo.svg', '/icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png', '/manifest.webmanifest']
-  const bundled = listFiles(resolve(dist, 'assets')).map((file) => '/' + file.slice(dist.length + 1))
+  const required = ['/', '/app/', '/logo.svg', '/icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png', '/manifest.webmanifest']
+  const bundled = ['assets', 'wilun'].flatMap(dir => listFiles(resolve(dist, dir))).map((file) => '/' + file.slice(dist.length + 1))
   assert.deepEqual([...h.installed].sort(), [...required, ...bundled].sort())
   assert.ok(bundled.some((file) => /\.woff2$/.test(file)), 'Local variable font must be emitted and cached')
   assert.ok(bundled.some((file) => /\.webp$/.test(file)), 'Generated raster illustrations must be emitted and cached')
@@ -124,15 +124,17 @@ test('only an explicit SKIP_WAITING update message activates the waiting worker'
   assert.equal(h.skipped, 1)
 })
 
-test('navigation uses the network and falls back to the cached application when offline', async () => {
+test('navigation falls back to the matching landing page or app shell when offline', async () => {
   const h = workerHarness()
   await h.dispatch('install')
   const online = await h.dispatch('fetch', { request: request('/orders/123', { mode: 'navigate' }) })
   assert.equal(online.intercepted, true)
   assert.equal(await online.response.text(), 'network response')
   h.setFetch(async () => { throw new TypeError('offline') })
-  const offline = await h.dispatch('fetch', { request: request('/orders/123', { mode: 'navigate' }) })
-  assert.equal(await offline.response.text(), readFileSync(resolve(dist, 'index.html'), 'utf8'))
+  for (const [url, file] of [['/', 'index.html'], ['/app/', 'app/index.html'], ['/orders/123', 'app/index.html']]) {
+    const offline = await h.dispatch('fetch', { request: request(url, { mode: 'navigate' }) })
+    assert.equal(await offline.response.text(), readFileSync(resolve(dist, file), 'utf8'))
+  }
   const empty = workerHarness()
   empty.setFetch(async () => { throw new TypeError('offline') })
   const unavailable = await empty.dispatch('fetch', { request: request('/', { mode: 'navigate' }) })
@@ -147,6 +149,7 @@ test('same-origin icons, font and raster assets remain available from cache whil
     '/logo.svg', '/icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png', '/manifest.webmanifest',
     h.installed.find((path) => path.endsWith('.woff2')),
     h.installed.find((path) => path.endsWith('.webp')),
+    h.installed.find((path) => path.startsWith('/wilun/') && path.endsWith('/gsap.min.js')),
     ...['welcome-illustration', 'hero'].map(name => h.installed.find(path => path.startsWith(`/assets/${name}-`) && path.endsWith('.webp'))),
   ]
   for (const path of samples) {

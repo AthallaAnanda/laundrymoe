@@ -26,7 +26,7 @@ const noOverflow = async (selector, name) => {
 }
 
 try {
-   await page.goto(process.env.APP_URL || 'http://localhost:5173')
+   await page.goto(process.env.APP_URL || 'http://localhost:5173/app/')
    await page.getByRole('heading', { name: 'Hey there!', exact: true }).waitFor()
    await page.getByRole('button', { name: /Ubah area layanan/ }).click()
    await page.getByRole('heading', { name: 'Di mana kami menjemput?' }).waitFor()
@@ -182,7 +182,7 @@ try {
 
   const guest = await browser.newContext({ viewport: { width: 320, height: 640 } })
   const guestPage = await guest.newPage()
-  await guestPage.goto(process.env.APP_URL || 'http://localhost:5173')
+   await guestPage.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await guestPage.getByRole('heading', { name: 'Hey there!', exact: true }).waitFor()
   await guestPage.getByRole('button', { name: 'Lewati', exact: true }).click()
   await guestPage.locator('.home-brand-header').waitFor()

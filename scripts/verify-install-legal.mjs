@@ -11,7 +11,7 @@ const errors = []
 page.on('pageerror', error => errors.push(error.message))
 const button = name => page.getByRole('button', { name, exact: true })
 const account = async () => {
-  await page.goto(process.env.APP_URL || 'http://localhost:5173')
+  await page.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await page.locator('.home-page').waitFor()
   await button('Akun').click()
   await page.locator('.account-page').waitFor()
@@ -97,7 +97,7 @@ try {
   await guestContext.addInitScript(() => localStorage.setItem('lm-onboarding-v1', 'done'))
   const guest = await guestContext.newPage()
   guest.on('pageerror', error => errors.push(error.message))
-  await guest.goto(process.env.APP_URL || 'http://localhost:5173')
+  await guest.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await guest.locator('.home-page').waitFor()
   await guest.getByRole('button', { name: 'Akun', exact: true }).click()
   await guest.getByRole('button', { name: 'Ketentuan & privasi', exact: true }).click()

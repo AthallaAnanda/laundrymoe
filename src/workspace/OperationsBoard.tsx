@@ -4,13 +4,17 @@ import { type Order, services } from '../data'
 import { can, type Role, usePrototype } from '../prototype'
 import { custodyLabel } from '../operations'
 import { canScheduleDelivery } from '../paymentPolicy'
-import { Badge, Card, Empty } from './kit'
+import { Badge, Card, Empty, ModalPresence } from './kit'
 import { eligibleOwners, readableOrders } from './accessPolicy'
 import WorkFilters, { matchWorkFilters, useWorkFilters } from './WorkFilters'
 import WorkspacePageHeader from './WorkspacePageHeader'
 import { OrderCardFooter, orderSchedule, StaffAvatar } from './TaskMetadata'
 import TableDetail, { TableCell } from './TableDetail'
-import { compareWorkOrders, GroupedWorkList, WorkBoardLane, WorkViewTabs, type WorkSort, type WorkSortDirection } from './WorkSurface'
+import { compareWorkOrders, GroupedWorkList, WorkBoard, WorkBoardLane, WorkDragCard, WorkViewTabs, type WorkSort, type WorkSortDirection } from './WorkSurface'
+import { orderMoves } from './boardMoves'
+import { IntakeDialog } from './IntakeWorkspace'
+import { DeliveryScheduleDialog } from './DeliveryScheduling'
+import type { Run } from './Workspace'
 
 export const pipelineColumns = [
   { id: 'waiting', label: 'Menunggu jemput', color: '#aaa69f' },
@@ -42,14 +46,16 @@ export function orderAttention(order: Order) {
   return ''
 }
 
-export default function OperationsBoard({ branchId, onSelect, selected }: { branchId: string; role: Role; onSelect: (id: string) => void; selected?:string|null }) {
+export default function OperationsBoard({ branchId, onSelect, selected, run }: { branchId: string; role: Role; onSelect: (id: string) => void; selected?:string|null; run:Run }) {
   const state = usePrototype(s => s)
   const [view, setView] = useState<'board' | 'list'>('board')
   const [sort, setSort] = useState<WorkSort>('default')
   const [direction, setDirection] = useState<WorkSortDirection>('asc')
   const {filters,setFilters,reset}=useWorkFilters()
   const [showDone, setShowDone] = useState(false)
+  const [pending, setPending] = useState<{id:string;target:'care'|'delivery'}>()
   const scope = readableOrders(state,branchId).filter(order=>!order.cancelled&&!order.rejectedPrice)
+  const pendingOrder = scope.find(order => order.id === pending?.id && orderMoves(order, permission => can(permission,order.branchId)).some(target => target === pending.target))
   const includeDone = showDone || filters.status === 'done'
   const orders = scope.filter(order=>(includeDone||order.stage<9)&&matchWorkFilters(order,filters,pipelineOf(order),!!orderAttention(order)||!eligibleOwners(state,order).length)).sort(compareWorkOrders(sort,direction,owner))
   const financial = orders.some(order => can('payments.read', order.branchId))
@@ -64,15 +70,19 @@ export default function OperationsBoard({ branchId, onSelect, selected }: { bran
     const jobsDone = order.jobs?.filter(job => job.status === 'packed').length ?? 0
     const owners=eligibleOwners(state,order)
     const attention = orderAttention(order)
-    return <button type="button" className="ws-task ws-order-task" data-selected={selected===order.id} key={order.id} onClick={() => onSelect(order.id)} aria-label={`Buka ${order.code}`}>
+    const moves = orderMoves(order, permission => can(permission,order.branchId)).map(target => ({
+      id: target, label: pipelineColumns.find(column => column.id === target)!.label,
+      run: () => target === 'done' ? onSelect(order.id) : setPending({id:order.id,target}),
+    }))
+    return <WorkDragCard key={order.id} id={order.id} label={order.code} moves={moves}><button type="button" className="ws-task ws-order-task" data-selected={selected===order.id} onClick={() => onSelect(order.id)} aria-label={`Buka ${order.code}`}>
       <span className="ws-card-reference"><span className="ws-task-code">{order.code}</span>{attention&&<span className="ws-card-attention-tag">Perlu tindakan</span>}</span>
       <span className={`ws-task-heading ${order.stage===9?'is-done':''}`}><span className={`ws-check-outline ${order.stage===9?'is-done':''}`}>{order.stage===9&&<Check size={11}/>}</span><span className="ws-task-title">{serviceName(order)}</span></span>
       <span className="ws-card-customer-line"><UserRound size={13}/>{order.customerName??'Pelanggan'}</span>
       {(can('payments.read',order.branchId)&&order.pricing==='finalized'||order.stage===5)&&<span className="ws-card-tags">{payment(order)}{order.stage===5&&<span className="ws-card-progress-label">{jobsDone}/{order.jobs?.length??0} layanan dikemas</span>}</span>}
-      {order.stage===5&&<span className="ws-card-progress"><span style={{width:`${jobsDone/(order.jobs?.length||1)*100}%`}}/></span>}
+      {order.stage===5&&<span className="ws-card-progress"><span style={{scale:`${jobsDone/(order.jobs?.length||1)} 1`}}/></span>}
       <OrderCardFooter order={order} owner={owner(order)}/>
       {(attention||!owners.length&&order.stage<9)&&<span className="ws-work-alert"><AlertCircle size={13}/>{attention||'Belum ada staf berizin untuk langkah berikutnya'}</span>}
-    </button>
+    </button></WorkDragCard>
   }
   function listRow(order:Order) {
     const assignee = owner(order)
@@ -95,6 +105,9 @@ export default function OperationsBoard({ branchId, onSelect, selected }: { bran
       : view === 'list' ? <GroupedWorkList label="Daftar perjalanan pesanan" columns={[
         {label:'Pesanan / layanan',width:'29%'},{label:'Pelanggan',width:'14%'},{label:'Penanggung jawab',width:'16%'},{label:'Jadwal aktif',width:'12%'},{label:'Posisi barang',width:financial?'19%':'29%'},...(financial?[{label:'Pembayaran',width:'10%'}]:[]),
       ]} groups={pipelineColumns.map(column=>({...column,items:orders.filter(order=>pipelineOf(order)===column.id)}))} renderRow={listRow}/>
-        : <div className="ws-board" role="region" aria-label="Papan perjalanan pesanan, geser untuk melihat semua tahap" tabIndex={0}>{pipelineColumns.filter(c => includeDone || c.id !== 'done').map(column => <WorkBoardLane key={column.id} title={column.label} color={column.color} count={orders.filter(order=>pipelineOf(order)===column.id).length} empty="Belum ada pesanan pada tahap ini">{orders.filter(order=>pipelineOf(order)===column.id).map(task)}</WorkBoardLane>)}</div>}
+        : <WorkBoard label="Papan perjalanan pesanan, geser untuk melihat semua tahap">{pipelineColumns.map(column => <WorkBoardLane key={column.id} id={column.id} visible={includeDone || column.id !== 'done'} title={column.label} color={column.color} count={orders.filter(order=>pipelineOf(order)===column.id).length} empty="Belum ada pesanan pada tahap ini">{orders.filter(order=>pipelineOf(order)===column.id).map(task)}</WorkBoardLane>)}</WorkBoard>}
+    <ModalPresence>{pendingOrder && (pending?.target === 'care'
+      ? <IntakeDialog key={pendingOrder.id} order={pendingOrder} run={run} onClose={()=>setPending(undefined)}/>
+      : <DeliveryScheduleDialog key={pendingOrder.id} order={pendingOrder} run={run} onClose={()=>setPending(undefined)}/>)}</ModalPresence>
   </section>
 }

@@ -27,7 +27,7 @@ export function createJourneyDemoOrders(now = Date.now()): Order[] {
       demoSequence: sequence, customerId: 'demo-rina', customerName: 'Rina Pratiwi', branchId: 'sby1',
       createdAt: iso(stage <= 1 ? 1 : 72), serviceIds: [service.id], addressId: 'home',
       addressSnapshot: { ...addresses[0], lat: -7.2808, lng: 112.7383 },
-      pickupSlot: `${day(stage === 0 ? 1 : stage === 1 ? 0 : -3)}, 10.00–12.00`,
+      pickupSlot: `${day(stage === 0 ? 1 : stage === 1 ? 0 : -3)}, 10.00-12.00`,
       pickupAt: `${date(stage === 0 ? 1 : stage === 1 ? 0 : -3)}T10:00:00+07:00`,
       bags: 2, returnMethod: 'delivery', stage, pricing: finalized ? 'finalized' : 'estimated',
       payment: paid ? 'paid' : 'unpaid', paymentSource: 'demo', estimate,
@@ -46,7 +46,7 @@ export function createJourneyDemoOrders(now = Date.now()): Order[] {
       order.demoPaymentMethod = 'qris'
       order.paidVia = { method: 'QRIS (simulasi demo)', at: order.paidAt, amount: lineTotal(estimate), receiptNo: `DEMO-RCP-${sequence}` }
     }
-    if (stage >= 7) order.delivery = { slot: `${day(stage === 7 ? 1 : 0)}, 16.00–18.00`, status: stage === 7 ? 'scheduled' : stage === 8 ? 'on_the_way' : 'delivered' }
+    if (stage >= 7) order.delivery = { slot: `${day(stage === 7 ? 1 : 0)}, 16.00-18.00`, status: stage === 7 ? 'scheduled' : stage === 8 ? 'on_the_way' : 'delivered' }
     if (stage === 9) {
       order.handedOverAt = iso(0.5)
       order.handoverProof = 'Diterima Rina · bukti serah terima simulasi demo'
@@ -77,7 +77,7 @@ export function createJourneyDemoOrders(now = Date.now()): Order[] {
   branchUnpaid.final![1].label = 'Biaya jemput'
   branchUnpaid.invoice = issueDemoInvoice(branchUnpaid, branchUnpaid.final!, iso(48))
   const pickupFailed = { ...make(0, 19), pickupFailure: 'Penerima tidak berada di alamat jemput.' }
-  const deliveryFailed: Order = { ...make(8, 20), delivery: { slot: `${day(0)}, 10.00–12.00`, status: 'failed', failReason: 'Penerima tidak berada di alamat tujuan.' } }
+  const deliveryFailed: Order = { ...make(8, 20), delivery: { slot: `${day(0)}, 10.00-12.00`, status: 'failed', failReason: 'Penerima tidak berada di alamat tujuan.' } }
   const primaryConditions = ['pickup-scheduled', 'pickup-on-the-way', 'pickup-collected', 'inspection', 'invoice-issued', 'care-unpaid', 'ready-delivery-unpaid', 'delivery-scheduled', 'delivery-on-the-way', 'completed']
   const records = [
     ...TIMELINE.map((_, stage) => ({ ...make(stage), demoCondition: primaryConditions[stage] })),

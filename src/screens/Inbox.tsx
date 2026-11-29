@@ -1,15 +1,21 @@
+import { useState } from 'react'
+import { BadgePercent, MessageSquareWarning, Scale, Truck, Wallet } from 'lucide-react'
 import { displayText } from '../displayText'
-import { BadgePercent, CheckCheck, MessageSquareWarning, Scale, Truck, Wallet } from "lucide-react"
-import { setState, useStore, type Notif } from "../store"
-import { TopBar } from "../ui"
+import { setState, useStore, type Notif } from '../store'
+import { TopBar } from '../ui'
 import EmptyState from '../components/EmptyState'
 
-const icons: Record<Notif["kind"], typeof Scale> = {
+const icons: Record<Notif['kind'], typeof Scale> = {
   price: Scale,
   status: Truck,
   promo: BadgePercent,
   payment: Wallet,
   claim: MessageSquareWarning,
+}
+
+function formatNotifTime(value: string) {
+  const clean = displayText(value).trim()
+  return clean.toLowerCase() === 'baru' ? 'Baru saja' : clean
 }
 
 export default function Inbox({
@@ -20,62 +26,90 @@ export default function Inbox({
   onOpenOrder: (id: string) => void
 }) {
   const notifs = useStore((s) => s.notifs)
+  const [filter, setFilter] = useState<'all' | 'unread'>('all')
   const unread = notifs.filter((n) => !n.read).length
+  const visible = filter === 'unread' ? notifs.filter((n) => !n.read) : notifs
 
   const markRead = (id: string) =>
     setState((s) => ({ notifs: s.notifs.map((n) => (n.id === id ? { ...n, read: true } : n)) }))
 
   return (
-    <div className="customer-page">
+    <div className="customer-page inbox-page">
       <TopBar
         title="Notifikasi"
-        sub={unread ? `${unread} belum dibaca` : "Semua sudah dibaca"}
         onBack={onBack}
         right={
           unread > 0 && (
             <button
+              type="button"
               onClick={() => setState((s) => ({ notifs: s.notifs.map((n) => ({ ...n, read: true })) }))}
-              className="flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-medium text-brand"
+              className="inbox-mark-all"
             >
-              <CheckCheck className="size-4" /> Tandai dibaca
+              Tandai dibaca
             </button>
           )
         }
       />
-      <div className="page-body page-narrow animate-fade-up space-y-3">
-        {notifs.length === 0 && <EmptyState title="Belum ada notifikasi" description="Pembaruan pesanan, pembayaran, dan bantuan akan muncul di sini." />}
-        {notifs.map((n) => {
-          const Icon = icons[n.kind]
-          return (
-            <button
-              aria-label={`${n.title}${n.read ? "" : ", belum dibaca"}`}
-              key={n.id}
-              onClick={() => {
-                markRead(n.id)
-                if (n.orderId) onOpenOrder(n.orderId)
-              }}
-              className={`flex w-full items-start gap-3 rounded-[24px] p-5 text-left ring-1 transition-colors duration-200 ${
-                n.read ? "bg-white/60 ring-ink/5" : "bg-white ring-brand/20"
-              }`}
-            >
-              <span className={`grid size-10 shrink-0 place-items-center rounded-2xl ${n.read ? "bg-canvas text-ink/50" : "bg-brand-soft text-brand"}`}>
-                <Icon className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className={`text-[14px] ${n.read ? "font-semibold text-ink/70" : "font-extrabold"}`}>{displayText(n.title)}</span>
-                  {!n.read && <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">Baru</span>}
-                </span>
-                <span className="mt-1 line-clamp-2 text-[15px] leading-relaxed text-ink/60">{displayText(n.body)}</span>
-              </span>
-              <span className="shrink-0 text-[11px] text-ink/40">{displayText(n.time)}</span>
-            </button>
-          )
-        })}
-        <p className="pt-3 text-center text-[11px] text-ink/40">
-          Pemberitahuan penting juga dikirim via WhatsApp.
-        </p>
-      </div>
+      {notifs.length > 0 && (
+        <nav className="orders-tabs inbox-tabs" aria-label="Filter notifikasi">
+          <button type="button" onClick={() => setFilter('all')} aria-pressed={filter === 'all'}>
+            Semua
+          </button>
+          <button type="button" onClick={() => setFilter('unread')} aria-pressed={filter === 'unread'}>
+            <span>Belum dibaca</span>
+            {unread > 0 && <span className="inbox-tab-count tabular-nums">{unread}</span>}
+          </button>
+        </nav>
+      )}
+      <main className="inbox-body">
+        {visible.length === 0 ? (
+          <EmptyState
+            title={filter === 'unread' ? 'Semua sudah dibaca' : 'Belum ada notifikasi'}
+            description={
+              filter === 'unread'
+                ? 'Tidak ada pembaruan baru saat ini.'
+                : 'Pembaruan pesanan, pembayaran, dan bantuan akan muncul di sini.'
+            }
+          />
+        ) : (
+          <div className="inbox-list">
+            {visible.map((n) => {
+              const Icon = icons[n.kind]
+              return (
+                <button
+                  type="button"
+                  aria-label={`${n.title}${n.read ? '' : ', belum dibaca'}`}
+                  key={n.id}
+                  onClick={() => {
+                    markRead(n.id)
+                    if (n.orderId) onOpenOrder(n.orderId)
+                  }}
+                  className="inbox-item"
+                  data-unread={!n.read}
+                  data-kind={n.kind}
+                >
+                  <span className="inbox-item-icon" aria-hidden="true">
+                    <Icon className="size-[18px]" strokeWidth={2} absoluteStrokeWidth />
+                  </span>
+                  <span className="inbox-item-copy">
+                    <span className="inbox-item-head">
+                      <strong className="inbox-item-title">{displayText(n.title)}</strong>
+                      <span className="inbox-item-meta">
+                        <span className="inbox-item-time tabular-nums">{formatNotifTime(n.time)}</span>
+                        {!n.read && <span className="inbox-unread-dot" aria-hidden="true" />}
+                      </span>
+                    </span>
+                    <span className="inbox-item-body">{displayText(n.body)}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {notifs.length > 0 && (
+          <p className="inbox-foot-note">Pemberitahuan penting juga dikirim via WhatsApp.</p>
+        )}
+      </main>
     </div>
   )
 }

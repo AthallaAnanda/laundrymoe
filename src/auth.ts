@@ -145,7 +145,7 @@ export function verifyDemoPhoneCode(id: string, code: string): string {
   phoneProofs.set(proof, phoneAuthorization(entry.challenge.phone, entry.challenge.expiresAt))
   return proof
 }
-export function completeDemoPhoneLogin(proof: string, registration?: { name: string; agreed: boolean; marketingOptIn: boolean }): { registered: boolean; account: CustomerAccount } | null {
+export function completeDemoPhoneLogin(proof: string, registration?: { name: string; email?: string; agreed: boolean; marketingOptIn: boolean }): { registered: boolean; account: CustomerAccount } | null {
   refresh()
   const authorization = phoneProofs.get(proof)
   if (!authorization) throw phoneCodeError()
@@ -154,10 +154,12 @@ export function completeDemoPhoneLogin(proof: string, registration?: { name: str
   if (!account) {
     if (!registration) return null
     const fields: Record<string, string> = {}
+    const email = registration.email?.trim().toLowerCase() ?? ''
     if (registration.name.trim().length < 2) fields.name = 'Isi nama minimal 2 karakter.'
+    if (email && !validEmail(email)) fields.email = 'Isi alamat email yang valid.'
     if (registration.agreed !== true) fields.agreed = 'Setujui ketentuan layanan dan privasi untuk mendaftar.'
     if (Object.keys(fields).length) throw new AuthError('Periksa isian pendaftaran.', fields)
-    account = { id: crypto.randomUUID(), name: registration.name.trim(), phone: authorization.phone, email: '', emailVerified: false, phoneVerified: false, sessionVersion: 0, marketingOptIn: registration.marketingOptIn === true }
+    account = { id: crypto.randomUUID(), name: registration.name.trim(), phone: authorization.phone, email, emailVerified: false, phoneVerified: false, sessionVersion: 0, marketingOptIn: registration.marketingOptIn === true }
     database.accounts.push(account)
   }
   // Consume before notifying subscribers, so a synchronous listener cannot reuse it.

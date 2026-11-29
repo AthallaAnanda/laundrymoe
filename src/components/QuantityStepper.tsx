@@ -36,6 +36,7 @@ export default function QuantityStepper({
         <input
           type="number"
           inputMode={decimal || unit === 'kg' ? 'decimal' : 'numeric'}
+          enterKeyHint="done"
           aria-label={label}
           min={min}
           max={max}

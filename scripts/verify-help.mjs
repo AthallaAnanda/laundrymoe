@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,headless:true,args:['--no-sandbox']})
 const errors=[]
-const url=process.env.APP_URL || 'http://localhost:5173'
+const url=process.env.APP_URL || 'http://localhost:5173/app/'
 const open = async page => {
   await page.goto(url)
   await page.locator('.home-page').waitFor()

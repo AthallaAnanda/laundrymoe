@@ -37,7 +37,7 @@
 .dispatch-warning { display: block; color: #a47c47; font-size: 11px; line-height: 17px; }
 .dispatch-avatar { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; border: 1px solid #f3d5de; border-radius: 50%; background: #fff0f4; color: #b4657e; font-size: 9px; }
 .dispatch-progress { display: block; width: 100%; max-width: 125px; height: 3px; margin: 2px 0; border-radius: 4px; background: #edf0f4; }
-.dispatch-progress i { display: block; height: 100%; border-radius: inherit; background: #9db6b0; }
+.dispatch-progress i { display: block; height: 100%; border-radius: inherit; background: #9db6b0; transform-origin: left center; }
 .dispatch-state { display: inline-flex; align-items: center; gap: 6px; color: #758091; font-size: 12px; line-height: 18px; }
 .dispatch-state i { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; }
 .dispatch-row-action { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 6px 9px; border: 1px solid #e6e8ed; border-radius: 5px; color: #7e889a; background: #fff; text-align: left; font-size: 12px; line-height: 18px; }

@@ -12,7 +12,7 @@ page.on('pageerror', error => errors.push(error.message))
 const button = name => page.getByRole('button', { name, exact: true })
 const openSettings = async () => { await button('Akun').click(); await button('Pengaturan akun').click(); await page.getByRole('heading', { name: 'Pengaturan', exact: true }).waitFor() }
 try {
-  await page.goto(process.env.APP_URL || 'http://localhost:5173')
+  await page.goto(process.env.APP_URL || 'http://localhost:5173/app/')
   await openSettings()
   assert.equal(await page.locator('.settings-row').count(), 7)
   assert.equal(await page.locator('.customer-nav').isVisible(), false)

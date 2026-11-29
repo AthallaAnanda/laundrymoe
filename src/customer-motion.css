@@ -1,0 +1,1092 @@
+/* Native-mobile tactile interactions, micro-animations, and screen transitions
+   scoped to the customer PWA shell. */
+
+.customer-app {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --press-in: 70ms;
+  --press-out: 160ms;
+}
+
+/* Protect control labels/links from accidental long-press text selection or callouts
+   while keeping content text (addresses, order codes, descriptions) selectable. */
+.customer-app :is(
+  a,
+  .filter-chips button,
+  .orders-tabs button,
+  .report-tabs button,
+  .legal-tabs button,
+  .install-platforms button,
+  .address-type-segmented > button,
+  .booking-address-option,
+  .booking-service-select,
+  .booking-slot-option,
+  .booking-handover-option,
+  .booking-return-option,
+  .booking-weigh-option,
+  .booking-sealed,
+  .booking-photo-field,
+  .checkout-consent,
+  .cancel-reasons label,
+  .phone-method-list > label,
+  .onboarding-consent,
+  .report-services label
+) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 1. Primary, pill, and outlined action buttons: immediate press compression + tint */
+.customer-app :is(
+  .customer-button,
+  .onboarding-primary,
+  .onboarding-signin-actions > button,
+  .home-pickup-dock > button,
+  .branches-directions,
+  .branch-route,
+  .cancel-pill,
+  .order-summary-action,
+  .order-card-primary,
+  .order-details-action,
+  .report-outline,
+  .saved-address-add
+) {
+  transition:
+    transform var(--press-out) var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow var(--press-out) var(--ease-out),
+    opacity 140ms ease;
+}
+
+.customer-app :is(
+  .customer-button,
+  .onboarding-primary,
+  .home-pickup-dock > button,
+  .branches-directions,
+  .branch-route,
+  .cancel-pill.is-primary,
+  .order-summary-action:not(.is-outline),
+  .order-card-primary[data-emphasis='solid']
+):not(:disabled):active {
+  transition-duration: var(--press-in);
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.09);
+}
+
+.customer-app :is(
+  .onboarding-signin-actions > button,
+  .cancel-pill.is-outline,
+  .order-summary-action.is-outline,
+  .order-card-primary[data-emphasis='secondary'],
+  .order-details-action,
+  .report-outline,
+  .saved-address-add
+):not(:disabled):active {
+  transition-duration: var(--press-in);
+  background-color: var(--customer-tile);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app :is(
+    .customer-button,
+    .onboarding-primary,
+    .onboarding-signin-actions > button,
+    .home-pickup-dock > button,
+    .branches-directions,
+    .branch-route,
+    .cancel-pill,
+    .order-summary-action,
+    .order-card-primary,
+    .order-details-action,
+    .report-outline,
+    .saved-address-add
+  ):not(:disabled):active {
+    transform: scale(0.975);
+  }
+}
+
+/* 2. Circular icon buttons, close controls, and compact icon triggers */
+.customer-app :is(
+  .icon-button,
+  .onboarding-back,
+  .verification-sheet-close,
+  .customer-dialog-close,
+  .search-submit,
+  .orders-search-clear,
+  .request-send,
+  .home-carousel-arrow,
+  .tracking-copy-button,
+  .password-toggle
+) {
+  transition:
+    transform var(--press-out) var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.customer-app :is(
+  .icon-button,
+  .onboarding-back,
+  .verification-sheet-close,
+  .customer-dialog-close,
+  .search-submit,
+  .orders-search-clear,
+  .home-carousel-arrow,
+  .tracking-copy-button,
+  .password-toggle
+):enabled:active {
+  transition-duration: var(--press-in);
+  background-color: var(--customer-tile);
+}
+
+.customer-app .request-send:enabled:active {
+  transition-duration: var(--press-in);
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app :is(
+    .icon-button,
+    .onboarding-back,
+    .verification-sheet-close,
+    .customer-dialog-close,
+    .search-submit,
+    .orders-search-clear,
+    .request-send,
+    .home-carousel-arrow,
+    .tracking-copy-button,
+    .password-toggle
+  ):enabled:active {
+    transform: scale(0.92);
+  }
+}
+
+/* 3. Chips, segmented controls, and tabs */
+.customer-app :is(
+  .filter-chips button,
+  .install-platforms button,
+  .legal-tabs button,
+  .report-tabs button,
+  .orders-tabs button,
+  .home-carousel-dots button
+) {
+  transition:
+    transform var(--press-out) var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 140ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app :is(
+    .filter-chips button,
+    .install-platforms button,
+    .legal-tabs button
+  ):enabled:active {
+    transition-duration: var(--press-in);
+    transform: scale(0.95);
+  }
+
+  .customer-app :is(.orders-tabs button, .report-tabs button):enabled:active {
+    transition-duration: var(--press-in);
+    opacity: 0.72;
+  }
+}
+
+.customer-app .report-tabs button {
+  position: relative;
+  border-bottom: 0;
+}
+
+.customer-app .report-tabs button::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px 999px 0 0;
+  background: var(--color-ink);
+  transform: scaleX(0);
+  transition: transform 180ms var(--ease-out);
+}
+
+.customer-app .report-tabs button[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+/* 4. Full-width tappable list rows & disclosures: native surface highlight */
+.customer-app :is(
+  .grouped-row,
+  .guest-row,
+  .settings-row,
+  .help-topic-row,
+  .help-question,
+  .report-reason,
+  .branches-item,
+  .branch-row,
+  .claim-head,
+  .support-faq-button,
+  .terms-button,
+  .catalog-card,
+  .location-results > button,
+  .review-overview > button,
+  .disclosure > summary,
+  .cancel-reasons label,
+  .phone-method-list > label,
+  .cancelled-order-help,
+  .cart-detail-row,
+  .invoice-open,
+  .tracking-shortcuts button,
+  .tracking-location-change
+) {
+  transition: background-color var(--press-out) var(--ease-out);
+}
+
+.customer-app :is(
+  .grouped-row,
+  .guest-row,
+  .settings-row,
+  .help-topic-row,
+  .help-question,
+  .report-reason,
+  .branches-item,
+  .branch-row,
+  .claim-head,
+  .support-faq-button,
+  .terms-button,
+  .catalog-card,
+  .location-results > button,
+  .review-overview > button,
+  .disclosure > summary,
+  .cancel-reasons label,
+  .phone-method-list > label,
+  .cancelled-order-help,
+  .cart-detail-row,
+  .invoice-open,
+  .tracking-shortcuts button,
+  .tracking-location-change
+):not(:disabled):active {
+  transition-duration: 50ms;
+  background-color: var(--customer-tile);
+}
+
+.customer-app .help-shortcuts > button {
+  transition: background-color var(--press-out) var(--ease-out), opacity 120ms ease;
+}
+
+.customer-app .help-shortcuts > button:enabled:active {
+  transition-duration: 50ms;
+  opacity: 0.72;
+}
+
+.customer-app .catalog-card .catalog-open {
+  transition: transform var(--press-out) var(--ease-out), background-color 140ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app .catalog-card:active .catalog-open {
+    transition-duration: var(--press-in);
+    transform: scale(0.92);
+  }
+}
+
+/* 5. Tappable cards & bordered option surfaces */
+.customer-app :is(
+  .saved-address-card,
+  .account-banner,
+  .home-browse-row,
+  .home-service,
+  .branches-address,
+  .branches-address-options button,
+  .help-contact-link,
+  .support-quick button,
+  .report-order,
+  .request-card,
+  .request-context,
+  .checkout-schedule,
+  .checkout-address-choice,
+  .checkout-voucher,
+  .photo-source,
+  .inbox-card,
+  .booking-photo-field
+) {
+  transition:
+    transform var(--press-out) var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.customer-app :is(
+  .saved-address-card,
+  .branches-address-options button,
+  .support-quick button,
+  .report-order,
+  .request-card,
+  .checkout-schedule,
+  .checkout-address-choice,
+  .checkout-voucher,
+  .photo-source,
+  .inbox-card,
+  .booking-photo-field
+):not(:disabled):active {
+  transition-duration: var(--press-in);
+  background-color: var(--customer-tile);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app :is(
+    .saved-address-card,
+    .account-banner,
+    .home-browse-row,
+    .home-service,
+    .branches-address,
+    .branches-address-options button,
+    .help-contact-link,
+    .support-quick button,
+    .report-order,
+    .request-card,
+    .request-context,
+    .checkout-schedule,
+    .checkout-address-choice,
+    .checkout-voucher,
+    .photo-source,
+    .inbox-card,
+    .booking-photo-field
+  ):not(:disabled):active {
+    transition-duration: var(--press-in);
+    transform: scale(0.985);
+  }
+}
+
+/* 6. Inline text links and tertiary actions */
+.customer-app :is(
+  .text-action,
+  .account-logout,
+  .onboarding-text-button,
+  .onboarding-welcome-skip,
+  .onboarding-change-area,
+  .welcome-skip,
+  .address-delete,
+  .cancel-edit-reason,
+  .checkout-edit-address,
+  .checkout-address-copy button,
+  .checkout-promo-applied button,
+  .checkout-promo-field button,
+  .order-details-repeat-top > button,
+  .tracking-billing .tracking-invoice-link,
+  .home-address,
+  .promo-cta,
+  .install-guide-link,
+  .claim-photo button,
+  .phone-code-demo button,
+  .phone-resend button,
+  .inbox-mark-all
+) {
+  transition: opacity 140ms ease, transform var(--press-out) var(--ease-out);
+}
+
+.customer-app :is(
+  .text-action,
+  .account-logout,
+  .onboarding-text-button,
+  .onboarding-welcome-skip,
+  .onboarding-change-area,
+  .welcome-skip,
+  .address-delete,
+  .cancel-edit-reason,
+  .checkout-edit-address,
+  .checkout-address-copy button,
+  .checkout-promo-applied button,
+  .checkout-promo-field button,
+  .order-details-repeat-top > button,
+  .tracking-billing .tracking-invoice-link,
+  .home-address,
+  .promo-cta,
+  .install-guide-link,
+  .claim-photo button,
+  .phone-code-demo button,
+  .phone-resend button,
+  .inbox-mark-all
+):not(:disabled):active {
+  transition-duration: 50ms;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app :is(
+    .text-action,
+    .onboarding-text-button,
+    .onboarding-change-area,
+    .home-address,
+    .promo-cta,
+    .inbox-mark-all
+  ):not(:disabled):active {
+    transform: scale(0.975);
+  }
+}
+
+/* 7. Bottom navigation bar indicator & tactile icon bounce */
+.customer-app .customer-nav-item::before {
+  transform: scaleX(0.35);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.customer-app .customer-nav-item[aria-current='page']::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.customer-app .customer-nav-item > span:first-child {
+  transition: transform 180ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app .customer-nav-item:not(:disabled):active > span:first-child {
+    transition-duration: var(--press-in);
+    transform: scale(0.88);
+  }
+}
+
+/* 8. Native iOS-style switch stretch + crisp radio/checkbox confirmation */
+.customer-app .settings-switch::before {
+  transition: background-color 180ms var(--ease-out);
+}
+
+.customer-app .settings-switch > span {
+  transition:
+    transform 200ms var(--ease-out),
+    width 140ms var(--ease-out);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app .settings-switch:enabled:active > span {
+    width: 28px;
+  }
+  .customer-app .settings-switch[aria-checked='true']:enabled:active > span {
+    transform: translateX(18px);
+  }
+
+  .customer-app .booking-service-option[data-selected='true'] .booking-checkbox-mark {
+    animation: native-check-pop 200ms var(--ease-spring) backwards;
+  }
+}
+
+@keyframes native-check-pop {
+  0% { transform: scale(0.82); }
+  100% { transform: scale(1); }
+}
+
+/* 9. Smooth disclosure, FAQ, banner, and search dropdown reveals */
+.customer-app :is(.help-question > svg, .branch-row > .lucide, .support-faq-button > .lucide, .terms-button > .lucide) {
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app :is(
+    .help-answer-body:not([hidden]),
+    .terms-text:not([hidden]),
+    .claim-detail,
+    .branch-detail,
+    .checkout-disclosure[open] > .checkout-disclosure-body,
+    .booking-repeat-disclosure[open] > section,
+    .disclosure[open] > .disclosure-body
+  ) {
+    animation: native-disclosure-in 180ms var(--ease-out) backwards;
+  }
+
+  .customer-app .location-search {
+    animation: native-dropdown-in 180ms var(--ease-out) backwards;
+  }
+
+  .customer-app .customer-status-banner {
+    animation: native-toast-in 220ms var(--ease-out) backwards;
+  }
+
+  .customer-app .empty-state {
+    animation: native-tab-in 200ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes native-disclosure-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes native-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes native-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 10. Native screen & tab transitions
+   Using display: contents on the stage keeps layout (.service-detail-host flex,
+   .location-picker-page height: 100%) and absolute bottom docks anchored to
+   .customer-shell intact with zero jump during transitions. */
+.customer-screen-stage {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-screen-stage[data-motion='push'] > * > :not(
+    .home-pickup-dock,
+    .booking-floating-dock,
+    .address-save-dock,
+    .tracking-actions,
+    .action-dock,
+    .service-detail-dock,
+    .service-detail-nav,
+    .pin-map,
+    .live-journey,
+    .customer-dialog-layer
+  ) {
+    animation: native-screen-push 210ms var(--ease-out) backwards;
+  }
+
+  .customer-screen-stage[data-motion='pop'] > * > :not(
+    .home-pickup-dock,
+    .booking-floating-dock,
+    .address-save-dock,
+    .tracking-actions,
+    .action-dock,
+    .service-detail-dock,
+    .service-detail-nav,
+    .pin-map,
+    .live-journey,
+    .customer-dialog-layer
+  ) {
+    animation: native-screen-pop 190ms var(--ease-out) backwards;
+  }
+
+  .customer-screen-stage[data-motion='modal'] > * > :not(
+    .home-pickup-dock,
+    .booking-floating-dock,
+    .address-save-dock,
+    .tracking-actions,
+    .action-dock,
+    .service-detail-dock,
+    .service-detail-nav,
+    .pin-map,
+    .live-journey,
+    .customer-dialog-layer
+  ) {
+    animation: native-screen-modal 220ms var(--ease-out) backwards;
+  }
+
+  .customer-screen-stage[data-motion='tab'] > * > :not(
+    .home-pickup-dock,
+    .booking-floating-dock,
+    .address-save-dock,
+    .tracking-actions,
+    .action-dock,
+    .service-detail-dock,
+    .service-detail-nav,
+    .pin-map,
+    .live-journey,
+    .customer-dialog-layer
+  ) {
+    animation: native-tab-in 160ms var(--ease-out) backwards;
+  }
+
+  /* Bottom floating docks animate cleanly in place without shifting containing block. */
+  .customer-screen-stage:is([data-motion='push'], [data-motion='pop'], [data-motion='modal'], [data-motion='tab']) > * > :is(
+    .home-pickup-dock,
+    .booking-floating-dock,
+    .address-save-dock,
+    .tracking-actions,
+    .action-dock,
+    .service-detail-dock
+  ) {
+    animation: native-dock-in 210ms var(--ease-out) backwards;
+  }
+
+  /* Overlay headers and WebGL map canvases fade smoothly without transform jitter. */
+  .customer-screen-stage:is([data-motion='push'], [data-motion='pop'], [data-motion='modal']) > * > :is(
+    .service-detail-nav,
+    .pin-map,
+    .live-journey
+  ) {
+    animation: native-fade-only 180ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes native-screen-push {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes native-screen-pop {
+  from {
+    opacity: 0.25;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes native-screen-modal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes native-tab-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes native-dock-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes native-fade-only {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 11. Desktop-only hover states strictly gated behind hover + fine pointer */
+@media (hover: hover) and (pointer: fine) {
+  .customer-app :is(
+    .icon-button,
+    .onboarding-back,
+    .customer-dialog-close,
+    .orders-search-clear,
+    .password-toggle
+  ):enabled:hover {
+    background-color: var(--customer-tile);
+  }
+
+  .customer-app :is(
+    .grouped-row,
+    .help-topic-row,
+    .help-question,
+    .report-reason,
+    .branches-item,
+    .branch-row,
+    .claim-head,
+    .support-faq-button,
+    .catalog-card,
+    .location-results > button,
+    .review-overview > button,
+    .disclosure > summary,
+    .cancel-reasons label,
+    .phone-method-list > label,
+    .cancelled-order-help,
+    .cart-detail-row,
+    .tracking-shortcuts button,
+    .tracking-location-change,
+    .branches-address-options button,
+    .support-quick button,
+    .report-order,
+    .request-card,
+    .checkout-schedule,
+    .checkout-address-choice,
+    .checkout-voucher:enabled,
+    .photo-source:enabled,
+    .inbox-card
+  ):hover {
+    background-color: var(--customer-tile);
+  }
+
+  .customer-app :is(
+    .filter-chips button:not([aria-pressed='true'])
+  ):enabled:hover {
+    background-color: var(--customer-tile);
+    color: var(--color-ink);
+  }
+
+  .customer-app :is(
+    .install-platforms button:not([aria-pressed='true']),
+    .legal-tabs button:not([aria-selected='true'])
+  ):enabled:hover {
+    color: var(--color-ink);
+  }
+
+  .customer-app :is(.branches-directions, .branch-route, .order-summary-action:not(.is-outline), .request-send:enabled):hover {
+    background-color: var(--color-brand-dark);
+  }
+
+  .customer-app :is(.order-summary-action.is-outline, .report-outline):enabled:hover {
+    background-color: var(--customer-tile);
+  }
+
+  .customer-app :is(.text-action, .account-logout, .onboarding-text-button, .inbox-mark-all):not(:disabled):hover {
+    opacity: 0.78;
+  }
+}
+
+/* 12. Booking Step 2: interruptible grid collapse for service quantity controls */
+.customer-app .booking-service-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.customer-app .booking-service-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.customer-app .booking-service-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  transform: translate3d(0, -4px, 0);
+  transition: transform 200ms var(--ease-out);
+}
+
+.customer-app .booking-service-collapse[data-open='true'] > .booking-service-collapse-inner {
+  transform: none;
+}
+
+/* 13. Sliding thumb indicator on segmented controls */
+.customer-app :is(.address-type-segmented, .legal-tabs, .install-platforms) {
+  position: relative;
+  isolation: isolate;
+}
+
+.customer-app .install-platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.customer-app :is(.address-type-segmented, .legal-tabs, .install-platforms) > button {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  box-shadow: none;
+}
+
+.customer-app :is(.address-type-segmented, .install-platforms) > button[aria-pressed='true'],
+.customer-app .legal-tabs > button[aria-selected='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.customer-app .segmented-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 220ms var(--ease-in-out);
+}
+
+.customer-app .address-type-segmented > .segmented-thumb {
+  width: calc((100% - 16px) / 3);
+  border-radius: 999px;
+  background: white;
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.05),
+    0 1px 2px -1px oklch(0 0 0 / 0.06),
+    0 2px 4px 0 oklch(0 0 0 / 0.04);
+}
+
+.customer-app .legal-tabs > .segmented-thumb {
+  width: calc((100% - 12px) / 2);
+  border-radius: 9px;
+  background: white;
+  box-shadow:
+    0 1px 3px oklch(0 0 0 / 0.08),
+    0 1px 1px oklch(0 0 0 / 0.04);
+}
+
+.customer-app .install-platforms > .segmented-thumb {
+  width: calc((100% - 16px) / 3);
+  border-radius: 999px;
+  background: var(--color-ink);
+}
+
+/* 14. Order code copy <-> check morph */
+.customer-app .tracking-copy-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.customer-app .tracking-copy-button[data-copied='true'] {
+  background-color: #eef6e9;
+}
+
+.customer-app .tracking-copy-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    filter 180ms var(--ease-out);
+}
+
+.customer-app .tracking-copy-icon.is-copy {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.customer-app .tracking-copy-icon.is-check {
+  color: var(--color-mint);
+  opacity: 0;
+  transform: scale(0.72);
+  filter: blur(1.5px);
+}
+
+.customer-app .tracking-copy-button[data-copied='true'] .tracking-copy-icon.is-copy {
+  opacity: 0;
+  transform: scale(0.72);
+  filter: blur(1.5px);
+}
+
+.customer-app .tracking-copy-button[data-copied='true'] .tracking-copy-icon.is-check {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+/* 15. Directional sheet phase transitions, custom reason collapse, and hold-to-confirm */
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app .sheet-phase-body[data-direction='forward'] {
+    animation: sheet-phase-forward 200ms var(--ease-out) backwards;
+  }
+
+  .customer-app .sheet-phase-body[data-direction='backward'] {
+    animation: sheet-phase-backward 200ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes sheet-phase-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheet-phase-backward {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.customer-app .cancel-other-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.customer-app .cancel-other-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.customer-app .cancel-other-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.customer-app .cancel-other-collapse:not([data-open='true']) .cancel-other {
+  margin-block: 0;
+}
+
+.customer-app .cancel-confirm-meta {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.customer-app .cancel-confirm-meta .cancel-edit-reason {
+  margin-top: 0;
+  justify-self: start;
+}
+
+.customer-app .cancel-hold-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--customer-secondary);
+  transition: color 160ms ease;
+}
+
+.customer-app .cancel-hold-hint.is-emphasized {
+  color: #b42318;
+  font-weight: 500;
+}
+
+.customer-app .cancel-hold-button {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.customer-app .cancel-hold-label {
+  position: relative;
+  z-index: 1;
+}
+
+.customer-app .cancel-hold-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 10px;
+  background: #9f0018;
+  color: #fff;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms var(--ease-out);
+  pointer-events: none;
+}
+
+.customer-app .cancel-hold-button[data-holding='true'] .cancel-hold-fill {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1200ms linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app .cancel-hold-button[data-holding='true'] {
+    transform: scale(0.97);
+  }
+}
+
+/* Keep the hold-to-confirm progress fill visible even under reduced motion so the user sees hold progress. */
+@media (prefers-reduced-motion: reduce) {
+  .customer-app .cancel-hold-button .cancel-hold-fill {
+    transition: clip-path 160ms linear !important;
+  }
+
+  .customer-app .cancel-hold-button[data-holding='true'] .cancel-hold-fill {
+    transition: clip-path 1200ms linear !important;
+  }
+
+  .customer-app .tracking-copy-icon {
+    filter: none;
+    transform: none;
+  }
+}
+
+/* 16. BookingSuccess 3-beat delight stagger & ServiceDetail scroll-driven parallax */
+@media (prefers-reduced-motion: no-preference) {
+  .customer-app .booking-success-content h1 {
+    animation: booking-success-rise 240ms var(--ease-out) 60ms backwards;
+  }
+
+  .customer-app .booking-success-content > p {
+    animation: booking-success-rise 240ms var(--ease-out) 110ms backwards;
+  }
+
+  .customer-app .booking-success-page .booking-floating-dock {
+    animation: native-dock-in 240ms var(--ease-out) 150ms backwards;
+  }
+}
+
+@keyframes booking-success-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .customer-app .service-detail-scroll {
+      scroll-timeline: --service-hero-scroll y;
+    }
+
+    .customer-app .service-detail-art-photo {
+      overflow: hidden;
+    }
+
+    .customer-app .service-detail-photo {
+      animation: service-hero-parallax linear both;
+      animation-timeline: --service-hero-scroll;
+      animation-range: 0px 260px;
+    }
+  }
+}
+
+@keyframes service-hero-parallax {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(0, 16%, 0) scale(1.04);
+    opacity: 0.78;
+  }
+}

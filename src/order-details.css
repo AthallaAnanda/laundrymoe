@@ -1,5 +1,6 @@
 .order-details-content { --color-brand: #e60023; --color-brand-dark: #bf001d; color: #242424; }
 .customer-app .customer-dialog:has(.order-details-content) .customer-dialog-body { padding-inline: 20px; }
+.customer-app .customer-dialog:has(.order-details-content) .customer-dialog-footer { border-top: 0; background: transparent; }
 .customer-dialog:has(.order-details-content) .customer-dialog-body > .mb-5 { margin-bottom: 20px; }
 .customer-app .customer-dialog:has(.order-details-content) h2 { font-size: 20px; font-weight: 750; letter-spacing: -.035em; }
 .order-details-identity { padding: 0 0 18px; }
@@ -35,9 +36,9 @@
 .order-details-estimate-diff > span { color: #b42318; }
 .order-details-actions { display: grid; gap: 10px; padding: 0 0 4px; }
 .order-details-action { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 16px; border: 1px solid #ddd; border-radius: 12px; background: white; color: #525252; font-size: 14px; font-weight: 550; }
-.order-details-action.is-primary { border-color: #e60023; background: #e60023; color: white; }
-.order-details-action:hover { background: #f8f8f7; }
-.order-details-action.is-primary:hover { background: #bf001d; }
+@media (hover: hover) and (pointer: fine) {
+  .order-details-action:enabled:hover { background: #f8f8f7; }
+}
 .order-details-repeat { margin-top: 14px; padding: 14px; border: 1px solid #eee; border-radius: 10px; background: #fafafa; }
 .order-details-repeat-top { display: flex; align-items: center; gap: 10px; }
 .order-details-repeat-top > .lucide { color: #777; flex-shrink: 0; }

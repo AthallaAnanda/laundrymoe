@@ -19,7 +19,7 @@ import { buildSupportRequest, replySupportRequest, type SupportDraft } from './s
 import { getOrderTrackingState } from './orderTracking'
 import { createJourneyDemoOrders, isJourneyDemoOrder, JOURNEY_DEMO_VERSION } from './demoOrders'
 import { caseDemoGeneralKey, caseDemoKey, createCaseDemoData, type CaseDemoKind } from './demoCases'
-import { getOrderContainers, migrateOperations, validateContainerCount, withContainerCount, type ContainerKind, type ProductionStatus } from './operations'
+import { getOrderContainers, migrateOperations, productionCorrection, productionLabels, validateContainerCount, withContainerCount, type ContainerKind, type ProductionStatus } from './operations'
 import type { AccessState, InternalUser, AccessRole, RoleAssignment } from './access/types'
 import { accessCan, effectivePermissions, migrateAccess, permissionClosure } from './access/rbac'
 import { latestPickup, pendingRoutePickups, routePickupLoads, type RoutePickupLoad, type RouteBranchReceipt, type RouteBranchDraft } from './routeHandover'
@@ -50,13 +50,15 @@ export type State = {
 export const MAX_PICKUP_DAYS_AHEAD = 7
 export const dateKey = (offset = 0) => new Date(Date.now() + offset * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
 export const dayLabel = (day: string) => new Date(day + 'T12:00:00+07:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })
-const newSeed = (id: string, stage: number, branchId = 'sby1'): Order => ({ id, code: `LM-261010-${id.slice(-4)}`, createdAt: '10 Okt 2026 · data demo', customerId: branchId === 'sby1' ? 'demo-rina' : 'demo-other', addressSnapshot: { ...addresses[0], lat: branches.find((b) => b.id === branchId)!.lat, lng: branches.find((b) => b.id === branchId)!.lng }, branchId, customerName: branchId === 'sby1' ? 'Rina Pratiwi' : 'Dewi Lestari', serviceIds: ['cks'], addressId: 'home', pickupSlot: `${dayLabel(dateKey(1))}, 10.00–12.00`, bags: 2, returnMethod: 'delivery', stage, pricing: 'estimated', payment: 'unpaid', estimate: [{ label: 'Cuci Kering Setrika', qty: 5, unit: 'kg', price: 10000 }, { label: 'Biaya jemput-antar', qty: 1, unit: '', price: 5000 }], eta: 'Diperbarui setelah inspeksi', assignedCourier: 'andi', jobs: [{ serviceId: 'cks', status: 'queued', reworks: 0 }], handover: 'direct' })
+const normalizeDash = (value?: string) => value?.replace(/\s*[–—]\s*/g, '-') ?? ''
+const sameSlotCaption = (a?: string, b?: string) => normalizeDash(a) === normalizeDash(b)
+const newSeed = (id: string, stage: number, branchId = 'sby1'): Order => ({ id, code: `LM-261010-${id.slice(-4)}`, createdAt: '10 Okt 2026 · data demo', customerId: branchId === 'sby1' ? 'demo-rina' : 'demo-other', addressSnapshot: { ...addresses[0], lat: branches.find((b) => b.id === branchId)!.lat, lng: branches.find((b) => b.id === branchId)!.lng }, branchId, customerName: branchId === 'sby1' ? 'Rina Pratiwi' : 'Dewi Lestari', serviceIds: ['cks'], addressId: 'home', pickupSlot: `${dayLabel(dateKey(1))}, 10.00-12.00`, bags: 2, returnMethod: 'delivery', stage, pricing: 'estimated', payment: 'unpaid', estimate: [{ label: 'Cuci Kering Setrika', qty: 5, unit: 'kg', price: 10000 }, { label: 'Biaya jemput-antar', qty: 1, unit: '', price: 5000 }], eta: 'Diperbarui setelah inspeksi', assignedCourier: 'andi', jobs: [{ serviceId: 'cks', status: 'queued', reworks: 0 }], handover: 'direct' })
 function seedSlots(): Slot[] {
   return branches.flatMap((branch) => Array.from({ length: MAX_PICKUP_DAYS_AHEAD + 1 }, (_, offset) => {
     const day = dateKey(offset)
     return [10, 16].map((start) => ({
       id: `${branch.id}-${day}-${start}`, branchId: branch.id, day, start,
-      label: `${start}.00–${start + 2}.00`, maxStops: 8, maxUnits: 12, closed: false,
+      label: `${start}.00-${start + 2}.00`, maxStops: 8, maxUnits: 12, closed: false,
     }))
   }).flat())
 }
@@ -103,8 +105,9 @@ function normalizeState(saved: State): State {
     const existingIds = new Set(preserved.map(order => order.id))
     saved = { ...saved, journeyDemoVersion: JOURNEY_DEMO_VERSION, orders: [...createJourneyDemoOrders().filter(order => !existingIds.has(order.id)), ...preserved] }
   }
+  const slots = saved.slots.map(slot => ({ ...slot, label: normalizeDash(slot.label) }))
   const batches=saved.batches.map(batch=>{if(batch.pickupLoads)return batch;const loads=routePickupLoads(saved,batch);return loads.length?{...batch,pickupLoads:loads}:batch})
-  return { ...saved, batches, supportRequests:saved.supportRequests??[], orders: saved.orders.map(order => ({ ...migrateOperations(migrateOrder(order)), pickupAt:resolvePickupAt(order, saved.slots) })), policies: { ...saved.policies, deliveryHours: DEADLINE_HOURS },
+  return { ...saved, slots, batches, supportRequests:saved.supportRequests??[], orders: saved.orders.map(order => ({ ...migrateOperations(migrateOrder(order)), pickupSlot: normalizeDash(order.pickupSlot), ...(order.delivery ? { delivery: { ...order.delivery, slot: normalizeDash(order.delivery.slot) } } : {}), pickupAt:resolvePickupAt(order, slots) })), policies: { ...saved.policies, deliveryHours: DEADLINE_HOURS },
     masters: saved.masters.filter(master => master.id !== 'p1').map(master => master.id === 'n1' ? { ...master, value: 'Invoice terbit. Cucian mulai dirawat dan pembayaran dapat dilakukan sekarang.' } : master) }
 }
 const KEY = 'lm-prototype-v2'
@@ -386,13 +389,13 @@ function updateOrderInternal(o: Order, actor: string, action: string, commanded 
   if (o.pickupAt !== previous.pickupAt && o.pickupSlot === previous.pickupSlot) throw new Error('Waktu penjemputan mengikuti slot yang tersimpan.')
   if (o.pickupSlot !== previous.pickupSlot) {
      if (!interruptedPickup && (previous.stage > 0 && !previous.pickupFailure || state.batches.some((b) => b.locked && b.orderIds.includes(o.id) && !b.completedOrderIds?.includes(o.id)))) throw new Error('Pesanan sudah masuk jadwal pelaksanaan kurir. Hubungi cabang untuk mengubah jadwal.')
-    const slot = state.slots.find((s) => s.branchId === o.branchId && `${dayLabel(s.day)}, ${s.label}` === o.pickupSlot)
+    const slot = state.slots.find((s) => s.branchId === o.branchId && sameSlotCaption(`${dayLabel(s.day)}, ${s.label}`, o.pickupSlot))
     if (!slot || !slotAvailable(slot, o.bags + o.serviceIds.filter((id) => id === 'bed').length, o.id)) throw new Error('Jadwal sudah penuh atau batas pemesanannya lewat. Pilih jadwal lain.')
     pickupAt = slotPickupAt(slot)
     if (o.repeat) repeatSchedule = { day: slot.day, start: slot.start, lastDay: slot.day }
   }
   if (retryPickup && o.pickupSlot === previous.pickupSlot) {
-    const slot = state.slots.find(slot => slot.branchId === o.branchId && `${dayLabel(slot.day)}, ${slot.label}` === o.pickupSlot)
+    const slot = state.slots.find(slot => slot.branchId === o.branchId && sameSlotCaption(`${dayLabel(slot.day)}, ${slot.label}`, o.pickupSlot))
     if (!slot || !slotAvailable(slot, o.bags + o.serviceIds.filter(id => id === 'bed').length, o.id)) throw new Error('Pilih jadwal jemput ulang yang masih tersedia.')
   }
   if (o.cancelled && !previous.cancelled && previous.stage >= 2 && o.disposition !== 'returned') throw new Error('Barang sudah diambil. Selesaikan pengembalian sebelum menutup pesanan.')
@@ -403,7 +406,7 @@ function updateOrderInternal(o: Order, actor: string, action: string, commanded 
     if (!canScheduleDelivery(previous) || !(previous.stage === 6 || previous.delivery?.status === 'failed' || previous.stage === 7)) throw new Error('Pengantaran memerlukan seluruh cucian siap, pembayaran lunas, dan layanan antar aktif.')
     if (previous.custody?.holder !== 'branch') throw new Error('Terima kembali paket di cabang sebelum menjadwalkan pengantaran ulang.')
     if (state.batches.some(batch => batch.orderIds.includes(o.id) && !batch.completedOrderIds?.includes(o.id))) throw new Error('Lepaskan pesanan dari rute aktif sebelum mengubah jadwal antar.')
-    const slot = state.slots.find(slot => slot.branchId === o.branchId && `${dayLabel(slot.day)}, ${slot.label}` === o.delivery?.slot)
+    const slot = state.slots.find(slot => slot.branchId === o.branchId && sameSlotCaption(`${dayLabel(slot.day)}, ${slot.label}`, o.delivery?.slot))
     if (o.delivery?.status !== 'scheduled' || !slot || !slotAvailable(slot, loadUnits(o), o.id)) throw new Error('Jadwal antar tidak tersedia atau kapasitas sudah penuh.')
   }
   if (actor === 'Pelanggan' && (operational && !retryPickup || JSON.stringify(o.delivery) !== JSON.stringify(previous.delivery))) throw new Error('Pengantaran dan penyerahan diperbarui oleh petugas cabang.')
@@ -540,6 +543,21 @@ export function handoverRouteAtBranch(batchId:string,draft:RouteBranchDraft):Rou
 }
 
 export type ProductionOptions = { qcPassed?: boolean; reason?: string; packageCount?: number; storageLocation?: string }
+export function correctProductionJob(orderId: string, expected: Pick<NonNullable<Order['jobs']>[number], 'serviceId' | 'status' | 'updatedAt'>, reason: string) {
+  const { order, staff } = operationalOrder(orderId, 'production.read')
+  if (order.stage !== 5 || order.pricing !== 'finalized' || !order.invoice || order.custody?.holder !== 'branch' || order.bagDiscrepancy?.status === 'open') throw new Error('Status hanya bisa dikoreksi saat pesanan masih dalam perawatan di cabang.')
+  const job = order.jobs?.find(item => item.serviceId === expected.serviceId)
+  if (!job || job.status !== expected.status || job.updatedAt !== expected.updatedAt) throw new Error('Status layanan sudah berubah. Buka kembali kartu terbaru.')
+  const correction = productionCorrection(job)
+  if (!correction) throw new Error('Status ini tidak bisa dikoreksi. Hasil QC yang sudah dicatat tidak boleh dihapus.')
+  requirePermission(correction.permission, order.branchId)
+  if (job.status === 'qc') requirePermission('qc.read', order.branchId)
+  const note = reason.trim()
+  if (!note || note.length > 300) throw new Error('Isi alasan koreksi, maksimal 300 karakter.')
+  const jobs = order.jobs!.map(item => item === job ? { ...job, status: correction.to, updatedAt: new Date().toISOString() } : item)
+  updateOrderInternal({ ...order, jobs }, staff.name, `Koreksi status produksi ${job.serviceId}: ${productionLabels[job.status]} → ${productionLabels[correction.to]} · ${note}`, true, false)
+}
+
 export function moveProductionJob(orderId: string, serviceId: string, status: ProductionStatus, options: ProductionOptions = {}) {
   const wasQC = state.orders.find(order => order.id === orderId)?.jobs?.find(job => job.serviceId === serviceId)?.status === 'qc'
   const permission = status === 'working' ? 'production.start' : status === 'rework' ? 'qc.rework' : status === 'packed' ? 'packing.confirm' : wasQC ? 'qc.inspect' : 'production.complete'
@@ -900,7 +918,7 @@ export function approveClaimRefund(orderId:string,note:string) {
 }
 
 export function slotReservations(slot: Slot, excludeOrderId?: string) {
-  return state.orders.filter((o) => o.id !== excludeOrderId && !o.cancelled && !o.pickupFailure && o.delivery?.status !== 'failed' && o.branchId === slot.branchId && (o.stage <= 1 && o.pickupSlot === `${dayLabel(slot.day)}, ${slot.label}` || [7, 8].includes(o.stage) && o.delivery?.slot === `${dayLabel(slot.day)}, ${slot.label}`))
+  return state.orders.filter((o) => o.id !== excludeOrderId && !o.cancelled && !o.pickupFailure && o.delivery?.status !== 'failed' && o.branchId === slot.branchId && (o.stage <= 1 && sameSlotCaption(o.pickupSlot, `${dayLabel(slot.day)}, ${slot.label}`) || [7, 8].includes(o.stage) && sameSlotCaption(o.delivery?.slot, `${dayLabel(slot.day)}, ${slot.label}`)))
 }
 export function slotUsage(slot: Slot, excludeOrderId?: string) {
   const orders = slotReservations(slot, excludeOrderId)
@@ -918,7 +936,7 @@ export function createOrder(order: Order) {
   if (!navigator.onLine) throw new Error('Sambungkan internet untuk konfirmasi. Isian tetap tersimpan sebagai draft.')
   validateContainerCount(order.bags)
   if (!order.serviceIds.length || new Set(order.serviceIds).size !== order.serviceIds.length || order.serviceIds.some(id => !services.some(service => service.id === id))) throw new Error('Pilih layanan yang valid dan unik.')
-  const slot = state.slots.find((s) => s.branchId === order.branchId && `${dayLabel(s.day)}, ${s.label}` === order.pickupSlot)
+  const slot = state.slots.find((s) => s.branchId === order.branchId && sameSlotCaption(`${dayLabel(s.day)}, ${s.label}`, order.pickupSlot))
   if (!slot || slot.day < dateKey() || slot.day > dateKey(MAX_PICKUP_DAYS_AHEAD) || !slotAvailable(slot, order.bags + order.serviceIds.filter((id) => id === 'bed').length)) throw new Error('Slot tidak lagi tersedia. Pilih jadwal lain; isian tetap tersimpan.')
   if (order.promo) {
     const firstOrder = !state.orders.some(item => item.customerId === ownerId && !item.cancelled)

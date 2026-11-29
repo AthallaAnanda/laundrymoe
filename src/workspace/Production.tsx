@@ -4,10 +4,10 @@ import { displayText } from '../displayText'
 import { branches, customerAddresses } from '../store'
 import { services, type Address, type Order } from '../data'
 import {
-  activeStaff, can, canForUser, completeCourierDelivery, completeCourierPickup, departBatch, failCourierVisit, reassignProductionJob, useAccessContext,
+  activeStaff, can, canForUser, completeCourierDelivery, completeCourierPickup, correctProductionJob, departBatch, failCourierVisit, reassignProductionJob, useAccessContext,
    moveProductionJob, startCourierVisit, usePrototype,
 } from '../prototype'
-import { custodyLabel, getOrderContainers, productionLabels } from '../operations'
+import { custodyLabel, getOrderContainers, productionCorrection, productionLabels } from '../operations'
 import { courierVisits, visitAddress } from '../workflow'
 import { customerTrackingNote } from '../trackingSections'
 import CourierLocationSharing from '../components/CourierLocationSharing'
@@ -20,7 +20,8 @@ import WorkFilters, { matchWorkFilters, useWorkFilters } from './WorkFilters'
 import WorkspacePageHeader from './WorkspacePageHeader'
 import TableDetail, { TableCell, TableStatus } from './TableDetail'
 import { StaffAvatar } from './TaskMetadata'
-import { compareWorkOrders, compareWorkValues, GroupedWorkList, WorkBoardLane, WorkViewTabs, type WorkSort, type WorkSortDirection } from './WorkSurface'
+import { compareWorkOrders, compareWorkValues, GroupedWorkList, WorkBoard, WorkBoardLane, WorkDragCard, WorkViewTabs, type WorkSort, type WorkSortDirection } from './WorkSurface'
+import { pendingReworkApproval, productionMoves } from './boardMoves'
 import EvidenceField from './EvidenceField'
 import { routeProgress } from '../routeHandover'
 import RouteBranchHandover from './RouteBranchHandover'
@@ -29,7 +30,7 @@ type Job = NonNullable<Order['jobs']>[number]
 type Task = { order: Order; job: Job }
 type VisitRecord = { id: string; order: Order; kind: 'pickup' | 'delivery'; failed: boolean; at?: string; note?: string }
 const jobStatuses: Job['status'][] = ['queued', 'working', 'qc', 'rework', 'packed']
-const boardLabels = { ...productionLabels, queued: 'Antrean', qc: 'QC', rework: 'Perlu diperbaiki' }
+const boardLabels = { ...productionLabels, queued: 'Antrean', qc: 'QC', rework: 'Perlu diperbaiki', packed: 'Lulus QC & kemas' }
 const statusColors: Record<Job['status'], string> = { queued: '#aaa69f', working: '#e60023', qc: '#9b7bc4', rework: '#d8952c', packed: '#4a9874' }
 const statusTones = { queued: 'neutral', working: 'red', qc: 'blue', rework: 'amber', packed: 'green' } as const
 const validCount = (value: number) => Number.isInteger(value) && value >= 1 && value <= 50
@@ -56,7 +57,9 @@ export function OperatorPanel({ branchId, run }: { branchId: string; run: Run })
   const [direction, setDirection] = useState<WorkSortDirection>('asc')
   const [showPacked, setShowPacked] = useState(false)
   const {filters,setFilters,reset}=useWorkFilters()
-  const [selectedJob, setSelectedJob] = useState<{ orderId: string; serviceId: string } | null>(null)
+  const [selectedJob, setSelectedJob] = useState<{ orderId: string; serviceId: string; target?: Job['status'] } | null>(null)
+  const [correction, setCorrection] = useState<{ order: Order; job: Job; to: 'queued' | 'working' } | null>(null)
+  const [correctionReason, setCorrectionReason] = useState('')
   const [qcResult, setQcResult] = useState<'pass' | 'fail'>('pass')
   const [reworkReason, setReworkReason] = useState('')
   const [packageCount, setPackageCount] = useState(1)
@@ -70,15 +73,15 @@ export function OperatorPanel({ branchId, run }: { branchId: string; run: Run })
   const visibleTasks=tasks.filter(({order,job})=>(includePacked||job.status!=='packed')&&matchWorkFilters(order,filters,job.status,job.status==='rework'||job.qc?.passed===false||!!job.assignedTo&&!canForUser(job.assignedTo,job.status==='qc'?'qc.inspect':'production.start',order.branchId??''),job.assignedTo)&&(!filters.service||job.serviceId===filters.service)).sort((a,b)=>sort==='assignee'?compareWorkValues(state.access.users.find(user=>user.id===a.job.assignedTo)?.name,state.access.users.find(user=>user.id===b.job.assignedTo)?.name,direction):compareWorkOrders(sort,direction)(a.order,b.order))
   const selectedOrder = tasks.find(task=>task.order.id===selectedJob?.orderId&&task.job.serviceId===selectedJob?.serviceId)?.order
   const job = selectedOrder?.jobs?.find(item => item.serviceId === selectedJob?.serviceId)
-  const pendingApproval = (item: Job) => item.status === 'qc' && item.reworks >= 1 && item.qc?.passed === false
+  const pendingApproval = pendingReworkApproval
   const finalJob = !!selectedOrder && !!job && selectedOrder.jobs!.every(item => item.serviceId === job.serviceId || item.status === 'packed')
   const maxPackages = selectedOrder?.returnMethod === 'delivery' ? 12 - selectedOrder.serviceIds.filter(id => id === 'bed').length : 50
   const assignee = (item: Job) => userName(state,item.assignedTo)
 
 
-  function openJob(order: Order, item: Job) {
-    setSelectedJob({ orderId: order.id, serviceId: item.serviceId })
-    setQcResult('pass')
+  function openJob(order: Order, item: Job, target?: Job['status']) {
+    setSelectedJob({ orderId: order.id, serviceId: item.serviceId, target })
+    setQcResult(target === 'rework' ? 'fail' : 'pass')
     setReworkReason('')
     setPackageCount(order.packageCount ?? getOrderContainers(order, 'bag').length)
     setStorageLocation(order.storageLocation ?? '')
@@ -106,12 +109,28 @@ export function OperatorPanel({ branchId, run }: { branchId: string; run: Run })
     return ''
   }
   function taskActions(order:Order,item:Job) {
-    return <div className="pd-task-actions">{actionAllowed(order,item)?<Action secondary={item.status === 'packed' || pendingApproval(item)} disabled={!staff} onClick={() => nextAction(order, item)}>{nextLabel(order,item)}</Action>:<Action secondary onClick={()=>openJob(order,item)}>Lihat pekerjaan</Action>}
+    return <div className="pd-task-actions" data-board-control>{actionAllowed(order,item)?<Action secondary={item.status === 'packed' || pendingApproval(item)} disabled={!staff} onClick={() => nextAction(order, item)}>{nextLabel(order,item)}</Action>:<Action secondary onClick={()=>openJob(order,item)}>Lihat pekerjaan</Action>}
       {item.status === 'packed' && can('labels.read',order.branchId) && <OrderTicket order={order} run={run} compact />}</div>
   }
   function taskCard({ order, job: item }: Task) {
     const warning = taskWarning(order,item)
-    return <article key={`${order.id}:${item.serviceId}`} className="ws-task pd-production-task">
+    const id = `${order.id}:${item.serviceId}`
+    const editable = staff && order.stage === 5 && order.invoice && order.custody?.holder === 'branch' && order.bagDiscrepancy?.status !== 'open'
+    const moves = editable
+      ? productionMoves(item, permission => can(permission, order.branchId)).map(target => ({
+        id: target, label: boardLabels[target],
+        run: () => item.status === 'qc' ? openJob(order, item, target) : nextAction(order, item),
+      })) : []
+    const backward = productionCorrection(item)
+    if (editable && backward && can('production.read', order.branchId) && can(backward.permission, order.branchId)) {
+      moves.push({ id: backward.to, label: `${boardLabels[backward.to]} (koreksi)`, run: () => {
+        setCorrectionReason('')
+        setCorrection({order, job:item, to:backward.to})
+      } })
+    }
+    return <WorkDragCard key={id} id={id} label={`${order.code}, ${serviceName(item)}`} moves={moves}><article className="ws-task pd-production-task" onClick={event=>{
+      if(event.target instanceof Element && !event.target.closest('button, [data-board-control]')) openJob(order,item)
+    }}>
       <div className="ws-card-reference"><span className="ws-task-code">{order.code}</span>{item.reworks>0&&<span className="ws-card-attention-tag">Perbaikan {item.reworks}</span>}</div>
       <button type="button" className={`ws-task-heading ws-task-open ${item.status==='packed'?'is-done':''}`} onClick={()=>openJob(order,item)} aria-label={`Buka pekerjaan ${order.code}, ${serviceName(item)}`}><span className={`ws-check-outline ${item.status==='packed'?'is-done':''}`}>{item.status==='packed'&&<Check size={11}/>}</span><span className="ws-task-title">{serviceName(item)}</span></button>
       <div className="ws-card-customer-line"><UserRound size={13}/>{order.customerName??'Pelanggan'}</div>
@@ -122,7 +141,7 @@ export function OperatorPanel({ branchId, run }: { branchId: string; run: Run })
       {item.status === 'packed' && <p className="ws-task-meta"><Package size={13} aria-hidden="true" />{order.stage < 6 ? 'Menunggu layanan lain selesai' : `${order.packageCount ?? getOrderContainers(order, 'package').length} paket${order.storageLocation ? ` di ${order.storageLocation}` : ''}`}</p>}
       {taskActions(order,item)}
       {!staff && <p className="pd-warning">Pilih akun operator aktif untuk melanjutkan.</p>}
-    </article>
+    </article></WorkDragCard>
   }
   function taskRow({order,job:item}:Task) {
     const warning = taskWarning(order,item)
@@ -149,7 +168,8 @@ export function OperatorPanel({ branchId, run }: { branchId: string; run: Run })
       const rework=qcResult==='fail'&&job.reworks<1&&can('qc.rework',selectedOrder.branchId)
       moveProductionJob(selectedOrder.id,job.serviceId,pack?'packed':rework?'rework':'qc',qcResult==='pass'
         ? {...(can('qc.inspect',selectedOrder.branchId)?{qcPassed:true}:{}),...(pack&&finalJob?{packageCount,storageLocation:storageLocation.trim()}:{})}
-        : {qcPassed:false,reason:reworkReason.trim()})
+        : {...(can('qc.inspect',selectedOrder.branchId)?{qcPassed:false}:{}),reason:reworkReason.trim()})
+      if(pack&&selectedJob?.target==='packed')setShowPacked(true)
       setSelectedJob(null);setReworkReason('')
     })
   }
@@ -158,7 +178,7 @@ export function OperatorPanel({ branchId, run }: { branchId: string; run: Run })
     const close=<Action secondary onClick={()=>setSelectedJob(null)}>{job.status==='packed'?'Tutup hasil':'Batal'}</Action>
     if(job.status==='packed')return close
     if(pendingApproval(job))return <>{close}{can('qc.approve_rework',selectedOrder.branchId)&&can('qc.rework',selectedOrder.branchId)&&<Action disabled={!reworkReason.trim()} onClick={()=>run(()=>{moveProductionJob(selectedOrder.id,job.serviceId,'rework',{reason:reworkReason.trim()});setSelectedJob(null)})}>Setujui perbaikan berulang</Action>}</>
-    if(job.status==='qc')return <>{close}{(can('qc.inspect',selectedOrder.branchId)||can('packing.confirm',selectedOrder.branchId)&&job.qc?.passed)&&<Action disabled={qcResult==='fail'?!reworkReason.trim():can('packing.confirm',selectedOrder.branchId)?!qcReady:false} onClick={saveQuality}>{qcResult==='pass'?can('packing.confirm',selectedOrder.branchId)?can('qc.inspect',selectedOrder.branchId)?'Lulus QC & kemas':'Kemas layanan':'Simpan QC lulus':job.reworks>=1?'Catat QC gagal & minta persetujuan':'Catat QC gagal / perbaikan'}</Action>}</>
+    if(job.status==='qc')return <>{close}{(can('qc.inspect',selectedOrder.branchId)||can('packing.confirm',selectedOrder.branchId)&&job.qc?.passed||qcResult==='fail'&&job.qc?.passed===false&&can('qc.rework',selectedOrder.branchId))&&<Action disabled={qcResult==='fail'?!reworkReason.trim():can('packing.confirm',selectedOrder.branchId)?!qcReady:false} onClick={saveQuality}>{qcResult==='pass'?can('packing.confirm',selectedOrder.branchId)?can('qc.inspect',selectedOrder.branchId)?'Lulus QC & kemas':'Kemas layanan':'Simpan QC lulus':job.reworks>=1?'Catat QC gagal & minta persetujuan':'Catat QC gagal / perbaikan'}</Action>}</>
     return <>{close}{actionAllowed(selectedOrder,job)&&<Action disabled={!staff} onClick={()=>nextAction(selectedOrder,job)}>{nextLabel(selectedOrder,job)}</Action>}</>
   }
 
@@ -167,13 +187,34 @@ export function OperatorPanel({ branchId, run }: { branchId: string; run: Run })
         <WorkViewTabs view={view} onChange={setView} label="Tampilan produksi" grouping="Dikelompokkan menurut status layanan"/>
         <WorkFilters value={filters} onChange={setFilters} onReset={reset} statuses={jobStatuses.map(id=>({id,label:boardLabels[id]}))} count={visibleTasks.length} branchId={branchId} production completion={{checked:showPacked,onChange:setShowPacked,label:'Layanan dikemas'}} sort={{value:sort,onChange:setSort,direction,onDirectionChange:setDirection}}/>
         {!visibleTasks.length ? <Card><Empty title="Tidak ada layanan pada tampilan ini" detail="Periksa izin, cabang, atau filter pekerjaan." />{query && <Action secondary onClick={reset}>Reset filter</Action>}</Card>
-          : view === 'board' ? <div className="ws-board" role="region" aria-label="Papan produksi, geser untuk melihat semua status" tabIndex={0}>
-            {jobStatuses.filter(status=>includePacked||status!=='packed').map(status => <WorkBoardLane key={status} title={boardLabels[status]} color={statusColors[status]} count={visibleTasks.filter(task=>task.job.status===status).length} empty="Belum ada layanan pada tahap ini">
-              {visibleTasks.filter(task => task.job.status === status).map(task => taskCard(task))}
-            </WorkBoardLane>)}
-          </div> : <GroupedWorkList label="Daftar layanan produksi" columns={[
+          : view === 'board' ? <WorkBoard label="Papan produksi, geser untuk melihat semua status">
+            {jobStatuses.map(status => {
+              const laneTasks=visibleTasks.filter(task=>task.job.status===status)
+              const hidden=status==='packed'&&!includePacked
+              return <WorkBoardLane key={status} id={status} title={boardLabels[status]} color={statusColors[status]} count={hidden?undefined:laneTasks.length}
+                empty={hidden?'Seret kartu dari QC ke sini untuk mengemas. Layanan yang sudah dikemas bisa ditampilkan lewat filter.':'Belum ada layanan pada tahap ini'}>
+                {laneTasks.map(taskCard)}
+              </WorkBoardLane>
+            })}
+          </WorkBoard> : <GroupedWorkList label="Daftar layanan produksi" columns={[
             {label:'Layanan / pesanan',width:'26%'},{label:'Pelanggan',width:'13%'},{label:'Penanggung jawab',width:'15%'},{label:'Kuantitas aktual',width:'12%'},{label:'Hasil QC / catatan',width:'16%'},{label:'Langkah berikutnya',width:'18%'},
           ]} groups={jobStatuses.map(status=>({id:status,label:boardLabels[status],color:statusColors[status],items:visibleTasks.filter(task=>task.job.status===status)}))} renderRow={taskRow}/>}
+
+    <ModalPresence>{correction && <Modal title="Koreksi status" onClose={()=>setCorrection(null)} footer={<>
+      <Action secondary onClick={()=>setCorrection(null)}>Batal</Action>
+      <Action disabled={!correctionReason.trim()} onClick={()=>run(()=>{
+        correctProductionJob(correction.order.id, correction.job, correctionReason)
+        setCorrection(null)
+      },'Koreksi status tersimpan di riwayat aktivitas.')}>Simpan koreksi</Action>
+    </>}>
+      <div className="space-y-4">
+        <p><strong>{serviceName(correction.job)}</strong> · {correction.order.code}</p>
+        <p>Ubah status dari <strong>{boardLabels[correction.job.status]}</strong> ke <strong>{boardLabels[correction.to]}</strong>.</p>
+        <Field label="Alasan koreksi" hint="Wajib diisi. Alasan dan nama Anda dicatat di riwayat aktivitas.">
+          <textarea className={inputClass} required maxLength={300} rows={3} value={correctionReason} onChange={event=>setCorrectionReason(event.target.value)}/>
+        </Field>
+      </div>
+    </Modal>}</ModalPresence>
 
     <ModalPresence>{selectedOrder && job && <Modal title={`${job.status === 'packed' ? 'Hasil produksi' : 'QC & pengemasan'} · ${selectedOrder.code}`} onClose={() => setSelectedJob(null)} footer={jobFooter()}>
       <div className="space-y-5"><div><h3 className="ws-job-title">{services.find(service => service.id === job.serviceId)?.name ?? job.serviceId}</h3><p className="ws-job-context">Perawatan layanan · {selectedOrder.code}</p></div>

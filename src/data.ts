@@ -128,7 +128,7 @@ export const addresses: Address[] = [
 
 export const branch = {
   name: 'LaundryMoe Surabaya Pusat',
-  hours: '08.00–20.00 WIB',
+  hours: '08.00-20.00 WIB',
   distance: '1,2 km',
 }
 
@@ -274,7 +274,7 @@ export const initialOrders: Order[] = [
     createdAt: 'Rab, 12 Jun, 08.14 WIB',
     serviceIds: ['cks', 'bed'],
     addressId: 'home',
-    pickupSlot: 'Rab, 12 Jun, 10.00–12.00',
+    pickupSlot: 'Rab, 12 Jun, 10.00-12.00',
     bags: 2,
     returnMethod: 'delivery',
     stage: 5,
@@ -298,7 +298,7 @@ export const initialOrders: Order[] = [
     createdAt: 'Sen, 10 Jun, 19.40 WIB',
     serviceIds: ['shoe'],
     addressId: 'office',
-    pickupSlot: 'Sel, 11 Jun, 08.00–10.00',
+    pickupSlot: 'Sel, 11 Jun, 08.00-10.00',
     bags: 1,
     returnMethod: 'branch',
     stage: 5,
@@ -316,7 +316,7 @@ export const initialOrders: Order[] = [
     createdAt: 'Sab, 1 Jun, 09.02 WIB',
     serviceIds: ['ckl'],
     addressId: 'home',
-    pickupSlot: 'Sab, 1 Jun, 10.00–12.00',
+    pickupSlot: 'Sab, 1 Jun, 10.00-12.00',
     bags: 1,
     returnMethod: 'delivery',
     stage: 9,
@@ -337,7 +337,7 @@ export const initialOrders: Order[] = [
     createdAt: 'Min, 9 Jun, 10.12 WIB',
     serviceIds: ['ckl'],
     addressId: 'home',
-    pickupSlot: 'Min, 9 Jun, 13.00–15.00',
+    pickupSlot: 'Min, 9 Jun, 13.00-15.00',
     bags: 1,
     returnMethod: 'delivery',
     stage: 6,
@@ -356,19 +356,19 @@ export const initialOrders: Order[] = [
     createdAt: 'Sab, 8 Jun, 08.30 WIB',
     serviceIds: ['jeans'],
     addressId: 'office',
-    pickupSlot: 'Sab, 8 Jun, 10.00–12.00',
+    pickupSlot: 'Sab, 8 Jun, 10.00-12.00',
     bags: 1,
     returnMethod: 'delivery',
     stage: 8,
     pricing: 'finalized',
     payment: 'paid',
     paidVia: { method: 'Virtual Account BCA', at: 'Sen, 10 Jun, 09.10 WIB', amount: 59000, receiptNo: 'RCP-240610-0158' },
-    delivery: { slot: 'Hari ini, 13.00–15.00', status: 'on_the_way' },
+    delivery: { slot: 'Hari ini, 13.00-15.00', status: 'on_the_way' },
     estimate: [
       { label: 'Denim & Jaket', qty: 3, unit: 'item', price: 18000 },
       { label: 'Biaya jemput-antar', qty: 1, unit: '', price: PICKUP_FEE },
     ],
-    eta: 'Hari ini, 13.00–15.00',
+    eta: 'Hari ini, 13.00-15.00',
   },
 ]
 

@@ -42,43 +42,15 @@ export default function IntakeWorkspace({branchId,run,onNavigate}:{branchId:stri
   const [sort,setSort]=useState<WorkSort>('default')
   const [direction,setDirection]=useState<WorkSortDirection>('asc')
   const [selectedId,setSelectedId]=useState<string|null>(null)
-  const [bags,setBags]=useState(1)
-  const [quantities,setQuantities]=useState<Record<string,number>>({})
-  const [condition,setCondition]=useState('')
-  const [proof,setProof]=useState('')
-  const [evidenceBusy,setEvidenceBusy]=useState(false)
   const selected=scope.find(order=>order.id===selectedId)
-  const phase=selected?intakePhase(selected):undefined
   const rows=scope.filter(order=>intakePhase(order)===tab&&matchWorkFilters(order,filters,intakePhase(order),order.bagDiscrepancy?.status==='open')).sort(compareWorkOrders(sort,direction))
   const counts=Object.fromEntries(tabs.map(item=>[item.id,scope.filter(order=>intakePhase(order)===item.id).length])) as Record<Phase,number>
   const resetFilters=()=>{reset();setTab('ready')}
   const selectTab=(next:Phase)=>{setTab(next);setFilters(current=>({...current,status:''}))}
   const hasFilters=!!(filters.query||filters.status||filters.service||filters.assignee||filters.from||filters.to||filters.method||filters.payment||filters.quick!=='all')
-  const canInspect=!!selected&&phase==='ready'&&[3,4].includes(selected.stage)&&selected.pricing==='estimated'&&selected.custody?.holder==='branch'&&can('inspection.finalize',selected.branchId)
-  const inspectionReady=canInspect&&!evidenceBusy&&validCount(bags)&&bags===expectedBags(selected!)&&validInspectionQuantities(selected!,quantities)&&!!condition.trim()&&!!proof.trim()
-  const preview=selected&&canInspect?inspectionPreview(selected,quantities):undefined
-  const money=!!selected&&can('invoices.read',selected.branchId)
   const financial=scope.some(order=>can('invoices.read',order.branchId))
   const columns=[{label:'Pesanan / pelanggan',width:'220px'},{label:'Layanan',width:'160px'},{label:'Kantong',width:'140px'},{label:'Pemeriksaan',width:'210px'},{label:'Posisi barang',width:'120px'},...(financial?[{label:'Tagihan',width:'110px'}]:[]),{label:'Langkah berikutnya',width:'230px'}]
-  const intakeEvent=selected&&receipt(selected)
-  const receiptBatch=state.batches.find(batch=>intakeEvent?.routeHandoverId&&batch.id===intakeEvent.batchId&&batch.branchHandover?.id===intakeEvent.routeHandoverId)
-  const carryingBatch=selected&&phase==='waiting'?state.batches.find(batch=>batch.branchId===selected.branchId&&pendingRoutePickups(state,batch).some(load=>load.orderId===selected.id)):undefined
-  const savedLines=selected?.invoice?.lines??selected?.final??selected?.estimate??[]
-  const savedCondition=selected?.note?.includes('Inspeksi:')?selected.note.slice(selected.note.lastIndexOf('Inspeksi:')+9).trim():undefined
-
-  function openOrder(order:Order){
-    setSelectedId(order.id);setBags(order.bagDiscrepancy?.actual??order.bags);setCondition('');setProof('');setEvidenceBusy(false)
-    setQuantities(Object.fromEntries(order.serviceIds.map(id=>[id,order.estimate.find(line=>line.label===services.find(service=>service.id===id)?.name)?.qty??1])))
-  }
-  function saveInspection(){
-    if(!selected)return
-    run(()=>{
-      if(bags!==expectedBags(selected))throw new Error('Jumlah kantong harus sesuai penerimaan atau keputusan selisih Admin.')
-      if(!validInspectionQuantities(selected,quantities))throw new Error('Isi kuantitas aktual setiap layanan lebih dari nol.')
-      updateOrder(finalizeInspection(selected,buildInspectionLines(selected,quantities),condition,proof),activeStaff()?.name??'Staf','Menerbitkan invoice dan memulai perawatan')
-      setSelectedId(null);setProof('')
-    },'Pemeriksaan tersimpan. Invoice final diterbitkan dan layanan masuk antrean produksi.')
-  }
+  const openOrder=(order:Order)=>setSelectedId(order.id)
   function renderRow(order:Order){
     const status=intakePhase(order),event=receipt(order)
     const names=order.serviceIds.map(id=>services.find(service=>service.id===id)?.name??id).join(', ')
@@ -100,7 +72,36 @@ export default function IntakeWorkspace({branchId,run,onNavigate}:{branchId:stri
     <WorkFilters value={filters} onChange={next=>{setFilters(next);if(tabs.some(item=>item.id===next.status))setTab(next.status as Phase)}} onReset={resetFilters} statuses={tabs.map(item=>({id:item.id,label:phases[item.id].label}))} count={rows.length} branchId={branchId} allowedRules={['status','service','date']} quickOptions={[{id:'all',label:'Semua'},{id:'attention',label:'Selisih kantong'}]} sort={{value:sort,direction,onChange:setSort,onDirectionChange:setDirection,fields:['default','code','customer','pickup'],hint:'Berlaku pada antrean yang sedang ditampilkan.'}}/>
     {rows.length?<GroupedWorkList label="Daftar penerimaan dan inspeksi" columns={columns} groups={[{id:tab,label:phases[tab].label,color:phases[tab].color,items:rows}]} grouped={false} renderRow={renderRow}/>:<div className="intake-empty"><Package size={26}/><h2>{hasFilters?'Tidak ada pesanan yang cocok':tab==='ready'?'Tidak ada pesanan siap diperiksa':tab==='waiting'?'Tidak ada pesanan dibawa driver':'Belum ada pesanan pada tampilan ini'}</h2><p>{hasFilters?'Coba kata pencarian lain atau sesuaikan filter.':'Konfirmasi penyerahan driver langsung mencatat penerimaan cabang. Pemeriksaan dapat dimulai setelah selisih diselesaikan.'}</p><div className="intake-empty-actions"><Action secondary onClick={resetFilters}>Reset tampilan & filter</Action>{counts.blocked>0&&tab!=='blocked'&&<Action secondary onClick={()=>selectTab('blocked')}>Lihat pesanan tertahan</Action>}</div></div>}
     <footer className="intake-queue-footer"><span>{rows.length} pesanan ditampilkan</span><span>Driver menyerahkan → cabang memeriksa → invoice final</span></footer>
-    <ModalPresence>{selected&&<Modal title={`Penerimaan & inspeksi · ${selected.code}`} onClose={()=>setSelectedId(null)} footer={<><Action secondary onClick={()=>setSelectedId(null)}>{canInspect?'Batal':'Tutup detail'}</Action>{canInspect&&<Action disabled={!inspectionReady} disabledReason="Cocokkan jumlah kantong, kuantitas, kondisi dan bukti inspeksi." onClick={saveInspection}><ClipboardCheck size={15}/>Simpan & terbitkan invoice</Action>}{phase==='finalized'&&selected.stage===5&&can('production.read',selected.branchId)&&<Action onClick={()=>{setSelectedId(null);onNavigate('jobs')}}>Buka produksi</Action>}</>}>
+    <ModalPresence>{selected&&<IntakeDialog key={selected.id} order={selected} run={run} onClose={()=>setSelectedId(null)} onProduction={()=>{setSelectedId(null);onNavigate('jobs')}}/>}</ModalPresence>
+  </section>
+}
+
+export function IntakeDialog({order:selected,run,onClose,onProduction,open}: {order:Order;run:Run;onClose:()=>void;onProduction?:()=>void;open?:boolean}) {
+  const state=usePrototype(value=>value)
+  const phase=intakePhase(selected)
+  const [bags,setBags]=useState(selected.bagDiscrepancy?.actual??selected.bags)
+  const [quantities,setQuantities]=useState(()=>Object.fromEntries(selected.serviceIds.map(id=>[id,selected.estimate.find(line=>line.label===services.find(service=>service.id===id)?.name)?.qty??1])))
+  const [condition,setCondition]=useState('')
+  const [proof,setProof]=useState('')
+  const [evidenceBusy,setEvidenceBusy]=useState(false)
+  const canInspect=phase==='ready'&&[3,4].includes(selected.stage)&&selected.pricing==='estimated'&&selected.custody?.holder==='branch'&&can('inspection.finalize',selected.branchId)
+  const inspectionReady=canInspect&&!evidenceBusy&&validCount(bags)&&bags===expectedBags(selected)&&validInspectionQuantities(selected,quantities)&&!!condition.trim()&&!!proof.trim()
+  const preview=canInspect?inspectionPreview(selected,quantities):undefined
+  const money=can('invoices.read',selected.branchId)
+  const intakeEvent=receipt(selected)
+  const receiptBatch=state.batches.find(batch=>intakeEvent?.routeHandoverId&&batch.id===intakeEvent.batchId&&batch.branchHandover?.id===intakeEvent.routeHandoverId)
+  const carryingBatch=phase==='waiting'?state.batches.find(batch=>batch.branchId===selected.branchId&&pendingRoutePickups(state,batch).some(load=>load.orderId===selected.id)):undefined
+  const savedLines=selected.invoice?.lines??selected.final??selected.estimate
+  const savedCondition=selected.note?.includes('Inspeksi:')?selected.note.slice(selected.note.lastIndexOf('Inspeksi:')+9).trim():undefined
+  function saveInspection(){
+    run(()=>{
+      if(bags!==expectedBags(selected))throw new Error('Jumlah kantong harus sesuai penerimaan atau keputusan selisih Admin.')
+      if(!validInspectionQuantities(selected,quantities))throw new Error('Isi kuantitas aktual setiap layanan lebih dari nol.')
+      updateOrder(finalizeInspection(selected,buildInspectionLines(selected,quantities),condition,proof),activeStaff()?.name??'Staf','Menerbitkan invoice dan memulai perawatan')
+      onClose()
+    },'Pemeriksaan tersimpan. Invoice final diterbitkan dan layanan masuk antrean produksi.')
+  }
+  return <Modal open={open} title={`Penerimaan & inspeksi · ${selected.code}`} onClose={onClose} footer={<><Action secondary onClick={onClose}>{canInspect?'Batal':'Tutup detail'}</Action>{canInspect&&<Action disabled={!inspectionReady} disabledReason="Cocokkan jumlah kantong, kuantitas, kondisi dan bukti inspeksi." onClick={saveInspection}><ClipboardCheck size={15}/>Simpan & terbitkan invoice</Action>}{onProduction&&phase==='finalized'&&selected.stage===5&&can('production.read',selected.branchId)&&<Action onClick={onProduction}>Buka produksi</Action>}</>}>
       <div className="intake-form" data-mode="intake">
         <div><h3 className="ws-job-title">{selected.customerName??'Pelanggan'}</h3><p className="ws-job-context">{selected.code} · {branches.find(branch=>branch.id===selected.branchId)?.name}</p></div>
         <dl className="ws-job-properties"><dt>Status</dt><dd><Badge tone={phase==='blocked'?'amber':phase==='finalized'?'green':'blue'}>{phases[phase!].label}</Badge></dd><dt>Posisi barang</dt><dd>{custodyLabel(selected)}</dd><dt>Kantong tercatat</dt><dd>{selected.bagDiscrepancy?.expected??selected.bags} kantong</dd><dt>Driver ditugaskan</dt><dd>{userName(state,intakeEvent?.driverId??selected.assignedCourier)}</dd>{intakeEvent&&<><dt>Diterima cabang</dt><dd>{intakeEvent.count} kantong · {stamp(intakeEvent.at)??'Waktu belum tercatat'}</dd>{intakeEvent.recipientName&&<><dt>Petugas penerima</dt><dd>{intakeEvent.recipientName}</dd></>}{intakeEvent.batchId&&<><dt>Rute penyerahan</dt><dd>{intakeEvent.batchId}</dd></>}</>}</dl>
@@ -122,6 +123,5 @@ export default function IntakeWorkspace({branchId,run,onNavigate}:{branchId:stri
         </>}
         {can('labels.read',selected.branchId)&&!canInspect&&<OrderTicket order={selected} run={run}/>}
       </div>
-    </Modal>}</ModalPresence>
-  </section>
+    </Modal>
 }

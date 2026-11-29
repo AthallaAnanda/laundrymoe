@@ -32,7 +32,7 @@ const fits = async () => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true)
 }
 try {
-  await page.goto(process.env.APP_URL || 'http://localhost:5173'); await page.locator('.home-order-card').click()
+  await page.goto(process.env.APP_URL || 'http://localhost:5173/app/'); await page.locator('.home-order-card').click()
   await page.evaluate(async () => { const { change } = await import('/src/prototype.ts');change('Details QA','sby1','Initialize','',{});window.__detailsBase=JSON.parse(localStorage.getItem('lm-prototype-v2')).orders.find(order => order.id === 'o1') })
   await scenario({}); await open(); await page.evaluate(() => document.fonts.ready)
   assert.equal(await dialog().locator('.order-details-total strong').innerText(),'Rp50.000')
@@ -58,17 +58,22 @@ try {
   await shot('03-unknown-weight'); await close()
   pass('Unweighed service stays visible, known subtotal is accurately labeled and unknown charges are not represented as zero')
 
-  await scenario({ stage:5,pricing:'finalized',promo:{ code:'HEMAT10',amount:10000 } }); await open()
-  assert.equal(await dialog().locator('.order-details-total strong').innerText(),'Rp40.000')
-  assert.match(await dialog().locator('.order-details-discount').innerText(),/HEMAT10/)
+   await scenario({ stage:5,pricing:'finalized',promo:{ code:'HEMAT10',amount:10000 } })
+   const payName = 'Bayar tagihan Rp40.000'
+   assert.equal(await page.locator('.tracking-actions').getByRole('button',{ name:payName,exact:true }).count(),1)
+   await open()
+   assert.equal(await dialog().locator('.order-details-total strong').innerText(),'Rp40.000')
+   assert.match(await dialog().locator('.order-details-discount').innerText(),/HEMAT10/)
+   const pay = dialog().locator('.customer-dialog-footer').getByRole('button',{ name:payName,exact:true })
+   assert.equal(await pay.isVisible(),true)
   await shot('04-finalized-promo')
   await dialog().getByRole('button',{ name:'Lihat invoice',exact:true }).click(); await page.getByRole('dialog',{ name:'Invoice',exact:true }).waitFor(); await close()
-  await open(); await dialog().getByRole('button',{ name:'Bayar tagihan',exact:true }).click(); await page.getByRole('dialog',{ name:'Bayar tagihan',exact:true }).waitFor(); await close()
+   await open(); await pay.click(); await page.getByRole('dialog',{ name:'Bayar tagihan',exact:true }).waitFor(); await close()
   pass('Final invoice uses canonical amount/discount and invoice/payment actions open existing flows')
 
   await scenario({ stage:5,pricing:'finalized',payment:'pending' }); await open()
   assert.match(await dialog().locator('.order-details-status').innerText(),/Menunggu pembayaran/)
-  assert.equal(await dialog().getByRole('button',{ name:'Lanjutkan pembayaran',exact:true }).count(),1); await close()
+   assert.equal(await dialog().getByRole('button',{ name:'Lanjutkan pembayaran Rp50.000',exact:true }).count(),1); await close()
   await scenario({ stage:6,pricing:'finalized',payment:'paid',returnMethod:'branch' }); await open()
   assert.equal(await dialog().locator('.order-details-status').innerText(),'Lunas')
   assert.doesNotMatch(await dialog().innerText(),/Virtual Account|BCA/)

@@ -28,18 +28,20 @@ import { transferGuestDraft } from './customerDraft'
 
 export type Page = 'guide' | 'settings' | 'addresses' | 'inbox' | 'profile' | 'claims' | InfoPage
 type View = { name: 'tab' } | { name: 'book'; serviceId?: string; opts?: BookOpts } | { name: 'order'; id: string; action?: StatusInfo['action'] } | { name: 'page'; page: Page } | { name: 'service'; id: string }
+type NavMotion = 'none' | 'push' | 'pop' | 'tab' | 'modal'
 const Workspace = lazy(() => import('./workspace/Workspace'))
 
 function CustomerApp() {
   const [tab, setTab] = useState<Tab>('home')
   const [serviceQuery, setServiceQuery] = useState('')
   const [view, setView] = useState<View>({ name: 'tab' })
+  const [navMotion, setNavMotion] = useState<NavMotion>('none')
   const [settingsChild, setSettingsChild] = useState(false)
   const [helpEntry,setHelpEntry]=useState<'home'|'orders'|'requests'|'general'>('home')
   const [helpOrderId,setHelpOrderId]=useState<string>()
   const [orderFromHelp,setOrderFromHelp]=useState(false)
   const session = useCustomerSession()
-  const [authMode, setAuthMode] = useState<'login' | 'register' | 'password' | null>(null)
+  const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null)
   const [welcome, setWelcome] = useState(() => !onboardingDone() && !session && !new URLSearchParams(window.location.search).has('paymentOrder'))
   const [welcomeEntry, setWelcomeEntry] = useState<'splash' | 'welcome'>('splash')
   const authFromWelcome = useRef(false)
@@ -64,9 +66,9 @@ function CustomerApp() {
   }, [allOrders, session])
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const color = welcome && !authMode && !setup ? welcomeEntry === 'splash' ? '#E60023' : '#FFFFFF' : authMode ? '#FFFFFF' : !setup && view.name === 'tab' && tab === 'home' ? '#E60023' : '#FFFFFF'
+    const color = !welcome && !authMode && !setup && view.name === 'tab' && tab === 'home' ? '#d92d20' : '#FFFFFF'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
-  }, [authMode, welcome, welcomeEntry, setup, view, tab])
+  }, [authMode, welcome, setup, view, tab])
   useEffect(() => {
     const on = () => setOnline(true); const off = () => setOnline(false)
     window.addEventListener('online', on); window.addEventListener('offline', off)
@@ -77,48 +79,63 @@ function CustomerApp() {
     if (previousCustomer.current && previousCustomer.current !== session?.customerId) { setView({ name: 'tab' }); setTab('home'); setSetup(false); setError(''); pendingBooking.current = null; setAdoption(false); if (!session) setAuthMode('login') }
     previousCustomer.current = session?.customerId
   }, [session])
-  const home = () => { setSettingsChild(false); setView({ name: 'tab' }) }
-  const pageBack = () => { if (settingsChild) { setSettingsChild(false); setView({ name: 'page', page: 'settings' }) } else home() }
-  const book = (serviceId?: string, opts?: BookOpts) => setView({ name: 'book', serviceId, opts })
-  const openOrder = (id: string, action?: StatusInfo['action']) => { setOrderFromHelp(false); if (action === 'help') { setHelpOrderId(id); setHelpEntry('orders'); setView({ name: 'page', page: 'faq' }) } else setView({ name: 'order', id, action }); if (!session) setAuthMode('login') }
-  const openPage = (page: Page) => { if (page === 'guide') { setWelcomeEntry('splash'); setWelcome(true); return } if(page==='faq'||page==='claims'){setHelpOrderId(undefined);setHelpEntry(page==='claims'?'requests':'home')} setSettingsChild(view.name === 'page' && view.page === 'settings'); setView({ name: 'page', page }); if (!session && !['branches', 'faq', 'terms', 'install'].includes(page)) setAuthMode('login') }
+  const home = (motion: NavMotion = 'pop') => { setNavMotion(motion); setSettingsChild(false); setView({ name: 'tab' }) }
+  const pageBack = () => { setNavMotion('pop'); if (settingsChild) { setSettingsChild(false); setView({ name: 'page', page: 'settings' }) } else home('pop') }
+  const book = (serviceId?: string, opts?: BookOpts) => { setNavMotion('modal'); setView({ name: 'book', serviceId, opts }) }
+  const openOrder = (id: string, action?: StatusInfo['action']) => { setNavMotion('push'); setOrderFromHelp(false); if (action === 'help') { setHelpOrderId(id); setHelpEntry('orders'); setView({ name: 'page', page: 'faq' }) } else setView({ name: 'order', id, action }); if (!session) setAuthMode('login') }
+  const openPage = (page: Page) => { if (page === 'guide') { setNavMotion('modal'); setWelcomeEntry('splash'); setWelcome(true); return } setNavMotion('push'); if(page==='faq'||page==='claims'){setHelpOrderId(undefined);setHelpEntry(page==='claims'?'requests':'home')} setSettingsChild(view.name === 'page' && view.page === 'settings'); setView({ name: 'page', page }); if (!session && !['branches', 'faq', 'terms', 'install'].includes(page)) setAuthMode('login') }
   const navigateSupport = (target: SupportLink) => {
     if (target === 'book') { book(); return }
-    if (target === 'orders') { setTab('orders'); setView({ name: 'tab' }); if (!session) setAuthMode('login'); return }
+    if (target === 'orders') { setNavMotion('tab'); setTab('orders'); setView({ name: 'tab' }); if (!session) setAuthMode('login'); return }
     openPage(target)
   }
-  const logout = () => { endSession(); setAuthMode('login'); setTab('home'); home() }
-  const requireBookingAuth = () => { pendingBooking.current = getGuestAddresses(); setAuthMode('login') }
+  const logout = () => { endSession(); setNavMotion('pop'); setAuthMode('login'); setTab('home'); home('pop') }
+  const requireBookingAuth = () => { pendingBooking.current = getGuestAddresses(); setNavMotion('push'); setAuthMode('login') }
   const finishAuthentication = () => {
-    if (pendingBooking.current) { transferGuestDraft(pendingBooking.current); setView({ name: 'book' }); setAdoption(pendingBooking.current.length > 0) }
+    if (pendingBooking.current) { transferGuestDraft(pendingBooking.current); setNavMotion('modal'); setView({ name: 'book' }); setAdoption(pendingBooking.current.length > 0); return }
+    setTab('home')
+    setView({ name: 'tab' })
   }
-  const authenticated = (registered: boolean) => { authFromWelcome.current = false; setAuthMode(null); if (registered) setSetup(true); else finishAuthentication() }
+  const authenticated = (registered: boolean) => {
+    authFromWelcome.current = false
+    setNavMotion(registered ? 'push' : 'tab')
+    setAuthMode(null)
+    if (registered) {
+      setSetup(true)
+    } else {
+      setSetup(false)
+      finishAuthentication()
+    }
+  }
   const update = (order: Order) => { try { updateOrder(order); setError('') } catch (e) { setError(e instanceof Error ? e.message : 'Perubahan gagal.'); throw e } }
   const order = view.name === 'order' ? orders.find((o) => o.id === view.id) : undefined
   const attention = orders.filter((o) => ['pay'].includes(statusOf(o).action ?? '')).length
+  const screenKey = welcome ? 'welcome' : authMode ? 'auth' : setup && session ? 'setup' : view.name === 'tab' ? `tab:${tab}` : view.name === 'page' ? `page:${view.page}` : view.name === 'service' ? `service:${view.id}` : view.name === 'order' ? `order:${view.id}` : 'book'
   return <div className="customer-app"><div className="customer-shell">
-    {(!online || error) && <div role="status" className="absolute inset-x-3 top-3 z-[60] flex items-center gap-2 rounded-2xl bg-ink px-4 py-3 text-xs font-semibold text-white shadow-lg">{!online && <WifiOff className="size-4 shrink-0 text-sun" />}<span className="flex-1">{error || 'Kamu sedang offline. Data demo terakhir bisa dilihat; konfirmasi pesanan perlu koneksi.'}</span>{error && <button aria-label="Tutup pemberitahuan" onClick={() => setError('')}><X className="size-4" /></button>}</div>}
-    {!authMode && !welcome && !setup && <BottomNav tab={tab} onTab={(next) => { setTab(next); home(); if (next === 'orders' && !session) setAuthMode('login') }} badge={attention} showMobile={view.name === 'tab'} />}
-    <div key={session?.customerId ?? 'guest'} ref={scroller} className="customer-scroller no-scrollbar">
-      {welcome ? <Onboarding initialScreen={welcomeEntry} onDone={() => setWelcome(false)} onAuthenticate={entry => { authFromWelcome.current = true; setWelcome(false); setAuthMode(entry === 'password' ? 'password' : 'login') }} onDemo={() => { setWelcome(false); finishAuthentication() }} /> : authMode ? <Auth initialMode={authMode === 'password' ? 'login' : authMode} initialEntry={authMode === 'password' ? 'password' : authFromWelcome.current ? 'phone' : 'welcome'} onComplete={authenticated} onBack={() => { setAuthMode(null); if (authFromWelcome.current) { authFromWelcome.current = false; setWelcomeEntry('welcome'); setWelcome(true) } else if (view.name !== 'book') { setTab('home'); home() } pendingBooking.current = null }} /> : setup && session ? <AccountSetup onDone={() => { setSetup(false); finishAuthentication() }} /> : <>
+    {(!online || error) && <div role="status" className="customer-status-banner absolute inset-x-3 top-3 z-[60] flex items-center gap-2 rounded-2xl bg-ink px-4 py-3 text-xs font-semibold text-white shadow-lg">{!online && <WifiOff className="size-4 shrink-0 text-sun" />}<span className="flex-1">{error || 'Kamu sedang offline. Data demo terakhir bisa dilihat; konfirmasi pesanan perlu koneksi.'}</span>{error && <button aria-label="Tutup pemberitahuan" onClick={() => setError('')}><X className="size-4" /></button>}</div>}
+    {!authMode && !welcome && !setup && <BottomNav tab={tab} onTab={(next) => { const needsAuth = next === 'orders' && !session; setTab(next); home(needsAuth ? 'push' : 'tab'); if (needsAuth) setAuthMode('login') }} badge={attention} showMobile={view.name === 'tab'} />}
+    <div key={session?.customerId ?? 'guest'} ref={scroller} className={`customer-scroller no-scrollbar${!authMode && !welcome && !setup && view.name === 'service' ? ' service-detail-host' : ''}`}>
+      <div key={screenKey} className="customer-screen-stage" data-motion={navMotion}>
+      {welcome ? <Onboarding initialScreen={welcomeEntry} onDone={() => { setNavMotion('tab'); setWelcome(false) }} onAuthenticate={() => { authFromWelcome.current = true; setNavMotion('push'); setWelcome(false); setAuthMode('login') }} onDemo={() => { setNavMotion('tab'); setWelcome(false); finishAuthentication() }} /> : authMode ? <Auth initialEntry={authFromWelcome.current ? 'phone' : 'welcome'} onComplete={authenticated} onBack={() => { setNavMotion('pop'); setAuthMode(null); if (authFromWelcome.current) { authFromWelcome.current = false; setWelcomeEntry('welcome'); setWelcome(true) } else if (view.name !== 'book') { setTab('home'); home('pop') } pendingBooking.current = null }} /> : setup && session ? <AccountSetup onDone={() => { setNavMotion('tab'); setSetup(false); finishAuthentication() }} /> : <>
         {view.name === 'page' && <>
-          {session && view.page === 'settings' && <Settings onBack={home} onOpen={openPage} onLogout={logout} />}
+          {session && view.page === 'settings' && <Settings onBack={() => home('pop')} onOpen={openPage} onLogout={logout} />}
           {session && view.page === 'addresses' && <Addresses onBack={pageBack} />}
           {session && view.page === 'inbox' && <Inbox onBack={pageBack} onOpenOrder={openOrder} />}
           {session && view.page === 'profile' && <Profile onBack={pageBack} onLogout={logout} />}
-          {(view.page==='faq'||view.page==='claims') && <Help key={`${view.page}:${helpEntry}:${helpOrderId??''}`} initialView={helpEntry} initialOrderId={helpOrderId} onBack={pageBack} onNavigate={navigateSupport} onRequireAuth={entry=>{setHelpEntry(entry);setAuthMode('login')}} onOpenOrder={id=>{setOrderFromHelp(true);setHelpOrderId(id);setView({name:'order',id})}} />}
+          {(view.page==='faq'||view.page==='claims') && <Help key={`${view.page}:${helpEntry}:${helpOrderId??''}`} initialView={helpEntry} initialOrderId={helpOrderId} onBack={pageBack} onNavigate={navigateSupport} onRequireAuth={entry=>{setNavMotion('push');setHelpEntry(entry);setAuthMode('login')}} onOpenOrder={id=>{setNavMotion('push');setOrderFromHelp(true);setHelpOrderId(id);setView({name:'order',id})}} />}
           {['branches', 'terms', 'install'].includes(view.page) && <Info page={view.page as InfoPage} onBack={pageBack} onNavigate={navigateSupport} />}
         </>}
-        {view.name === 'service' && <ServiceDetail id={view.id} onBack={home} onBook={book} />}
-        {view.name === 'book' && <Booking initialService={view.serviceId} opts={view.opts} onClose={home} onCreated={createOrder} onOpenOrder={openOrder} onRequireAuth={requireBookingAuth} />}
-         {order && <OrderDetail key={order.id} order={order} initialAction={view.name === 'order' ? view.action : undefined} onBack={()=>orderFromHelp?setView({name:'page',page:'faq'}):home()} onUpdate={update} onHelpCenter={()=>{setHelpOrderId(order.id);setHelpEntry('orders');setView({name:'page',page:'faq'})}} onReorder={(repeatNext = false) => book(undefined, { reorder: order, repeatNext })} />}
+        {view.name === 'service' && <ServiceDetail key={view.id} id={view.id} onBack={() => home('pop')} onBook={book} />}
+        {view.name === 'book' && <Booking initialService={view.serviceId} opts={view.opts} onClose={() => home('pop')} onCreated={createOrder} onOpenOrder={openOrder} onRequireAuth={requireBookingAuth} />}
+         {order && <OrderDetail key={order.id} order={order} initialAction={view.name === 'order' ? view.action : undefined} onBack={()=>{setNavMotion('pop');orderFromHelp?setView({name:'page',page:'faq'}):home('pop')}} onUpdate={update} onHelpCenter={()=>{setNavMotion('push');setHelpOrderId(order.id);setHelpEntry('orders');setView({name:'page',page:'faq'})}} onReorder={(repeatNext = false) => book(undefined, { reorder: order, repeatNext })} />}
         {view.name === 'tab' && <>
-          {tab === 'home' && <Home orders={orders} onBook={book} onService={(id) => setView({ name: 'service', id })} onOpenOrder={openOrder} onServices={(query = '') => { setServiceQuery(query); setTab('services') }} onNotifications={() => openPage('inbox')} />}
-          {tab === 'services' && <Services initialQuery={serviceQuery} onBack={() => setTab('home')} onOpen={(id) => setView({ name: 'service', id })} />}
+          {tab === 'home' && <Home orders={orders} onBook={book} onService={(id) => { setNavMotion('push'); setView({ name: 'service', id }) }} onOpenOrder={openOrder} onServices={(query = '') => { setNavMotion('push'); setServiceQuery(query); setTab('services') }} onNotifications={() => openPage('inbox')} />}
+          {tab === 'services' && <Services initialQuery={serviceQuery} onBack={() => { setNavMotion('pop'); setTab('home') }} onOpen={(id) => { setNavMotion('push'); setView({ name: 'service', id }) }} />}
           {session && tab === 'orders' && <Orders orders={orders} onOpen={openOrder} onBook={() => book()} onReorder={order => book(undefined, { reorder: order })} />}
-          {tab === 'account' && <Account onOrders={() => { setTab('orders'); if (!session) setAuthMode('login') }} onLogout={logout} onOpen={openPage} onAuthenticate={mode => setAuthMode(mode)} />}
+          {tab === 'account' && <Account onOrders={() => { setNavMotion('tab'); setTab('orders'); if (!session) setAuthMode('login') }} onLogout={logout} onOpen={openPage} onAuthenticate={mode => { setNavMotion('push'); setAuthMode(mode) }} />}
         </>}
       </>}
+      </div>
     </div>
     <Sheet open={adoption} onClose={() => { setAdoption(false); pendingBooking.current = null }} title="Simpan alamat ini?"><p className="mb-5 text-sm leading-6 text-ink/60">Pesananmu siap dilanjutkan. Simpan alamat jemput ke akun agar mudah dipilih lagi, atau gunakan untuk pesanan ini saja.</p><Button className="w-full" onClick={() => { adoptGuestAddresses(pendingBooking.current ?? []); setAdoption(false); pendingBooking.current = null }}>Simpan alamat & lanjutkan</Button><Button variant="ghost" className="mt-3 w-full" onClick={() => { setAdoption(false); pendingBooking.current = null }}>Gunakan untuk pesanan ini saja</Button></Sheet>
   </div></div>

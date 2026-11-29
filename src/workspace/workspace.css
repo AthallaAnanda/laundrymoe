@@ -150,6 +150,5 @@ button.ws-task:hover { transform:translateY(-1px); box-shadow:0 2px 6px -2px #00
 .ws-filter-summary { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:4px 0 14px; color:#8b8c8d; font-size:11px; }
 .ws-filter-summary button { display:flex; align-items:center; gap:6px; min-height:30px; border:1px solid #edeae9; border-radius:5px; padding:5px 9px; color:#6d6e6f; }
 .workspace-theme.ws-drawer-layer { --color-canvas:#f9f8f8; --ws-border:#edeae9; background:transparent; }
-.workspace-theme.ws-drawer-layer .ws-drawer { animation-duration:240ms; }
 @media(max-width:900px) { .ws-asana { grid-template-columns:minmax(0,1fr); } .ws-asana .ws-sidebar { width:280px; } .ws-asana .ws-main { padding:20px 16px; } }
 @media(max-width:640px) { .ws-filter-toolbar>div { width:100%; } .ws-filter-toolbar label { flex:1; max-width:none; } .ws-quick-filters button { min-height:44px; } .ws-mode-switch { padding:8px; } }

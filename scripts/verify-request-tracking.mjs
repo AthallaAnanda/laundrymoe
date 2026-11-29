@@ -5,7 +5,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},reducedM
 await context.addInitScript(()=>{localStorage.setItem('lm-onboarding-v1','done');sessionStorage.setItem('lm-session-v1',JSON.stringify({customerId:'demo-rina',version:0}))})
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message))
 const button=name=>page.getByRole('button',{name,exact:true})
-const open=async()=>{await page.goto(process.env.APP_URL||'http://localhost:5173');await page.locator('.home-page').waitFor();await button('Akun').click();await page.getByRole('button',{name:/Bantuan & FAQ/}).click();await button('Permintaan bantuan saya').click()}
+const open=async()=>{await page.goto(process.env.APP_URL||'http://localhost:5173/app/');await page.locator('.home-page').waitFor();await button('Akun').click();await page.getByRole('button',{name:/Bantuan & FAQ/}).click();await button('Permintaan bantuan saya').click()}
 try{
   await open()
   await page.evaluate(async()=>{

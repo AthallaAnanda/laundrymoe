@@ -18,10 +18,10 @@ export type Branch = {
 
 /** Seluruh lokasi dan kontak berikut adalah data demo, bukan informasi outlet resmi. */
 export const branches: Branch[] = [
-  { id: "sby1", code: "SB01", name: "LaundryMoe Surabaya Pusat", address: "Area Tegalsari, Surabaya · lokasi demo", hours: "08.00–20.00 WIB", phone: "", lat: -7.2808, lng: 112.7383, radiusKm: 5, priority: 1, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
-  { id: "sby2", code: "SB02", name: "LaundryMoe Surabaya Barat", address: "Area Dukuh Pakis, Surabaya · lokasi demo", hours: "08.00–20.00 WIB", phone: "", lat: -7.289, lng: 112.695, radiusKm: 5, priority: 2, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
-  { id: "sby3", code: "SB03", name: "LaundryMoe Surabaya Timur", address: "Area Mulyorejo, Surabaya · lokasi demo", hours: "08.00–20.00 WIB", phone: "", lat: -7.266, lng: 112.783, radiusKm: 5, priority: 3, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
-  { id: "sda1", code: "SD01", name: "LaundryMoe Sidoarjo", address: "Area Waru, Sidoarjo · lokasi demo", hours: "08.00–20.00 WIB", phone: "", lat: -7.351, lng: 112.729, radiusKm: 5, priority: 4, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
+  { id: "sby1", code: "SB01", name: "LaundryMoe Surabaya Pusat", address: "Area Tegalsari, Surabaya · lokasi demo", hours: "08.00-20.00 WIB", phone: "", lat: -7.2808, lng: 112.7383, radiusKm: 5, priority: 1, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
+  { id: "sby2", code: "SB02", name: "LaundryMoe Surabaya Barat", address: "Area Dukuh Pakis, Surabaya · lokasi demo", hours: "08.00-20.00 WIB", phone: "", lat: -7.289, lng: 112.695, radiusKm: 5, priority: 2, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
+  { id: "sby3", code: "SB03", name: "LaundryMoe Surabaya Timur", address: "Area Mulyorejo, Surabaya · lokasi demo", hours: "08.00-20.00 WIB", phone: "", lat: -7.266, lng: 112.783, radiusKm: 5, priority: 3, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
+  { id: "sda1", code: "SD01", name: "LaundryMoe Sidoarjo", address: "Area Waru, Sidoarjo · lokasi demo", hours: "08.00-20.00 WIB", phone: "", lat: -7.351, lng: 112.729, radiusKm: 5, priority: 4, services: ["Kiloan", "Satuan", "Sepatu", "Bed cover"] },
 ]
 
 export const distanceKm = (aLat: number, aLng: number, bLat: number, bLng: number) => {

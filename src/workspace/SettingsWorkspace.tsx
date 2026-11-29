@@ -48,7 +48,7 @@ export function BranchSettings({ branchId }: { branchId: string }) {
 
 const masterGroups: { name: string; module: string; icon: LucideIcon; description: string; valueLabel: string; example: string }[] = [
   { name: 'Layanan & tarif', module: 'services', icon: Shirt, description: 'Katalog layanan laundry dan tarif per satuan.', valueLabel: 'Tarif / satuan', example: 'Contoh: 10000/kg' },
-  { name: 'Cabang & cakupan', module: 'branches', icon: Store, description: 'Referensi outlet, jam operasional, dan radius layanan.', valueLabel: 'Cakupan / jam', example: 'Contoh: radius 5 km, pukul 08.00–20.00 WIB' },
+  { name: 'Cabang & cakupan', module: 'branches', icon: Store, description: 'Referensi outlet, jam operasional, dan radius layanan.', valueLabel: 'Cakupan / jam', example: 'Contoh: radius 5 km, pukul 08.00-20.00 WIB' },
   { name: 'Armada', module: 'fleet', icon: Truck, description: 'Kendaraan dan kapasitas muatan jemput–antar.', valueLabel: 'Kapasitas', example: 'Contoh: 12 unit kantong' },
   { name: 'Checklist QC', module: 'policies', icon: CheckCheck, description: 'Daftar pemeriksaan kualitas sebelum pengemasan.', valueLabel: 'Ketentuan', example: 'Contoh: Wajib sebelum dikemas' },
   { name: 'Biaya', module: 'pricing', icon: Banknote, description: 'Referensi komponen biaya tambahan layanan.', valueLabel: 'Nominal / nilai', example: 'Contoh: 5000' },

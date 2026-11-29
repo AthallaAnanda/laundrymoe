@@ -6,6 +6,12 @@ export const productionLabels: Record<ProductionStatus, string> = {
   queued: 'Antre', working: 'Dikerjakan', qc: 'Pemeriksaan QC', rework: 'Pengerjaan ulang', packed: 'Dikemas',
 }
 
+export function productionCorrection(job: NonNullable<Order['jobs']>[number]) {
+  if (job.qc) return undefined
+  if (job.status === 'working' && job.reworks === 0) return { to: 'queued', permission: 'production.start' } as const
+  if (job.status === 'qc') return { to: 'working', permission: 'production.complete' } as const
+}
+
 export function validateContainerCount(count: number) {
   if (!Number.isInteger(count) || count < 1 || count > 50) throw new Error('Jumlah kantong atau paket harus bilangan bulat 1–50.')
 }

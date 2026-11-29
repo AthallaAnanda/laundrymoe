@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type HTMLInputAutoCompleteAttribute } from 'react'
-import { BriefcaseBusiness, Building2, Check, Home, MapPin, Trash2, UserRound } from 'lucide-react'
+import { BriefcaseBusiness, Building2, Check, Home, Info, Trash2, UserRound } from 'lucide-react'
 import { displayText } from '../displayText'
 import { normalizePhone, useCustomerSession } from '../auth'
 import type { Address } from '../data'
+import ArtIcon from '../components/ArtIcon'
 import MapPreview from '../components/MapPreview'
 import type { Pin } from '../components/MapPicker'
 import LocationPicker from './LocationPicker'
@@ -98,30 +99,86 @@ export default function AddressForm({ id, initialAddress, creating = false, onBa
   return <div className="customer-page address-form-page">
     <TopBar title={existing && !creating ? 'Ubah alamat' : 'Tambah alamat'} onBack={onBack} />
     <div className="page-body">
-      <MapPreview lat={pin?.lat} lng={pin?.lng} label="Alamat penjemputan" showEditHint={false} onEdit={() => setPicking(true)} />
-      <button type="button" className="address-area-row" onClick={() => setPicking(true)} disabled={saving}>
-        <MapPin size={20} fill="currentColor" /><span><strong>Area penjemputan</strong><span>{branch ? displayText(branch.name.replace('LaundryMoe ', '')) : pin ? 'Di luar area layanan' : 'Pilih titik pada peta'}</span></span><span className="address-area-change">Ubah</span>
-      </button>
-      <div className="address-type-chips" role="group" aria-label="Jenis alamat">{TYPES.map(({ id: value, label: title, Icon }) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => setKind(value)} disabled={saving}><Icon size={19} />{title}</button>)}</div>
-      <form ref={form} id={formId} onSubmit={event => { event.preventDefault(); save() }} noValidate className="address-fields">
-        <AddressField name="building" label={kind === 'apartment' ? 'Nama apartemen / gedung (opsional)' : 'Nama gedung (opsional)'} value={building} onChange={setBuilding} maxLength={100} complete={!!building.trim()} disabled={saving} />
-        <div className="address-field-pair">
-          <AddressField name="unit" label={kind === 'house' ? 'Nomor rumah (opsional)' : 'Nomor unit (opsional)'} value={unit} onChange={setUnit} complete={!!unit.trim()} maxLength={30} disabled={saving} />
-          <AddressField name="floor" label="Lantai (opsional)" value={floor} onChange={setFloor} complete={!!floor.trim()} maxLength={20} disabled={saving} />
-        </div>
-        <AddressField name="street" label="Alamat lengkap" value={line} onChange={setLine} complete={!fieldErrors.street} multiline autoComplete="street-address" maxLength={250} error={touched.street ? fieldErrors.street : ''} onBlur={() => touch('street')} required disabled={saving} />
-        {session && <div className="address-recipient-heading"><span>Kontak penerima</span><button type="button" className="address-use-own-contact" onClick={useOwnContact} disabled={saving}><UserRound size={15} aria-hidden="true" />Saya penerimanya</button></div>}
-        <AddressField name="recipientName" label="Nama penerima" value={recipientName} onChange={setRecipientName} complete={!fieldErrors.recipientName} autoComplete="name" maxLength={100} error={touched.recipientName ? fieldErrors.recipientName : ''} onBlur={() => touch('recipientName')} required disabled={saving} />
-        <AddressField name="phone" label="Nomor telepon" value={phone} onChange={setPhone} complete={!fieldErrors.phone} phone autoComplete="tel-national" maxLength={22} error={touched.phone ? fieldErrors.phone : ''} onBlur={() => { touch('phone'); if (normalizedPhone) setPhone(normalizedPhone.replace(/^\+62/, '')) }} required disabled={saving} />
-        <AddressField name="note" label="Patokan untuk kurir (opsional)" value={note} onChange={setNote} complete={!!note.trim()} multiline maxLength={500} disabled={saving} />
-        <AddressField name="label" label="Nama alamat (opsional)" value={label} onChange={setLabel} complete={!!label.trim()} maxLength={50} disabled={saving} />
-        <p className="address-field-hint">Beri nama agar mudah dipilih saat memesan.<br />Contoh: Rumah orang tua atau Apartemen saya.</p>
-        {!pin && <p className="address-pin-hint">Pilih titik jemput di peta untuk mengecek jangkauan layanan sebelum memesan.</p>}
-        {pin && !branch && <p role="status" className="address-coverage-note">Titik di luar area layanan. Alamat dapat disimpan, tetapi belum bisa dipakai memesan.</p>}
+      <div className="address-location-card">
+        <MapPreview lat={pin?.lat} lng={pin?.lng} label="Alamat penjemputan" showEditHint={false} onEdit={() => setPicking(true)} />
+        <button type="button" className="address-area-row" onClick={() => setPicking(true)} disabled={saving}>
+          <ArtIcon name="pin" className="address-area-art" />
+          <span className="address-area-copy">
+            <strong>Area penjemputan</strong>
+            <span>{branch ? displayText(branch.name.replace('LaundryMoe ', '')) : pin ? 'Di luar area layanan' : 'Pilih titik pada peta'}</span>
+          </span>
+          <span className="address-area-change">Ubah</span>
+        </button>
+      </div>
+
+      <div className="address-type-segmented" role="group" aria-label="Jenis alamat">
+        <span
+          className="segmented-thumb"
+          aria-hidden="true"
+          style={{ transform: `translate3d(calc(${Math.max(0, TYPES.findIndex(item => item.id === kind)) * 100}% + ${Math.max(0, TYPES.findIndex(item => item.id === kind)) * 4}px), 0, 0)` }}
+        />
+        {TYPES.map(({ id: value, label: title, Icon }) => (
+          <button type="button" key={value} aria-pressed={kind === value} onClick={() => setKind(value)} disabled={saving}>
+            <Icon size={16} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+            <span>{title}</span>
+          </button>
+        ))}
+      </div>
+
+      <form ref={form} id={formId} onSubmit={event => { event.preventDefault(); save() }} noValidate className="address-form-sections">
+        <section className="address-form-section" aria-labelledby="address-detail-heading">
+          <h2 id="address-detail-heading" className="address-section-title">Detail alamat</h2>
+          <div className="address-fields">
+            <AddressField name="street" label="Alamat lengkap" value={line} onChange={setLine} complete={!fieldErrors.street} multiline autoComplete="street-address" maxLength={250} error={touched.street ? fieldErrors.street : ''} onBlur={() => touch('street')} required disabled={saving} />
+            <AddressField name="building" label={kind === 'apartment' ? 'Nama apartemen / gedung (opsional)' : 'Nama gedung (opsional)'} value={building} onChange={setBuilding} maxLength={100} complete={!!building.trim()} disabled={saving} />
+            <div className="address-field-pair">
+              <AddressField name="unit" label={kind === 'house' ? 'Nomor rumah (opsional)' : 'Nomor unit (opsional)'} value={unit} onChange={setUnit} complete={!!unit.trim()} maxLength={30} disabled={saving} />
+              <AddressField name="floor" label="Lantai (opsional)" value={floor} onChange={setFloor} complete={!!floor.trim()} maxLength={20} disabled={saving} />
+            </div>
+            <AddressField name="note" label="Patokan untuk kurir (opsional)" value={note} onChange={setNote} complete={!!note.trim()} multiline maxLength={500} disabled={saving} />
+            <AddressField name="label" label="Nama alamat (opsional)" value={label} onChange={setLabel} complete={!!label.trim()} maxLength={50} disabled={saving} />
+          </div>
+        </section>
+
+        <section className="address-form-section" aria-labelledby="address-contact-heading">
+          <div className="address-section-head">
+            <h2 id="address-contact-heading" className="address-section-title">Kontak penerima</h2>
+            {session && (
+              <button type="button" className="address-use-own-contact" onClick={useOwnContact} disabled={saving}>
+                <UserRound size={15} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />Saya penerimanya
+              </button>
+            )}
+          </div>
+          <div className="address-fields">
+            <AddressField name="recipientName" label="Nama penerima" value={recipientName} onChange={setRecipientName} complete={!fieldErrors.recipientName} autoComplete="name" maxLength={100} error={touched.recipientName ? fieldErrors.recipientName : ''} onBlur={() => touch('recipientName')} required disabled={saving} />
+            <AddressField name="phone" label="Nomor telepon" value={phone} onChange={setPhone} complete={!fieldErrors.phone} phone autoComplete="tel-national" maxLength={22} error={touched.phone ? fieldErrors.phone : ''} onBlur={() => { touch('phone'); if (normalizedPhone) setPhone(normalizedPhone.replace(/^\+62/, '')) }} required disabled={saving} />
+          </div>
+        </section>
+
+        {!pin && (
+          <p className="address-info-strip">
+            <Info size={14} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+            <span>Pilih titik jemput di peta untuk mengecek jangkauan layanan sebelum memesan.</span>
+          </p>
+        )}
+        {pin && !branch && (
+          <p role="status" className="address-info-strip is-warning">
+            <Info size={14} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+            <span>Titik di luar area layanan. Alamat dapat disimpan, tetapi belum bisa dipakai memesan.</span>
+          </p>
+        )}
         {error && <p role="alert" className="address-save-error">{error}</p>}
-        <div className="address-save-footer"><button type="submit" className="address-save-button" disabled={!valid || saving}>{saving ? 'Menyimpan…' : 'Simpan alamat'}</button></div>
-        {stored && <button type="button" onClick={() => setConfirmDelete(true)} className="address-delete" disabled={saving}><Trash2 size={16} />Hapus alamat</button>}
+        {stored && (
+          <button type="button" onClick={() => setConfirmDelete(true)} className="address-delete" disabled={saving}>
+            <Trash2 size={16} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />Hapus alamat
+          </button>
+        )}
       </form>
+    </div>
+    <div className="address-save-dock">
+      <button type="submit" form={formId} className="address-save-button" disabled={!valid || saving}>
+        {saving ? 'Menyimpan…' : 'Simpan alamat'}
+      </button>
     </div>
     <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Hapus alamat?">
       <p className="text-[16px] text-ink/60">Alamat “{displayText(existing?.label)}” akan dihapus. Pesanan sebelumnya tetap menyimpan alamatnya.</p>
@@ -155,8 +212,8 @@ function AddressField({ name, label, value, onChange, complete, multiline, phone
   return <div className="address-field-wrap">
     <label className={`address-field ${phone ? 'address-phone-field' : ''}`} data-filled={!!value} data-complete={!!complete} data-invalid={!!error}>
       {phone && <span className="address-phone-prefix"><span className="indonesia-flag" aria-label="Indonesia" /><span>+62</span></span>}
-      <span className="address-field-control"><span className="address-field-label">{label}</span>{multiline ? <textarea ref={textarea} rows={1} {...props} placeholder={examples[name] ?? label} /> : <input {...props} type={phone ? 'tel' : 'text'} inputMode={phone ? 'tel' : 'text'} placeholder={examples[name] ?? label} />}</span>
-      {complete && !error && <span className="address-field-check" aria-hidden="true"><Check size={12} /></span>}
+      <span className="address-field-control"><span className="address-field-label">{label}</span>{multiline ? <textarea ref={textarea} rows={1} {...props} placeholder={examples[name] ?? label} /> : <input {...props} type={phone ? 'tel' : 'text'} inputMode={phone ? 'tel' : 'text'} enterKeyHint={name === 'phone' ? 'done' : 'next'} placeholder={examples[name] ?? label} />}</span>
+      {complete && !error && <span className="address-field-check" aria-hidden="true"><Check size={14} strokeWidth={2.5} absoluteStrokeWidth /></span>}
     </label>
     {error && <p id={errorId} className="address-field-error" role="alert">{error}</p>}
   </div>

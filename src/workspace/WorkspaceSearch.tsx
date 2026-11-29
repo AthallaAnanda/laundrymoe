@@ -3,7 +3,7 @@ import { ArrowRight, Clock3, Package, Search, X, type LucideIcon } from 'lucide-
 import { services, type Order } from '../data'
 import { pipelineColumns, pipelineOf } from './OperationsBoard'
 import type { SidebarEntry } from './SidebarNavigation'
-import WorkspacePopover from './WorkspacePopover'
+import WorkspaceDialog from './WorkspaceDialog'
 import { matchesWorkSearch } from './workSearch'
 import './search.css'
 
@@ -12,8 +12,8 @@ function readHistory(key:string):string[] {
   try { const value:unknown=JSON.parse(sessionStorage.getItem(key)??'[]');return Array.isArray(value)?value.filter((item):item is string=>typeof item==='string'&&item.length<=120).slice(0,6):[] } catch { return [] }
 }
 
-export default function WorkspaceSearch({ menus, orders, scopeKey, onClose, onOrder, onModule }: {
-  menus: SidebarEntry[]; orders: Order[]; scopeKey:string; onClose:()=>void; onOrder:(id:string)=>void; onModule:(id:string)=>void
+export default function WorkspaceSearch({ menus, orders, scopeKey, onClose, onOrder, onModule, open = true }: {
+  menus: SidebarEntry[]; orders: Order[]; scopeKey:string; onClose:()=>void; onOrder:(id:string)=>void; onModule:(id:string)=>void; open?:boolean
 }) {
   const [query,setQuery]=useState('')
   const [category,setCategory]=useState<'all'|'order'|'module'>('all')
@@ -55,8 +55,8 @@ export default function WorkspaceSearch({ menus, orders, scopeKey, onClose, onOr
       </button>
     })}
   </section>
-  return <WorkspacePopover open onClose={onClose} placement="search" title="Cari pekerjaan atau modul" width={600} className="ws-global-search-panel">
-    <div className="ws-search-entry"><Search size={17}/><input ref={input} data-popover-autofocus role="combobox" aria-label="Cari di workspace" aria-autocomplete="list" aria-expanded="true" aria-controls={`${id}-results`} aria-activedescendant={results.length?`${id}-${selected}`:undefined} placeholder="Cari pesanan, pelanggan, layanan, atau modul…" autoComplete="off" maxLength={120} value={query} onChange={event=>{setQuery(event.target.value);setActive(0)}} onKeyDown={event=>{
+  return <WorkspaceDialog open={open} onClose={onClose} variant="search" title="Cari pekerjaan atau modul">
+    <div className="ws-search-entry"><Search size={17}/><input ref={input} role="combobox" aria-label="Cari di workspace" aria-autocomplete="list" aria-expanded="true" aria-controls={`${id}-results`} aria-activedescendant={results.length?`${id}-${selected}`:undefined} placeholder="Cari pesanan, pelanggan, layanan, atau modul…" autoComplete="off" maxLength={120} value={query} onChange={event=>{setQuery(event.target.value);setActive(0)}} onKeyDown={event=>{
       if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();if(results.length)setActive((selected+(event.key==='ArrowDown'?1:-1)+results.length)%results.length)}
       if(event.key==='Enter'&&results[selected]){event.preventDefault();select(results[selected])}
     }}/>{query&&<button type="button" aria-label="Bersihkan pencarian global" onClick={()=>{setQuery('');setActive(0);input.current?.focus()}}><X size={14}/></button>}<button type="button" aria-label="Tutup pencarian" className="ws-search-escape" onClick={onClose}>Esc</button></div>
@@ -66,5 +66,5 @@ export default function WorkspaceSearch({ menus, orders, scopeKey, onClose, onOr
       {!results.length&&<div className="ws-search-empty"><Search size={24}/><strong>Tidak ada hasil yang cocok</strong><p>Coba nomor pesanan, nama pelanggan, atau nama layanan dalam cabang yang Anda akses.</p></div>}
     </div>
     <footer className="ws-search-footer"><span>Dalam akses cabang Anda</span><span><kbd>↑</kbd><kbd>↓</kbd> pilih <kbd>Enter</kbd> buka</span></footer>
-  </WorkspacePopover>
+  </WorkspaceDialog>
 }

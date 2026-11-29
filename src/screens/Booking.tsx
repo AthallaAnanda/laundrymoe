@@ -2,7 +2,7 @@ import { customerId } from '../auth'
 import { readBookingDraft, saveBookingDraft, clearBookingDraft } from '../customerDraft'
 import { displayText } from '../displayText'
 import { useEffect, useRef, useState } from 'react'
-import { Building2, Check, ChevronRight, Home, MapPin, Plus, ShoppingBag, Store, Ticket } from 'lucide-react'
+import { Building2, Check, ChevronRight, Home, Info, MapPin, Plus, ShoppingBag, Ticket } from 'lucide-react'
 import { BOOKING_STEPS as STEPS, BOOKING_REVIEW_STEP, type PickupSection } from '../bookingFlow'
 import { PICKUP_FEE, rupiah, services, type Address, type Order } from '../data'
 import { coverage, fmtKm, setState as setCustomerState, useStore } from '../store'
@@ -11,6 +11,8 @@ import { Button, Sheet, TopBar } from '../ui'
 import { resolvePromo, vouchers, repeatChoices, nextScheduleDate } from '../orderOptions'
 import BookingPickup, { HANDOVERS } from '../components/BookingPickup'
 import AddressForm from './AddressForm'
+import ArtIcon from '../components/ArtIcon'
+import bookingSuccessArt from '../assets/art/booking-success.webp'
 import ServiceArt from '../components/ServiceArt'
 import QuantityStepper from '../components/QuantityStepper'
 import { MAX_PICKUP_DAYS_AHEAD, pickupDateParts } from '../components/BookingDatePicker'
@@ -34,7 +36,7 @@ type Draft = {
   repeatParentId?: string
 }
 
-const cleanAddress = (line: string) => displayText(line.replace(/\s*(?:\u00b7|,)\s*alamat demo\s*$/i, ''))
+const cleanAddress = (line: string) => displayText(line.replace(/\s*(?:\u00b7|,)\s*(?:alamat|lokasi) demo\s*$/i, ''))
 
 function loadDraft(): Partial<Draft> { return readBookingDraft() as Partial<Draft> }
 
@@ -99,8 +101,8 @@ export default function Booking({
     }
   })
   const [step, updateStep] = useState(() => opts?.reorder ? 0 : Number(readBookingDraft()._step ?? 0))
-  const [stepDirection, setStepDirection] = useState<'forward' | 'backward'>('forward')
-  const setStep = (next: number) => { setStepDirection(next < step ? 'backward' : 'forward'); updateStep(next) }
+  const [stepDirection, setStepDirection] = useState<'forward' | 'backward'>()
+  const setStep = (next: number, animate = true) => { setStepDirection(animate ? next < step ? 'backward' : 'forward' : undefined); updateStep(next) }
   const [editingCheckout, setEditingCheckout] = useState(() => !opts?.reorder && readBookingDraft()._editingCheckout === true && [1, 2].includes(step))
   const [pickupSection, setPickupSection] = useState<PickupSection>(() => readBookingDraft()._pickupSection as PickupSection || 'schedule')
   const page = useRef<HTMLDivElement>(null)
@@ -193,8 +195,8 @@ export default function Booking({
     : slot.day < dateKey() || slot.day > dateKey(MAX_PICKUP_DAYS_AHEAD) ? 'Jadwal sudah tidak berlaku. Pilih tanggal baru.'
     : !slotAvailable(slot, units) ? 'Jadwal ini tidak lagi tersedia untuk jumlah kantongmu. Pilih waktu lain.'
     : undefined
-  const openCheckoutEdit = (next: 1 | 2, section: PickupSection = 'schedule') => { setPickupSection(section); setEditingCheckout(true); setStep(next) }
-  const returnToCheckout = () => { setEditingCheckout(false); setStep(BOOKING_REVIEW_STEP) }
+  const openCheckoutEdit = (next: 1 | 2, section: PickupSection = 'schedule') => { setPickupSection(section); setEditingCheckout(true); setStep(next, false) }
+  const returnToCheckout = () => { setEditingCheckout(false); setStep(BOOKING_REVIEW_STEP, false) }
 
   const selectAddress = (next: Address) => {
     const nextBranch = next.lat != null && next.lng != null ? coverage(next.lat, next.lng)?.b.id : undefined
@@ -306,7 +308,7 @@ export default function Booking({
     />
     {addressChooser}
     <Sheet open={promoSheet} onClose={() => setPromoSheet(false)} title="Gunakan promo">
-      <form className="checkout-promo-field" onSubmit={event => { event.preventDefault(); applyPromo(promoInput) }}><Ticket className="size-5" /><input aria-label="Kode promo" value={promoInput} onChange={event => { setPromoInput(event.target.value.toUpperCase()); setPromoError('') }} placeholder="Masukkan kode promo" autoCapitalize="characters" autoComplete="off" spellCheck={false} /><button type="submit" disabled={!promoInput.trim()}>Gunakan</button></form>
+      <form className="checkout-promo-field" onSubmit={event => { event.preventDefault(); applyPromo(promoInput) }}><Ticket className="size-5" /><input aria-label="Kode promo" value={promoInput} onChange={event => { setPromoInput(event.target.value.toUpperCase()); setPromoError('') }} placeholder="Masukkan kode promo" autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done" /><button type="submit" disabled={!promoInput.trim()}>Gunakan</button></form>
       {promoError && <p role="alert" className="checkout-validation">{promoError}</p>}
       <h3 className="checkout-promo-list-heading">Promo tersedia</h3>
       <div className="space-y-3">{vouchers.map(voucher => { const result = resolvePromo(voucher.code, total, firstOrder, unknown); return <button key={voucher.code} type="button" disabled={!!result.error} onClick={() => applyPromo(voucher.code)} className="checkout-voucher"><strong>{voucher.code}</strong><span>{voucher.title}</span><span>{result.error || `Hemat ${rupiah(result.amount)}`}</span></button> })}</div>
@@ -327,50 +329,56 @@ export default function Booking({
         <main key={`${step}:${editingCheckout}:${pickupSection}`} className="min-w-0 booking-step-content" data-direction={stepDirection} aria-label={STEPS[step]}>
         {step === 0 && (
           <>
-            <StepHeading title="Jemput di mana?" detail="Pilih alamat penjemputan cucianmu." />
-            <div role="radiogroup" aria-label="Alamat penjemputan" className="booking-address-options">
-              {addresses.map((item) => {
-                const active = draft.addressId === item.id
-                const Icon = /kantor|office/i.test(item.label) ? Building2 : /rumah|home/i.test(item.label) ? Home : MapPin
-                return (
-                  <label
-                    key={item.id}
-                    data-selected={active}
-                    className="booking-address-option"
-                  >
-                    <input type="radio" name="booking-address" aria-label={`${displayText(item.label)}, ${cleanAddress(item.line)}`} checked={active} onChange={() => selectAddress(item)} className="sr-only" />
-                    <span className="booking-address-icon"><Icon className="size-5" aria-hidden="true" /></span>
-                    <span><strong>{displayText(item.label)}</strong><span>{cleanAddress(item.line)}</span></span>
-                    <i aria-hidden="true" className="booking-radio-mark" />
-                  </label>
-                )
-              })}
+            <div className="booking-section-head">
+              <h2>Jemput di mana?</h2>
+              <button type="button" onClick={() => { setEditingAddress(undefined); setAdding(true) }} className="booking-add-inline">
+                <Plus size={15} strokeWidth={2.25} absoluteStrokeWidth aria-hidden="true" />Tambah alamat
+              </button>
             </div>
-            <button type="button" onClick={() => { setEditingAddress(undefined); setAdding(true) }} className="booking-add-address">
-              <Plus className="size-4" />Tambah alamat
-            </button>
+            <div className="booking-card">
+              <div role="radiogroup" aria-label="Alamat penjemputan" className="booking-address-options">
+                {addresses.map((item) => {
+                  const active = draft.addressId === item.id
+                  const Icon = /kantor|office/i.test(item.label) ? Building2 : /rumah|home/i.test(item.label) ? Home : MapPin
+                  return (
+                    <label
+                      key={item.id}
+                      data-selected={active}
+                      className="booking-address-option"
+                    >
+                      <input type="radio" name="booking-address" aria-label={`${displayText(item.label)}, ${cleanAddress(item.line)}`} checked={active} onChange={() => selectAddress(item)} className="sr-only" />
+                      <Icon size={20} strokeWidth={2} absoluteStrokeWidth className="booking-address-glyph" aria-hidden="true" />
+                      <span><strong>{displayText(item.label)}</strong><span>{cleanAddress(item.line)}</span></span>
+                      <i aria-hidden="true" className="booking-radio-mark" />
+                    </label>
+                  )
+                })}
+              </div>
+            </div>
             {(!address || address.lat == null || address.lng == null) && <p role="status" className="booking-coverage">{!address ? 'Tambahkan alamat jemput untuk melanjutkan.' : 'Lengkapi pin lokasi alamatmu sebelum melanjutkan.'}</p>}
             <section aria-labelledby="booking-branch-title" aria-live="polite" className="booking-matched-branch">
               <h2 id="booking-branch-title">Cabang yang melayani</h2>
-              {cov ? <>
-                <div className="booking-branch-identity">
-                  <span className="booking-branch-icon"><Store aria-hidden="true" /></span>
-                  <div><h3>{displayText(cov.b.name)}</h3><p>{displayText(cov.b.address)}</p></div>
+              {cov ? (
+                <div className="booking-branch-card">
+                  <ArtIcon name="pin" className="booking-branch-art" />
+                  <div className="booking-branch-copy">
+                    <div className="booking-branch-head">
+                      <h3>{displayText(cov.b.name)}</h3>
+                      <span className="booking-branch-distance">{fmtKm(cov.d)}</span>
+                    </div>
+                    <p>{cleanAddress(cov.b.address)}</p>
+                  </div>
                 </div>
-                <dl className="booking-branch-facts">
-                  <div><dt>Jarak dari alamatmu</dt><dd>{fmtKm(cov.d)}</dd></div>
-                  <div><dt>Jam operasional</dt><dd>{displayText(cov.b.hours)}</dd></div>
-                  <div><dt>Radius layanan</dt><dd>{cov.b.radiusKm} km</dd></div>
-                </dl>
-                <p className="booking-branch-caption">Ditentukan berdasarkan lokasi penjemputanmu.</p>
-              </> : <p className="booking-branch-caption">{!address ? 'Pilih alamat untuk melihat cabang yang melayani.' : address.lat == null || address.lng == null ? 'Lengkapi pin lokasi alamat untuk menemukan cabang yang melayani.' : 'Belum ada cabang yang melayani alamat ini. Pilih alamat lain atau hubungi kami melalui Bantuan.'}</p>}
+              ) : (
+                <p className="booking-branch-caption">{!address ? 'Pilih alamat untuk melihat cabang yang melayani.' : address.lat == null || address.lng == null ? 'Lengkapi pin lokasi alamat untuk menemukan cabang yang melayani.' : 'Belum ada cabang yang melayani alamat ini. Pilih alamat lain atau hubungi kami melalui Bantuan.'}</p>
+              )}
             </section>
           </>
         )}
 
         {step === 1 && (
           <>
-            <StepHeading title="Mau cuci apa?" detail="Bisa pilih beberapa layanan. Isi perkiraan berat atau jumlahnya." />
+            <StepHeading title="Mau cuci apa?" detail="Pilih satu atau lebih layanan." />
             <div className="booking-service-list" role="group" aria-label="Pilih layanan laundry">
               {services.map((service) => {
                 const active = service.id in draft.qty
@@ -385,41 +393,54 @@ export default function Booking({
                         else qty[service.id] = isKg ? 0 : 1
                         set({ qty })
                       }} />
-                      <ServiceArt id={service.id} className="booking-service-art" art="size-8" />
-                      <span className="booking-service-copy"><strong>{displayText(service.name)}</strong><span>{rupiah(service.price)} / {service.unit}</span></span>
+                      <ServiceArt id={service.id} className="booking-service-art" art="size-10" />
+                      <span className="booking-service-copy">
+                        <strong>{displayText(service.name)}</strong>
+                        <span className="booking-service-meta">
+                          <span className="booking-service-price"><b>{rupiah(service.price)}</b> / {service.unit}</span>
+                          <span className="booking-service-duration">{service.duration}</span>
+                        </span>
+                      </span>
                       <span aria-hidden="true" className="booking-checkbox-mark">
-                        {active && <Check className="size-3" />}
+                        {active && <Check size={13} strokeWidth={2.75} absoluteStrokeWidth />}
                       </span>
                     </label>
-                    {active && (
-                      <div className="booking-service-controls">
-                        <div className="booking-quantity-row">
-                          <span>{isKg ? 'Perkiraan berat' : 'Jumlah'}</span>
-                          <QuantityStepper
-                            label={`perkiraan ${service.name}`}
-                            value={quantity}
-                            unit={service.unit}
-                            min={isKg ? 0 : 1}
-                            onChange={(value) => set({ qty: { ...draft.qty, [service.id]: value } })}
-                          />
+                    <div
+                      className="booking-service-collapse"
+                      data-open={active}
+                      aria-hidden={!active}
+                      ref={(element) => { if (element) element.inert = !active }}
+                    >
+                      <div className="booking-service-collapse-inner">
+                        <div className="booking-service-controls">
+                          <div className="booking-quantity-row">
+                            <span>{isKg ? 'Perkiraan berat' : 'Jumlah'}</span>
+                            <QuantityStepper
+                              label={`perkiraan ${service.name}`}
+                              value={quantity}
+                              unit={service.unit}
+                              min={isKg ? 0 : 1}
+                              onChange={(value) => set({ qty: { ...draft.qty, [service.id]: value } })}
+                            />
+                          </div>
+                          {isKg && (
+                            <label className="booking-weigh-option" data-checked={!quantity}>
+                              <input type="checkbox" checked={!quantity} onChange={(event) => set({ qty: { ...draft.qty, [service.id]: event.target.checked ? 0 : 1 } })} />
+                              <span>Timbang di cabang</span>
+                            </label>
+                          )}
                         </div>
-                        {isKg && (
-                          <label className="booking-weigh-option">
-                            <input type="checkbox" checked={!quantity} onChange={(event) => set({ qty: { ...draft.qty, [service.id]: event.target.checked ? 0 : 1 } })} />
-                            Timbang di cabang
-                          </label>
-                        )}
                       </div>
-                    )}
+                    </div>
                   </article>
                 )
               })}
             </div>
             <div className="booking-bags-row">
-              <div><ShoppingBag className="size-5" aria-hidden="true" /><span>Jumlah kantong</span></div>
+              <div><ShoppingBag size={20} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" /><span>Jumlah kantong</span></div>
               <QuantityStepper label="kantong" value={draft.bags} min={1} max={12} onChange={(bags) => set({ bags })} />
             </div>
-            <p className="booking-pricing-note">Harga final mengikuti pemeriksaan berat atau jumlah di cabang. Tidak perlu bayar sekarang.</p>
+            <p className="booking-pricing-note"><Info size={14} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" /><span>Harga final mengikuti pemeriksaan berat atau jumlah di cabang. Belum perlu bayar sekarang.</span></p>
           </>
         )}
 
@@ -444,9 +465,14 @@ export default function Booking({
         </div>
       </div>
       {addressChooser}
-      <div className="action-dock">
-        {selected.length > 0 && <div className="booking-dock-top"><p>{unknown ? 'Subtotal sementara' : 'Estimasi total'}</p><strong className="tabular-nums">{rupiah(netTotal)}</strong></div>}
-        <Button className="w-full" disabled={!canNext} onClick={() => editingCheckout ? returnToCheckout() : setStep(step + 1)}>{editingCheckout ? 'Simpan perubahan' : step === 0 ? 'Pilih layanan' : step === 1 ? 'Pilih jadwal' : 'Cek pesanan'}<ChevronRight className="size-5" /></Button>
+      <div className="booking-floating-dock">
+        <Button className="booking-floating-cta" disabled={!canNext} onClick={() => editingCheckout ? returnToCheckout() : setStep(step + 1)}>
+          <span>{editingCheckout ? 'Simpan perubahan' : step === 0 ? 'Pilih layanan' : step === 1 ? 'Pilih jadwal' : 'Cek pesanan'}</span>
+          <span className="booking-floating-cta-end">
+            {selected.length > 0 && <strong className="tabular-nums">{rupiah(netTotal)}</strong>}
+            <ChevronRight size={18} strokeWidth={2.5} absoluteStrokeWidth aria-hidden="true" />
+          </span>
+        </Button>
       </div>
     </div>
   )
@@ -468,19 +494,17 @@ function BookingSuccess({ onOpen }: { onOpen: () => void }) {
     heading.current?.focus({ preventScroll: true })
   }, [])
   return (
-    <div ref={page} className="customer-page page-body booking-success-page">
-      <section className="booking-success-content" aria-labelledby="booking-success-title">
-        <svg className="booking-success-art" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-          <path d="M23 88 39 68 69 94 125 20 148 54 69 139Z" fill="currentColor" />
-          <g fill="var(--color-ink)">
-            <path d="m56 24 5 14 11 5-11 5-5 15-5-15-11-5 11-5Z" />
-            <path d="m80 5 3 9 8 4-8 3-3 10-3-10-8-3 8-4Z" />
-          </g>
-        </svg>
-        <h1 ref={heading} id="booking-success-title" tabIndex={-1}>Jadwal jemput sudah dibuat</h1>
-        <p>Siapkan cucian dalam kantong tertutup. Cek jadwal dan alamat di pesananmu.</p>
-        <Button className="w-full" onClick={onOpen}>Lihat pesanan</Button>
-      </section>
+    <div ref={page} className="customer-page booking-success-page">
+      <div className="page-body booking-success-body">
+        <section className="booking-success-content" aria-labelledby="booking-success-title">
+          <h1 ref={heading} id="booking-success-title" tabIndex={-1}>Pesananmu diterima!</h1>
+          <img src={bookingSuccessArt} alt="" aria-hidden="true" width={477} height={640} decoding="async" className="booking-success-art" />
+          <p>Siapkan cucian dalam kantong tertutup. Kurir akan datang sesuai jadwal.</p>
+        </section>
+      </div>
+      <div className="booking-floating-dock">
+        <Button className="w-full booking-success-cta" onClick={onOpen}>Lihat pesanan</Button>
+      </div>
     </div>
   )
 }

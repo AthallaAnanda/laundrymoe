@@ -21,12 +21,12 @@ const walk = (directory) => readdirSync(directory, { withFileTypes: true }).flat
   const file = `${directory}/${entry.name}`
   return entry.isDirectory() ? walk(file) : [file]
 }).sort()
-const assets = walk('dist/assets').map((file) => '/' + file.slice('dist/'.length))
-const shell = ['/', '/logo.svg', '/icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png', '/manifest.webmanifest', ...assets]
+const assets = ['dist/assets', 'dist/wilun'].flatMap(walk).map((file) => '/' + file.slice('dist/'.length))
+const shell = ['/', '/app/', '/logo.svg', '/icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png', '/manifest.webmanifest', ...assets]
 const revision = createHash('sha256')
 for (const url of shell) {
   revision.update(url)
-  revision.update(readFileSync(url === '/' ? 'dist/index.html' : `dist${url}`))
+  revision.update(readFileSync(`dist${url}${url.endsWith('/') ? 'index.html' : ''}`))
 }
 const cacheName = `laundrymoe-shell-v3-redesign-${revision.digest('hex').slice(0, 12)}`
 const source = readFileSync('public/sw.js', 'utf8')

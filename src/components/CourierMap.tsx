@@ -10,6 +10,7 @@ export default function CourierMap({ destination, position, label, className }: 
   const container = useRef<HTMLDivElement>(null)
   const instance = useRef<MapInstance | null>(null)
   const driverMarker = useRef<MapMarker | null>(null)
+  const userMoved = useRef(false)
   const library = useRef<Awaited<ReturnType<typeof loadMapLibrary>>>()
   const latest = useRef(position)
   latest.current = position
@@ -36,20 +37,24 @@ export default function CourierMap({ destination, position, label, className }: 
     const timeout = window.setTimeout(() => { if (!disposed) setFailed(true) }, 18000)
     setReady(false)
     setFailed(false)
+    userMoved.current = false
     loadMapLibrary().then(nextLibrary => {
       if (disposed || !container.current) return
       library.current = nextLibrary
       map = new nextLibrary.Map({ container: container.current, style: 'https://tiles.openfreemap.org/styles/liberty', center: [lng, lat], zoom: 15, attributionControl: { compact: true } })
       instance.current = map
       map.addControl(new nextLibrary.NavigationControl({ showCompass: false }), 'top-right')
+      map.on('movestart', event => { if (event.originalEvent) userMoved.current = true })
       const brandColor = getComputedStyle(container.current).getPropertyValue('--color-brand').trim() || '#d92d20'
       new nextLibrary.Marker({ color: brandColor }).setLngLat([lng, lat]).setPopup(new nextLibrary.Popup({ offset: 24 }).setText(label)).addTo(map)
       map.on('load', () => {
         if (disposed) return
+        const attrib = container.current?.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact')
+        attrib?.classList.remove('maplibregl-compact-show')
+        attrib?.removeAttribute('open')
         clearTimeout(timeout)
         setFailed(false)
         setReady(true)
-        fit()
       })
       map.on('error', event => {
         if (!disposed && !map?.loaded() && /fetch|network|style/i.test(String(event.error?.message ?? ''))) setFailed(true)
@@ -80,7 +85,7 @@ export default function CourierMap({ destination, position, label, className }: 
       image.alt = 'Lokasi kurir'
       element.appendChild(image)
       driverMarker.current = new mapLibrary.Marker({ element }).setLngLat([position.lng, position.lat]).addTo(map)
-      fit()
+      if (!userMoved.current) fit()
     } else driverMarker.current.setLngLat([position.lng, position.lat])
     // Keep map panning available while the live marker moves.
     // eslint-disable-next-line react-hooks/exhaustive-deps

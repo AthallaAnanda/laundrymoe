@@ -1,6 +1,7 @@
-.workspace-theme.ws-popover-layer { position: fixed; inset: 0; z-index: 110; background: transparent; font-size: 13px; }
+.workspace-theme:is(.ws-popover-layer, .ws-popover-exit) { position: fixed; inset: 0; z-index: 110; background: transparent; font-size: 13px; }
+.workspace-theme.ws-popover-exit { pointer-events: none; }
 .ws-popover-backdrop { position: absolute; inset: 0; cursor: default; background: transparent; }
-.ws-popover { position: fixed; display: flex; flex-direction: column; min-height: 0; overflow: auto; border: 1px solid #e3e4e7; border-radius: 6px; background: #fff; color: #333640; box-shadow: 0 4px 18px #22242a1a, 0 1px 4px #22242a0d; animation: ws-popover-enter 130ms ease-out; scrollbar-width: thin; }
+.ws-popover { position: fixed; display: flex; flex-direction: column; min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid #e3e4e7; border-radius: 6px; background: #fff; color: #333640; box-shadow: 0 4px 18px #22242a1a, 0 1px 4px #22242a0d; scrollbar-width: thin; }
 .ws-popover :is(button,input,select):focus-visible { outline: 2px solid #e60023; outline-offset: -2px; }
 .ws-popover-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 8px; }
 .workspace-theme .ws-popover-header h2 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; }
@@ -32,6 +33,7 @@
 .ws-filter-footer > span { color: #969aa5; font-size: 11px; }
 .ws-popover-primary { min-height: 32px; padding: 6px 12px; border: 1px solid #d30027; border-radius: 5px; color: #fff; background: #e60023; font-size: 12px; font-weight: 500; }
 .ws-popover-primary:hover { background: #c80020; }
+.ws-popover-primary:enabled:active { background: #a9001c; }
 .ws-popover-primary:disabled { opacity: .4; }
 .ws-filter-error { margin: 0 16px 10px; color: #b22439; font-size: 12px; }
 .ws-fidelity .ws-workspace .ws-filter-tools { flex-wrap: wrap; }
@@ -42,7 +44,11 @@
 .ws-project-search-input button { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; color: #979ca8; }
 .ws-fidelity .ws-workspace .ws-filter-button[data-active='true'] { border-color: #f0becc; color: #c70026; background: #fff3f6; }
 .ws-filter-count { min-width: 15px; height: 16px; margin-left: 2px; padding: 0 4px; border-radius: 3px; color: #c40026; background: #ffe3eb; font-size: 10px; }
-@keyframes ws-popover-enter { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ws-popover[data-placement='anchor']:not([role='menu']) { opacity: 1; transform: scale(1); transition: opacity 150ms var(--motion-ease-out), transform 150ms var(--motion-ease-out); }
+  @starting-style { .ws-popover[data-placement='anchor']:not([role='menu']) { opacity: 0; transform: scale(.97); } }
+  html[data-workspace-mode='internal'] .ws-popover[data-placement='anchor'][data-state='closing'] { opacity: 0; transition: opacity 120ms var(--motion-ease-out); }
+}
 @media (max-width: 1023px), (any-pointer: coarse) {
   .ws-sort-option, .ws-popover-link, .ws-filter-rule :is(select,input), .ws-popover-primary, .ws-filter-add select, .ws-filter-quick button { min-height: 44px; }
   .ws-project-search-input { min-height: 44px; }
@@ -54,4 +60,3 @@
   .ws-project-search { flex: 1 1 auto; }
   .ws-project-search-input { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .ws-popover { animation: none; } }
