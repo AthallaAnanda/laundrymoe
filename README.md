@@ -1,25 +1,17 @@
-<p align="center">
-  <img src="docs/brand/Laundrymoe_Logo_Utama.svg" width="320" alt="LaundryMoe main logo">
-</p>
-
-<h1 align="center">LaundryMoe</h1>
+<h1 align="center">
+  <img src="docs/brand/Laundrymoe_Logo_Utama.svg" width="280" alt="LaundryMoe">
+</h1>
 
 <p align="center">
-  <strong>From pickup booking to the final handover.</strong><br>
-  Customer and operations apps for an Indonesian laundry MSME.
-</p>
-
-<p align="center">
-  <a href="https://github.com/AthallaAnanda/swash/actions/workflows/ci.yml"><img src="https://github.com/AthallaAnanda/swash/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status on main"></a>
-  <img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-3178C6" alt="Frontend: React and TypeScript">
-  <img src="https://img.shields.io/badge/Backend-Go-00ADD8" alt="Backend: Go">
-  <img src="https://img.shields.io/badge/Database-PostgreSQL%20%2B%20PostGIS-4169E1" alt="Database: PostgreSQL and PostGIS">
+  <strong>Pickup, laundry care, and delivery in one workflow.</strong><br>
+  Built for customers, branch teams, and couriers.
 </p>
 
 <p align="center">
-  <a href="#product-walkthrough">Screenshots</a> ·
-  <a href="#run-locally">Quick start</a> ·
-  <a href="#repository-guide">Repository guide</a> ·
+  <a href="#product-walkthrough">Product tour</a>
+  &nbsp;·&nbsp;
+  <a href="#run-locally">Quick start</a>
+  &nbsp;·&nbsp;
   <a href="docs/ARCHITECTURE.md">Architecture</a>
 </p>
 
@@ -33,6 +25,8 @@ LaundryMoe is an Indonesian laundry business in the micro, small, and medium ent
 | Couriers | Follow assigned routes, confirm bag counts, and record proof of pickup or delivery. |
 | Branch teams | Inspect incoming bags, issue invoices, manage production and quality checks, and track exceptions. |
 | Managers | Assign branch access, manage pickup capacity, and review payments and refunds. |
+
+**Built with** React and TypeScript for the web apps, Go for the API, and PostgreSQL with PostGIS for order and service area data.
 
 ## Product walkthrough
 
