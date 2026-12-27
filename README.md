@@ -2,17 +2,37 @@
   <img src="docs/brand/Laundrymoe_Logo_Utama.svg" width="320" alt="LaundryMoe main logo">
 </p>
 
-# LaundryMoe
+<h1 align="center">LaundryMoe</h1>
 
-LaundryMoe is an Indonesian laundry business in the micro, small, and medium enterprise (MSME) sector. This project gives customers, branch staff, and couriers a shared view of each order, from booking a pickup to returning the finished laundry.
+<p align="center">
+  <strong>From pickup booking to the final handover.</strong><br>
+  Customer and operations apps for an Indonesian laundry MSME.
+</p>
 
-A laundry order crosses several hands, and its final price often depends on the weight or item count confirmed at the branch. LaundryMoe connects those steps in one workflow so customers can see what they owe and where their order is, while the branch can track who has the bags, what needs attention, and when an order is ready to hand over.
+<p align="center">
+  <a href="https://github.com/AthallaAnanda/swash/actions/workflows/ci.yml"><img src="https://github.com/AthallaAnanda/swash/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status on main"></a>
+  <img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-3178C6" alt="Frontend: React and TypeScript">
+  <img src="https://img.shields.io/badge/Backend-Go-00ADD8" alt="Backend: Go">
+  <img src="https://img.shields.io/badge/Database-PostgreSQL%20%2B%20PostGIS-4169E1" alt="Database: PostgreSQL and PostGIS">
+</p>
 
-## Single branch pilot
+<p align="center">
+  <a href="#product-walkthrough">Screenshots</a> ·
+  <a href="#run-locally">Quick start</a> ·
+  <a href="#repository-guide">Repository guide</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a>
+</p>
 
-LaundryMoe is preparing to pilot the system at **one branch**. The pilot will validate the full order journey with one operating team before any decision to expand. The priorities are to confirm that staff can resolve discrepancies between courier and branch bag counts, customers can pay the invoice issued after inspection, and the branch can trace each handover through delivery or collection.
+## Overview
 
-The [pilot rollout and acceptance checklist](docs/operations/UAT_AND_PILOT_ROLLOUT.md) covers branch setup, payment verification, staff training, and the scenarios to rehearse before launch.
+LaundryMoe is an Indonesian laundry business in the micro, small, and medium enterprise (MSME) sector. An order can start with an estimated weight and pass through a courier, a branch operator, and a quality check before it is ready to return. The system tracks those handovers and turns the branch’s measured quantities into the customer’s final invoice.
+
+| Who uses it | What they can do |
+| --- | --- |
+| Customers | Book a pickup, follow their order, pay the final invoice, and contact support. |
+| Couriers | Follow assigned routes, confirm bag counts, and record proof of pickup or delivery. |
+| Branch teams | Inspect incoming bags, issue invoices, manage production and quality checks, and track exceptions. |
+| Managers | Assign branch access, manage pickup capacity, and review payments and refunds. |
 
 ## Product walkthrough
 
@@ -52,8 +72,6 @@ The public site introduces LaundryMoe, explains how pickup works, and directs cu
 Customers verify their phone number, pin a pickup address, and check branch coverage. They can choose services and a time slot, review their estimate before confirming, and reschedule eligible pickups.
 
 ### Customer app and courier tasks
-
-<img src="docs/brand/Laundrymoe_Icon_Default.svg" width="64" alt="LaundryMoe app icon">
 
 <table>
   <tr>
