@@ -8,6 +8,8 @@
 </p>
 
 <p align="center">
+  <a href="https://swash-liart.vercel.app/">Live demo (static)</a>
+  &nbsp;·&nbsp;
   <a href="#product-walkthrough">Product tour</a>
   &nbsp;·&nbsp;
   <a href="#run-locally">Quick start</a>
