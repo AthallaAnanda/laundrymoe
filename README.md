@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/Laundrymoe_Logo_Utama.svg" width="320" alt="LaundryMoe main logo">
+</p>
+
 # LaundryMoe
 
 LaundryMoe is an Indonesian laundry business in the micro, small, and medium enterprise (MSME) sector. This project gives customers, branch staff, and couriers a shared view of each order, from booking a pickup to returning the finished laundry.
@@ -48,6 +52,8 @@ The public site introduces LaundryMoe, explains how pickup works, and directs cu
 Customers verify their phone number, pin a pickup address, and check branch coverage. They can choose services and a time slot, review their estimate before confirming, and reschedule eligible pickups.
 
 ### Customer app and courier tasks
+
+<img src="docs/brand/Laundrymoe_Icon_Default.svg" width="64" alt="LaundryMoe app icon">
 
 <table>
   <tr>
