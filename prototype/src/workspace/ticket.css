@@ -1,0 +1,46 @@
+.ticket-trigger { min-height: 44px; }
+.ticket-dialog { min-width: 0; max-width: 100%; color: inherit; }
+.ticket-hint { margin: 0 0 16px; font-size: 12px; line-height: 1.6; color: var(--ws-muted, #77736d); overflow-wrap: anywhere; }
+.ticket-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.ticket-controls select { min-height: 44px; min-width: 0; max-width: 100%; }
+.ticket-message, .ticket-status { padding: 12px; margin: 12px 0; border: 1px solid var(--ws-border, #e9e7e2); border-radius: 6px; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.ticket-message { color: #a72b24; background: #fff4f3; }
+.ticket-status { color: inherit; background: var(--color-canvas, #f7f6f3); }
+.ticket-preview { display: grid; justify-items: center; gap: 16px; min-width: 0; max-width: 100%; margin-bottom: 16px; padding: 12px; background: var(--color-canvas, #f7f6f3); border: 1px solid var(--ws-border, #e9e7e2); border-radius: 8px; }
+.ticket-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ticket-actions button { min-height: 44px; }
+.thermal-label { box-sizing: border-box; width: 72mm; max-width: 100%; padding: 0; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.4; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+.ticket-preview .thermal-label { width: 80mm; padding: 4mm; border: 1px solid var(--ws-border, #e9e7e2); box-shadow: 0 2px 8px #00000008; }
+.thermal-label *, .thermal-label *::before, .thermal-label *::after { box-sizing: border-box; }
+.thermal-label p, .thermal-label h2, .thermal-label h3, .thermal-label ul { margin: 0; padding: 0; }
+.thermal-label h3 { font-size: 12px; font-weight: 700; }
+.thermal-label strong { font-weight: 700; }
+.thermal-header { text-align: center; }
+.thermal-label .thermal-logo { display: block; margin: 0 auto 2mm; width: 40mm; max-width: 100%; }
+.thermal-label .thermal-logo img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(100); }
+.thermal-label .thermal-order-code { margin: 2mm 0; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -.025em; }
+.thermal-customer { font-size: 16px; font-weight: 700; }
+.thermal-identity { margin-top: 3mm; padding: 2mm 0; border-top: 2px solid #000; border-bottom: 2px solid #000; text-align: center; font-size: 18px; }
+.thermal-container-code { font-size: 14px; font-weight: 700; }
+.thermal-services, .thermal-note, .thermal-storage { margin-top: 3mm; }
+.thermal-services ul { list-style: none; }
+.thermal-services li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: baseline; gap: 3mm; padding-top: 2mm; }
+.thermal-services li strong { text-align: right; }
+.thermal-small { font-size: 10px; line-height: 1.5; }
+.thermal-note p { white-space: pre-wrap; }
+.thermal-footer { margin-top: 3mm; padding-top: 2mm; border-top: 1px dashed #000; text-align: center; }
+.thermal-qr { display: block; width: 32mm; height: 32mm; margin: 0 auto 1mm; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
+
+/* Only the isolated iframe uses this document class; app print styles cannot leak in. */
+.thermal-print-document { box-sizing: border-box; width: 80mm; margin: 0; padding: 4mm; background: #fff; color: #000; }
+.thermal-print-document .thermal-label { width: 72mm; max-width: none; break-inside: avoid; break-after: page; page-break-after: always; }
+.thermal-print-document .thermal-label:last-child { break-after: auto; page-break-after: auto; }
+@media print {
+  .thermal-print-document { width: 72mm; margin: 0; padding: 0; }
+  .thermal-print-document .thermal-label { color: #000; background: #fff; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (max-width: 480px) {
+  .ticket-controls { grid-template-columns: minmax(0, 1fr); }
+  .ticket-preview { padding: 8px; }
+  .ticket-actions > button { flex: 1 1 auto; }
+}

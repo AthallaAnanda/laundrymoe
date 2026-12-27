@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "All accounts and authorized module screens fit 1440/768/390px; Asana shell, filters, board/list and driver mode work",
+    "UI creates custom roles/user, pairs different roles with separate branches, shows effective provenance and hides financial access",
+    "Custom user works and performs own QC, packs while unpaid, with no invoice nominal access",
+    "RBAC-aware route, paid release, assigned driver delivery and persisted completed custody still fulfill end-to-end workflow",
+    "QC-only staff record a pass; packing-only staff finish using existing QC without receiving QC authority",
+    "Role rename preserves permissions; cross-tab revocation removes menus/actions immediately without deleting workflow history",
+    "After driver revocation, branch receives actual returned packages or reschedules an uncollected pickup without forging handovers or resetting deadlines"
+  ],
+  "errors": []
+}

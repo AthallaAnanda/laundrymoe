@@ -1,0 +1,142 @@
+{
+  "invoice": {
+    "id": "inv-example-1",
+    "number": "INV-LM-EXAMPLE-1",
+    "issuedAt": "2026-10-10T03:00:00.000Z",
+    "currency": "IDR",
+    "lines": [
+      {
+        "label": "Cuci Kering Setrika",
+        "qty": 6.4,
+        "unit": "kg",
+        "price": 10000
+      },
+      {
+        "label": "Jemput dan antar",
+        "qty": 1,
+        "unit": "",
+        "price": 5000
+      }
+    ],
+    "subtotal": 69000,
+    "discount": 10000,
+    "total": 59000
+  },
+  "checkout": {
+    "id": "attempt-1",
+    "invoiceId": "inv-example-1",
+    "status": "pending",
+    "url": "https://sandbox.doku.com/checkout/example",
+    "expiresAt": "2026-10-10T04:00:00.000Z"
+  },
+  "unpaid": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "unpaid",
+    "source": "doku",
+    "deliveryEligibilityLost": false,
+    "serverTime": "2026-10-10T03:00:00.000Z"
+  },
+  "pending": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "pending",
+    "source": "doku",
+    "deliveryEligibilityLost": false,
+    "serverTime": "2026-10-10T03:00:00.000Z",
+    "checkout": {
+      "id": "attempt-1",
+      "invoiceId": "inv-example-1",
+      "status": "pending",
+      "url": "https://sandbox.doku.com/checkout/example",
+      "expiresAt": "2026-10-10T04:00:00.000Z"
+    }
+  },
+  "failed": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "unpaid",
+    "source": "doku",
+    "deliveryEligibilityLost": false,
+    "serverTime": "2026-10-10T03:00:00.000Z",
+    "checkout": {
+      "id": "attempt-1",
+      "invoiceId": "inv-example-1",
+      "status": "failed",
+      "url": "https://sandbox.doku.com/checkout/example",
+      "expiresAt": "2026-10-10T04:00:00.000Z"
+    }
+  },
+  "expired": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "unpaid",
+    "source": "doku",
+    "deliveryEligibilityLost": false,
+    "serverTime": "2026-10-10T03:00:00.000Z",
+    "checkout": {
+      "id": "attempt-1",
+      "invoiceId": "inv-example-1",
+      "status": "expired",
+      "url": "https://sandbox.doku.com/checkout/example",
+      "expiresAt": "2026-10-10T04:00:00.000Z"
+    }
+  },
+  "paid": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "paid",
+    "source": "doku",
+    "deliveryEligibilityLost": false,
+    "serverTime": "2026-10-10T03:31:00.000Z",
+    "paidAt": "2026-10-10T03:30:00.000Z",
+    "amount": 59000,
+    "reference": "DOKUEXAMPLE1",
+    "method": "QRIS",
+    "checkout": {
+      "id": "attempt-1",
+      "invoiceId": "inv-example-1",
+      "status": "succeeded",
+      "url": "https://sandbox.doku.com/checkout/example",
+      "expiresAt": "2026-10-10T04:00:00.000Z"
+    }
+  },
+  "ready": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "unpaid",
+    "source": "doku",
+    "deliveryEligibilityLost": false,
+    "serverTime": "2026-10-12T03:00:00.000Z",
+    "readyAt": "2026-10-12T03:00:00.000Z",
+    "deliveryPaymentDeadline": "2026-10-13T03:00:00.000Z"
+  },
+  "lateWebhook": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "paid",
+    "source": "doku",
+    "deliveryEligibilityLost": false,
+    "serverTime": "2026-10-13T03:05:00.000Z",
+    "readyAt": "2026-10-12T03:00:00.000Z",
+    "deliveryPaymentDeadline": "2026-10-13T03:00:00.000Z",
+    "paidAt": "2026-10-13T02:59:00.000Z",
+    "amount": 59000,
+    "reference": "DOKUEXAMPLE1",
+    "method": "QRIS"
+  },
+  "latePayment": {
+    "orderId": "example-1",
+    "invoiceId": "inv-example-1",
+    "payment": "paid",
+    "source": "doku",
+    "deliveryEligibilityLost": true,
+    "serverTime": "2026-10-13T03:05:00.000Z",
+    "readyAt": "2026-10-12T03:00:00.000Z",
+    "deliveryPaymentDeadline": "2026-10-13T03:00:00.000Z",
+    "paidAt": "2026-10-13T03:01:00.000Z",
+    "amount": 59000,
+    "reference": "DOKUEXAMPLE1",
+    "method": "QRIS"
+  }
+}

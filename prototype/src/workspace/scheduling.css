@@ -1,0 +1,130 @@
+/* Calendar/list hierarchy reconstructed from Asana raster references; LaundryMoe slot semantics. */
+.schedule-view-tabs { display: flex; align-items: center; gap: 26px; }
+.schedule-view-tabs button { position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 1px; color: #7e8592; font-size: 13px; font-weight: 500; }
+.schedule-view-tabs button[aria-pressed='true'] { color: #c50028; }
+.schedule-view-tabs button[aria-pressed='true']::after { content: ''; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #e60023; }
+.schedule-view-caption { color: #999fa9; font-size: 11px; }
+.schedule-toolbar { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 66px; margin-inline: -22px; padding: 12px 22px; border-bottom: 1px solid #e5e6e8; }
+.schedule-date-tools, .schedule-filter-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.schedule-date-arrows { display: inline-flex; align-items: center; gap: 2px; }
+.schedule-date-arrows button { display: grid; place-items: center; width: 29px; min-height: 34px; border: 1px solid transparent; border-radius: 5px; color: #939ba9; }
+.schedule-date-arrows button:hover { border-color: #e6e8ed; background: #fafbfc; color: #616d80; }
+.schedule-date-picker input { display: block; width: 136px; min-height: 34px; padding: 5px 8px; border: 1px solid #e4e7ed; border-radius: 5px; color: #778295; background: #fff; font-size: 12px; }
+.schedule-period { margin-left: 4px; color: #7b8595; font-size: 12px; white-space: nowrap; }
+.schedule-search { display: flex; align-items: center; gap: 7px; width: 206px; min-height: 34px; padding: 5px 8px; border: 1px solid #e5e7ec; border-radius: 5px; color: #98a0ae; }
+.schedule-search input { width: 100%; min-width: 0; flex: 1; border: 0; outline: none; background: transparent; color: #667387; font-size: 12px; }
+.schedule-search input::placeholder { color: #9ba4b3; }
+.schedule-search:focus-within { border-color: #e60023; box-shadow: 0 0 0 1px #e6002310; }
+.schedule-search kbd { padding: 0 4px; border: 1px solid #e6e9ee; border-radius: 3px; color: #a7aebb; font-size: 10px; }
+.schedule-search button { display: grid; place-items: center; width: 24px; height: 24px; }
+.schedule-filter-fields { display: flex; flex-direction: column; gap: 15px; padding: 10px 16px; }
+.schedule-filter-fields label { display: flex; flex-direction: column; gap: 7px; color: #7a8494; font-size: 12px; }
+.schedule-filter-fields select { width: 100%; min-height: 38px; padding: 7px 9px; border: 1px solid #e1e6ed; border-radius: 4px; color: #647288; background: #fff; font-size: 12px; }
+.schedule-filter-summary { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e9edf3; color: #99a3b3; font-size: 11px; }
+.schedule-filter-summary button { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 4px 8px; border: 1px solid #e5e9ef; border-radius: 5px; color: #8490a3; }
+.schedule-filter-summary button:last-child { border-color: transparent; color: #b95577; }
+.schedule-overview { display: grid; flex-shrink: 0; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-inline: -22px; padding: 19px 22px; border-bottom: 1px solid #e5e8ee; }
+.schedule-overview > div { display: flex; align-items: center; gap: 8px; min-width: 0; color: #9aa7b9; }
+.schedule-overview > div + div { padding-left: 16px; border-left: 1px solid #e9edf3; }
+.schedule-overview > div > svg { flex-shrink: 0; color: #a1adbe; }
+.schedule-overview span { color: #8e9bad; font-size: 11px; line-height: 20px; }
+.schedule-overview strong { color: #64758d; font-size: 16px; font-weight: 500; }
+.schedule-overview small { color: #a8b2c1; font-size: 11px; }
+.schedule-calendar-scroll { flex: 1; min-height: 0; margin-inline: -22px; padding: 0 22px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.schedule-calendar-grid { display: grid; grid-template-columns: repeat(7,minmax(152px,1fr)); min-width: 1064px; min-height: 100%; }
+.schedule-calendar-day { min-width: 0; border-right: 1px solid #e8ecf2; background: #fcfcfd; }
+.schedule-calendar-day:first-child { border-left: 1px solid #e8ecf2; }
+.schedule-calendar-day[data-today='true'] { background: #fffafc; }
+.schedule-calendar-day > header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 78px; padding: 10px; border-bottom: 1px solid #e6eaf0; background: #fff; }
+.schedule-calendar-day > header button { display: grid; grid-template-columns: 30px auto; align-items: center; gap: 1px 5px; text-align: left; }
+.schedule-calendar-day > header button > span { grid-column: 1/-1; color: #9ba5b3; font-size: 11px; }
+.schedule-calendar-day > header strong { display: grid; place-items: center; width: 30px; height: 30px; color: #7a879a; font-size: 19px; font-weight: 500; }
+.schedule-calendar-day[data-today='true'] > header strong { border-radius: 50%; color: #cf3158; background: #fff0f4; }
+.schedule-calendar-day > header small { color: #a7b0bf; font-size: 10px; }
+.schedule-calendar-day > header > span { align-self: flex-start; margin-top: 5px; color: #adb6c5; font-size: 10px; }
+.schedule-calendar-events { display: flex; flex-direction: column; gap: 10px; padding: 12px 8px 18px; }
+.schedule-calendar-event { display: flex; flex-direction: column; gap: 9px; width: 100%; padding: 11px 9px; border: 1px solid #e3e8ef; border-left: 3px solid var(--slot-color); border-radius: 5px; background: #fff; text-align: left; transition: border-color 150ms,background-color 150ms; }
+.schedule-calendar-event:hover { border-color: #cbd3df; border-left-color: var(--slot-color); background: #fdfdff; }
+.schedule-calendar-event[data-selected='true'] { border-color: #efbacd; background: #fff6fa; }
+.schedule-event-heading { display: flex; align-items: center; gap: 5px; color: #9aa7b9; }
+.schedule-event-heading > svg { flex-shrink: 0; }
+.schedule-event-heading strong { color: #748297; font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+.schedule-event-branch { display: flex; align-items: flex-start; gap: 4px; min-height: 15px; color: #a2adbe; font-size: 10px; line-height: 16px; }
+.schedule-event-branch svg { flex-shrink: 0; margin-top: 2px; }
+.schedule-event-status { display: flex; align-items: center; gap: 5px; color: #9aa5b5; font-size: 10px; }
+.schedule-event-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--slot-color); }
+.schedule-capacity-meter { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.schedule-capacity-meter > span:first-child { display: flex; align-items: center; justify-content: space-between; gap: 5px; color: #9aa7b9; font-size: 11px; }
+.schedule-capacity-meter strong { color: #7e8da3; font-size: 12px; font-weight: 500; }
+.schedule-capacity-meter small { color: #abb6c6; font-size: 10px; font-weight: 400; }
+.schedule-capacity-track { display: block; width: 100%; height: 3px; border-radius: 4px; background: #edf1f5; }
+.schedule-capacity-track i { display: block; height: 100%; border-radius: inherit; background: #9ab8ab; }
+.schedule-capacity-track[data-level='near'] i { background: #d2b384; }
+.schedule-capacity-track[data-level='full'] i { background: #cb9aaa; }
+.schedule-day-empty { margin: 0; padding: 18px 5px; color: #b4bdcb; text-align: center; font-size: 11px; line-height: 18px; }
+.ws-fidelity .ws-scheduling-workspace .ws-project-list { min-width: 1165px; }
+.ws-fidelity .ws-scheduling-workspace .ws-project-list td { height: 86px; padding: 12px; }
+.ws-scheduling-workspace .ws-project-list tbody tr { cursor: pointer; }
+.ws-scheduling-workspace .ws-project-list thead th:first-child { position: sticky; left: 0; z-index: 3; background: #fff; box-shadow: 1px 0 0 #edf0f4; }
+.ws-scheduling-workspace .ws-project-list tbody td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #edf0f4; }
+.ws-scheduling-workspace .ws-project-list tr:hover td:first-child { background: #faf9fb; }
+.ws-scheduling-workspace .ws-project-list tr[data-selected='true'] td { background: #fff4f8; }
+.schedule-slot-identity { align-items: center; min-height: 44px; }
+.schedule-slot-identity > svg { flex-shrink: 0; color: #a2adbe; }
+.schedule-muted { display: inline-block; margin-top: 4px; color: #a1acbd; font-size: 11px; line-height: 17px; }
+.schedule-state { display: inline-flex; align-items: center; gap: 6px; color: #8795a9; font-size: 12px; }
+.schedule-state i { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; }
+.schedule-row-action { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 6px 10px; border: 1px solid #e4e9f0; border-radius: 5px; color: #8898af; background: #fff; font-size: 12px; white-space: nowrap; }
+.schedule-row-action:hover { border-color: #edc1d1; color: #bb5d7e; background: #fff8fb; }
+.schedule-footer { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; margin-inline: -22px; padding: 10px 22px; border-top: 1px solid #e5e9ef; color: #9facbf; font-size: 11px; }
+.schedule-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 140px; padding: 25px; overflow: auto; color: #acb7c6; text-align: center; }
+.workspace-theme .schedule-empty h2 { color: #7c8ba0; font-size: 15px; font-weight: 500; }
+.schedule-empty p { max-width: 400px; color: #9ba9bc; font-size: 12px; line-height: 20px; }
+.ws-fidelity .schedule-empty .ws-action { min-height: 36px; padding: 7px 12px; border-radius: 5px; font-size: 12px; font-weight: 500; }
+.ws-modal:has(.schedule-slot-form) { max-width: 740px; }
+.schedule-slot-form { display: flex; flex-direction: column; gap: 22px; }
+.schedule-slot-heading { display: flex; align-items: center; gap: 12px; }
+.schedule-slot-heading > span { display: grid; flex: 0 0 40px; place-items: center; height: 40px; border: 1px solid #f4dbe5; border-radius: 8px; color: #c17a96; background: #fff6f9; }
+.workspace-theme .schedule-slot-heading h3 { margin: 0; color: #7e8da4; font-size: 17px; font-weight: 500; }
+.schedule-slot-heading p { margin: 5px 0 0; color: #a0aec2; font-size: 12px; line-height: 20px; }
+.schedule-slot-properties { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 14px; margin: 0; font-size: 12px; line-height: 20px; }
+.schedule-slot-properties dt { color: #a0aec2; }
+.schedule-slot-properties dd { min-width: 0; margin: 0; color: #899bb5; }
+.schedule-current-usage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 26px; padding: 17px; border: 1px solid #e6ecf4; border-radius: 6px; background: #fbfcfe; }
+.schedule-current-usage .schedule-capacity-meter strong { font-size: 18px; }
+.schedule-current-usage .schedule-capacity-meter small { font-size: 12px; }
+.schedule-current-usage p { grid-column: 1/-1; margin: 0; color: #a6b3c7; font-size: 11px; line-height: 18px; }
+.schedule-form-section { padding-top: 18px; border-top: 1px solid #e8edf5; }
+.schedule-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.workspace-theme .schedule-section-heading h4 { margin: 0; color: #8092ad; font-size: 13px; font-weight: 500; }
+.schedule-section-heading > span { color: #a8b6cb; font-size: 11px; }
+.schedule-form-hint { margin: 0; color: #a0b0c7; font-size: 12px; line-height: 20px; }
+.schedule-capacity-inputs { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; }
+.schedule-change-preview { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: #8da996; font-size: 12px; line-height: 20px; }
+.schedule-reservations { margin: 0; padding: 0; list-style: none; }
+.schedule-reservations li { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 12px 0; border-bottom: 1px solid #edf1f7; color: #a2b1c6; font-size: 11px; }
+.schedule-reservation-icon { display: grid; flex: 0 0 27px; place-items: center; height: 28px; border-radius: 5px; background: #f8fafd; color: #a4b3c9; }
+.schedule-reservations li > div { display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.schedule-reservations button { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 28px; color: #bc7893; font-size: 12px; }
+.schedule-reservations strong { color: #8d9fb8; font-size: 12px; font-weight: 500; }
+.schedule-reservations small { color: #a9b7cc; font-size: 11px; }
+@media (max-width: 1200px) { .schedule-period { display: none; } }
+@media (max-width: 1023px), (any-pointer: coarse) {
+  .schedule-date-arrows button, .schedule-date-picker input, .schedule-search, .schedule-row-action, .schedule-filter-summary button, .schedule-filter-fields select, .schedule-reservations button { min-height: 44px; }
+  .schedule-date-arrows button { min-width: 36px; }
+  .schedule-calendar-day > header button { min-height: 54px; }
+}
+@media (max-width: 900px) { .schedule-toolbar, .schedule-overview, .schedule-calendar-scroll, .schedule-footer { margin-inline: -16px; padding-inline: 16px; } }
+@media (max-width: 640px) {
+  .schedule-view-caption, .schedule-footer > span:last-child { display: none; }
+  .schedule-filter-tools { flex: 1 1 100%; }
+  .schedule-search { flex: 1; min-width: 100px; }
+  .schedule-overview { grid-template-columns: 1fr 1fr; gap: 9px 14px; padding-block: 12px; }
+  .schedule-overview > div + div { padding-left: 0; border: 0; }
+  .schedule-overview span { font-size: 10px; }
+  .schedule-overview strong { font-size: 15px; }
+  .schedule-calendar-grid { grid-template-columns: repeat(7,160px); min-width: 1120px; }
+  .schedule-slot-properties { grid-template-columns: 100px minmax(0,1fr); gap: 12px; }
+  .schedule-capacity-inputs { grid-template-columns: 1fr; gap: 16px; }
+  .schedule-current-usage { gap: 16px; padding: 13px; }
+}

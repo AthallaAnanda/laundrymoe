@@ -1,0 +1,219 @@
+/* Gojek Ongoing Delivery (screens 1-5) adapted to LaundryMoe on pure white canvas. */
+.customer-app .tracking-page { background: white; padding-bottom: 28px; }
+.customer-app .tracking-page[data-primary='true'] { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+
+/* Hero banner + floating back/help controls (Gambar 1, 2, 3) */
+.tracking-page .tracking-hero { position: relative; padding: 0; overflow: visible; background: white; }
+.tracking-page .tracking-hero::before { display: none; }
+.tracking-hero-banner { position: relative; height: 224px; overflow: hidden; background: #fff4e8; }
+.tracking-hero-banner > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.tracking-page .tracking-hero-top { position: absolute; top: 0; inset-inline: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 12px; padding: max(12px, env(safe-area-inset-top, 0px)) 16px 12px; margin-bottom: 0; }
+.tracking-page .tracking-hero-top .icon-button { width: 40px; min-width: 40px; height: 40px; border: 1px solid oklch(0 0 0 / .06); background: white; color: var(--color-ink); box-shadow: 0 2px 8px oklch(0 0 0 / .12); transition: transform 100ms ease-out, background-color 150ms ease-out; }
+.tracking-page .tracking-hero-top .icon-button:active { transform: scale(.94); background: var(--customer-tile); }
+
+/* Overlapping rounded white sheet + conditional status orb (Gambar 1, 2, 3) */
+.tracking-hero-sheet { position: relative; z-index: 5; margin-top: -24px; border-radius: 24px 24px 0 0; background: white; border-bottom: 1px solid var(--customer-separator); }
+.tracking-page .tracking-status-card { display: block; width: 100%; padding: 0 20px 20px; border: 0; border-radius: 24px 24px 0 0; box-shadow: none; background: transparent; text-align: center; transition: background-color 120ms ease-out; }
+.tracking-page .tracking-status-card:active { background: var(--customer-tile); }
+.tracking-sheet-handle { display: block; width: 36px; height: 4px; margin: 12px auto 16px; border-radius: 999px; background: #dadada; }
+.tracking-status-orb-wrap { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: -56px; margin-bottom: 14px; }
+.tracking-status-orb { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 108px; height: 108px; padding: 16px 10px 28px; border-radius: 50%; background: var(--color-brand); color: white; border: 0; box-shadow: none; }
+.tracking-orb-eyebrow { font-size: 11px; line-height: 1.25; font-weight: 400; color: rgb(255 255 255 / .92); }
+.tracking-orb-value { margin-top: 2px; font-size: 22px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.025em; white-space: nowrap; }
+.tracking-orb-value.is-dense { font-size: 13px; line-height: 1.3; font-weight: 700; letter-spacing: -.02em; }
+.tracking-orb-unit { margin-top: 1px; font-size: 12px; line-height: 1.2; font-weight: 500; color: rgb(255 255 255 / .95); }
+.tracking-phase-badge { position: relative; z-index: 2; margin-top: -23px; min-width: 68px; padding: 5px 14px; border-radius: 999px; background: white; color: var(--color-brand); border: 0; box-shadow: 0 2px 8px oklch(0 0 0 / .08); font-size: 12px; line-height: 1.2; font-weight: 650; white-space: nowrap; }
+.tracking-page .tracking-hero-copy { display: block; max-width: 300px; margin: 0 auto; text-align: center; }
+.tracking-hero-copy h2 { font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -.025em; color: var(--color-ink); text-wrap: balance; }
+.tracking-status-card[data-exception='true'] .tracking-hero-copy h2 { color: var(--color-brand); }
+.tracking-page .tracking-hero-copy p { margin-top: 5px; font-size: 13.5px; line-height: 1.45; color: var(--customer-secondary); text-wrap: pretty; }
+.tracking-phase-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 220px; margin: 16px auto 0; }
+.tracking-phase { display: block; min-width: 0; }
+.tracking-phase-track { display: block; width: 100%; height: 3px; background: oklch(0 0 0 / .08); border-radius: 999px; overflow: hidden; }
+.tracking-phase-track > span { display: block; height: 100%; background: var(--color-brand); border-radius: inherit; }
+.tracking-status-card[data-complete='true'] .tracking-phase-track > span { background: #18794e; }
+
+/* Card stack (Gambar 4 & 5) */
+.tracking-main { display: grid; gap: 12px; width: 100%; padding: 16px 16px 0; }
+.tracking-card { padding: 16px; border: 1px solid var(--customer-separator); border-radius: 16px; background: white; box-shadow: 0 2px 8px oklch(0 0 0 / .035); }
+.tracking-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.tracking-card-head h3 { font-size: 15px; line-height: 1.35; font-weight: 700; letter-spacing: -.015em; color: var(--color-ink); }
+.tracking-card-meta { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--customer-secondary); }
+
+/* Driver / branch contact card (Gambar 4 top) */
+.tracking-contact-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--customer-separator); }
+.tracking-contact-copy { flex: 1; min-width: 0; }
+.tracking-contact-copy h2 { font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: -.015em; color: var(--color-ink); overflow-wrap: anywhere; }
+.tracking-contact-copy > span { display: block; margin-top: 2px; font-size: 12px; color: var(--customer-secondary); }
+.tracking-contact-actions { display: flex; flex-shrink: 0; gap: 8px; }
+.tracking-circle-action { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: var(--color-brand); color: white; transition: transform 100ms ease-out, opacity 120ms ease-out; }
+.tracking-circle-action:active { transform: scale(.93); }
+.tracking-circle-action.is-outline { border: 1px solid var(--customer-separator); background: white; color: var(--color-ink); }
+.tracking-circle-action.is-outline:active { background: var(--customer-tile); }
+.tracking-contact-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; }
+.tracking-contact-meta { flex: 1; min-width: 0; }
+.tracking-contact-meta p { font-size: 13px; line-height: 1.45; color: var(--color-ink); font-weight: 500; }
+.tracking-contact-tip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--customer-secondary); }
+.tracking-contact-tip svg { flex-shrink: 0; color: #0284c7; }
+.tracking-contact-art { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
+
+/* 2-node vertical dotted route card (Gambar 4 bottom) */
+.tracking-route { display: grid; gap: 0; }
+.tracking-route-node { display: flex; align-items: flex-start; gap: 12px; }
+.tracking-route-rail { display: flex; flex-direction: column; align-items: center; align-self: stretch; flex-shrink: 0; width: 36px; }
+.tracking-route-badge { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--customer-separator); background: white; color: var(--color-brand); }
+.tracking-route-line { flex: 1; width: 0; min-height: 16px; margin-block: 4px; border-left: 1.5px dashed #d4d4d4; }
+.tracking-route-copy { flex: 1; min-width: 0; padding-top: 1px; padding-bottom: 16px; }
+.tracking-route-node:last-child .tracking-route-copy { padding-bottom: 0; }
+.tracking-route-copy h2, .tracking-route-copy strong { display: block; font-size: 15px; line-height: 1.35; font-weight: 700; letter-spacing: -.015em; color: var(--color-ink); overflow-wrap: anywhere; }
+.tracking-route-copy p { margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--customer-secondary); overflow-wrap: anywhere; }
+.tracking-route-contact { margin-top: 4px; font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--customer-secondary); font-variant-numeric: tabular-nums; }
+.tracking-destination-label { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; color: var(--customer-secondary); }
+.tracking-pickup-schedule { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--customer-separator); }
+.tracking-pickup-schedule > .lucide { color: var(--customer-secondary); justify-self: center; align-self: start; margin-top: 3px; }
+.tracking-pickup-schedule-copy { flex: 1; min-width: 0; }
+.tracking-pickup-schedule-copy > span { display: block; color: var(--customer-secondary); font-size: 12px; font-weight: 500; line-height: 1.35; }
+.tracking-pickup-schedule-copy strong { display: block; margin-top: 2px; color: var(--color-ink); font-size: 14px; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere; }
+.tracking-pickup-schedule-copy p { margin-top: 2px; color: var(--customer-secondary); font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tracking-pickup-schedule[data-previous='true'] .tracking-pickup-schedule-copy strong,
+.tracking-pickup-schedule[data-previous='true'] .tracking-pickup-schedule-copy p { color: var(--customer-secondary); font-weight: 400; }
+.tracking-change { min-height: 36px; padding: 6px 14px; border: 1.5px solid var(--color-brand); border-radius: 999px; background: white; color: var(--color-brand); font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap; transition: transform 100ms ease-out, background-color 120ms ease-out; }
+.tracking-change:active { transform: scale(.96); background: oklch(0.55 0.22 25 / .06); }
+.tracking-location-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--customer-separator); }
+.tracking-location-row > .lucide { color: var(--customer-secondary); justify-self: center; margin-top: 3px; }
+.tracking-location-row > div { min-width: 0; }
+.tracking-location-row span { display: block; color: var(--customer-secondary); font-size: 12px; font-weight: 500; line-height: 1.4; }
+.tracking-location-row p { margin-top: 2px; font-size: 14px; line-height: 1.45; font-weight: 600; color: var(--color-ink); overflow-wrap: anywhere; }
+.tracking-location-row small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--customer-secondary); overflow-wrap: anywhere; }
+.tracking-location-change { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--customer-separator); text-align: left; font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--color-brand); }
+.tracking-location-change > span { flex: 1; min-width: 0; }
+.tracking-location-change > .lucide { flex-shrink: 0; }
+
+/* Purchase items + Gojek left-accent note callout (Gambar 5 top) */
+.tracking-care-count { padding: 3px 9px; border-radius: 999px; background: var(--customer-tile); font-size: 12px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.tracking-care-progress { height: 4px; margin-bottom: 12px; border-radius: 999px; overflow: hidden; background: var(--customer-tile); }
+.tracking-care-progress > span { display: block; height: 100%; border-radius: inherit; background: #18794e; }
+.tracking-items-list { display: grid; gap: 10px; }
+.tracking-item-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tracking-item-row > div { min-width: 0; flex: 1; }
+.tracking-item-row strong { display: block; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--color-ink); }
+.tracking-item-row > div > span { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; color: var(--customer-secondary); }
+.tracking-item-row > div > span.is-packed { color: #18794e; font-weight: 500; }
+.tracking-item-qty { flex-shrink: 0; font-size: 14px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.tracking-note-callout { position: relative; margin-top: 14px; padding: 10px 12px 10px 15px; border-radius: 10px; background: var(--customer-tile); font-size: 12px; line-height: 1.5; color: var(--customer-secondary); overflow: hidden; }
+.tracking-note-callout::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #d4d4d4; }
+.tracking-note-callout > span { display: block; margin-bottom: 2px; font-weight: 600; color: var(--color-ink); }
+.tracking-note-callout > p + p { margin-top: 2px; }
+
+/* Payment summary card (Gambar 5 middle) */
+.tracking-billing-status { padding: 3px 9px; border-radius: 999px; background: oklch(0.55 0.22 25 / .08); font-size: 11px; color: var(--color-brand); font-weight: 600; line-height: 1.35; }
+.tracking-billing[data-paid='true'] .tracking-billing-status { background: #eef6e9; color: #18794e; }
+.tracking-summary-lines { display: grid; gap: 10px; font-size: 14px; }
+.tracking-summary-lines > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tracking-summary-lines dt { color: var(--customer-secondary); }
+.tracking-summary-lines dd { flex-shrink: 0; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.tracking-summary-lines dd.is-muted { color: var(--customer-secondary); font-weight: 400; font-size: 13px; }
+.tracking-summary-lines > div.is-discount dt,
+.tracking-summary-lines > div.is-discount dd { color: #18794e; font-weight: 600; }
+.tracking-summary-total { margin-top: 2px; padding-top: 12px; border-top: 1px solid var(--customer-separator); }
+.tracking-summary-total dt { font-size: 14px; font-weight: 700; color: var(--color-ink); }
+.tracking-summary-total dd { font-size: 15px; font-weight: 700; color: var(--color-ink); }
+.tracking-billing-note { margin-top: 12px; font-size: 12px; line-height: 1.5; color: var(--customer-secondary); }
+.tracking-billing-alert { margin-top: 10px; font-size: 13px; line-height: 1.45; font-weight: 500; color: var(--color-brand); }
+.tracking-billing .payment-deadline { padding: 10px 12px; margin-top: 12px; background: var(--customer-tile); border-radius: 10px; }
+.tracking-billing .payment-deadline strong { font-size: 13px; font-weight: 650; color: var(--color-ink); }
+.tracking-billing .payment-deadline p { font-size: 12px; line-height: 1.5; color: var(--customer-secondary); margin-top: 2px; }
+.tracking-billing .tracking-invoice-link { display: inline-flex; min-height: 40px; gap: 6px; align-items: center; margin-top: 8px; margin-bottom: -6px; color: var(--color-brand); font-size: 13px; font-weight: 600; }
+
+/* Order code + copy + actions card (Gambar 5 lower-middle) */
+.tracking-meta-card { padding: 0; overflow: hidden; }
+.tracking-meta-head { padding: 14px 16px; }
+.tracking-meta-code-row { display: flex; align-items: center; gap: 6px; }
+.tracking-meta-code-row strong { font-size: 14px; line-height: 1.35; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.tracking-copy-button { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px 0; border-radius: 8px; color: var(--color-ink); transition: background-color 120ms ease-out; }
+.tracking-copy-button:active { background: var(--customer-tile); }
+.tracking-meta-head p { margin-top: 2px; font-size: 12px; color: var(--customer-secondary); font-variant-numeric: tabular-nums; }
+.tracking-page .tracking-order-actions { display: block; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--customer-separator); border-radius: 0; background: white; }
+.tracking-page .tracking-order-actions .tracking-action-row { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-height: 50px; padding: 12px 16px; gap: 12px; border: 0; border-radius: 0; background: white; color: var(--color-ink); font-size: 14px; font-weight: 500; text-align: left; transition: background-color 120ms ease-out; }
+.tracking-page .tracking-order-actions > .tracking-action-row + .tracking-action-row,
+.tracking-page .tracking-order-actions .cancel-order-entry { border-top: 1px solid var(--customer-separator); }
+.tracking-page .tracking-order-actions .tracking-action-row:enabled:active { background: var(--customer-tile); }
+.tracking-action-row > span { flex: 1; min-width: 0; }
+.tracking-action-row > .lucide { flex-shrink: 0; color: var(--customer-secondary); }
+.tracking-action-row > .lucide:last-child { width: 17px; color: var(--customer-secondary); }
+.tracking-page .tracking-order-actions .cancel-order-entry > p { padding: 0 16px 12px 46px; margin-top: -4px; font-size: 12px; line-height: 1.45; color: var(--customer-secondary); }
+.tracking-page .tracking-order-actions .tracking-action-row:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+
+/* Need a helping hand card (Gambar 5 bottom) */
+.tracking-help-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tracking-help-copy { flex: 1; min-width: 0; }
+.tracking-help-copy h3 { font-size: 15px; line-height: 1.35; font-weight: 700; letter-spacing: -.015em; color: var(--color-ink); }
+.tracking-help-copy p { margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--customer-secondary); }
+.tracking-help-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; margin-top: 12px; padding: 6px 16px; border: 1.5px solid var(--color-brand); border-radius: 999px; background: white; color: var(--color-brand); font-size: 13px; font-weight: 600; transition: transform 100ms ease-out, background-color 120ms ease-out; }
+.tracking-help-cta:active { transform: scale(.96); background: oklch(0.55 0.22 25 / .06); }
+.tracking-help-art { width: 76px; height: 76px; flex-shrink: 0; object-fit: contain; }
+.tracking-notice-card.is-amber { background: #fffbeb; border-color: #fde68a; }
+
+/* Floating primary action dock */
+.customer-app .tracking-page .tracking-actions { position: absolute; bottom: 0; inset-inline: 0; z-index: 30; padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px)); border-top: 0; box-shadow: none; background: transparent; backdrop-filter: none; pointer-events: none; }
+.customer-app .order-floating-cta { width: 100%; gap: 12px; box-shadow: 0 4px 14px -2px oklch(0 0 0 / .18), 0 2px 6px -1px oklch(0 0 0 / .1); pointer-events: auto; }
+.customer-app .order-floating-cta:has(.order-floating-amount) { justify-content: space-between; text-align: start; }
+.order-floating-amount { flex-shrink: 0; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Live map mode (Gambar 3) */
+.tracking-page .live-journey { margin: 0 -16px; }
+.tracking-page .tracking-map { height: clamp(320px, 46dvh, 420px); }
+.tracking-map .courier-map-canvas { position: absolute; inset: 0; }
+.tracking-page .live-journey-status { position: relative; z-index: 10; margin: -24px 0 0; padding: 0; border-radius: 24px 24px 0 0; background: white; border-bottom: 1px solid var(--customer-separator); }
+.tracking-page .live-journey-status .tracking-status-card { box-shadow: none; }
+.tracking-page .tracking-location-status { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 16px 14px; font-size: 12px; color: var(--customer-secondary); }
+.tracking-location-status::before { content: ''; width: 6px; height: 6px; background: #18794e; border-radius: 50%; flex-shrink: 0; }
+.tracking-page[data-map='true'] .tracking-main { padding-top: 0; }
+.tracking-page .tracking-hero-map { padding: 0; background: transparent; }
+.tracking-page .tracking-map .maplibregl-ctrl-top-right { top: 72px; }
+.tracking-page .tracking-map .maplibregl-ctrl-bottom-right { bottom: 32px; left: 12px; right: auto; }
+.tracking-page .tracking-map .maplibregl-ctrl-attrib.maplibregl-compact { margin: 0; background: rgb(255 255 255 / .88); }
+.tracking-page .tracking-map [aria-label='Tampilkan lokasi kurir dan alamat'],
+.tracking-page .tracking-map [aria-label='Tampilkan posisi driver dan alamat'] { bottom: 36px; right: 14px; border-radius: 50%; box-shadow: 0 2px 8px oklch(0 0 0 / .12); }
+.tracking-map > span { top: 72px; left: 16px; font-size: 11px; }
+.tracking-map .maplibregl-ctrl-group button { width: 38px; height: 40px; }
+
+/* Journey timeline sheet (Ro / Shopify / Gojek style) */
+.tracking-journey-sheet { display: grid; gap: 12px; }
+.tracking-journey-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tracking-journey-code { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--customer-secondary); }
+.tracking-journey-count { padding: 3px 10px; border-radius: 999px; background: var(--customer-tile); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.tracking-journey-card { padding: 18px 16px; border: 1px solid var(--customer-separator); border-radius: 16px; background: white; }
+.tracking-journey-sheet .journey-timeline { margin: 0; }
+.tracking-journey-sheet .journey-timeline li { position: relative; display: flex; align-items: flex-start; gap: 14px; padding-bottom: 18px; }
+.tracking-journey-sheet .journey-timeline li:last-child { padding-bottom: 0; }
+.tracking-journey-sheet .journey-timeline li:not(:last-child)::before { content: ''; position: absolute; left: 9.5px; top: 22px; bottom: 2px; width: 1.5px; background: #e6e6e6; }
+.tracking-journey-sheet .journey-timeline li[data-state='done']:not(:last-child)::before { background: #18794e; }
+.tracking-journey-sheet .journey-timeline li[data-state='current']:not(:last-child)::before { background: transparent; border-inline-start: 1.5px dashed #d4d4d4; }
+.tracking-journey-sheet .journey-rail { display: grid; place-items: center; width: 20px; height: 22px; flex-shrink: 0; }
+.tracking-journey-sheet .journey-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; margin: 0; border-radius: 50%; border: 0; background: #18794e; color: white; }
+.tracking-journey-sheet .journey-timeline li[data-state='done'] .journey-dot { background: #18794e; color: white; }
+.tracking-journey-sheet .journey-timeline li[data-state='current'] .journey-dot { width: 14px; height: 14px; background: var(--color-brand); box-shadow: 0 0 0 4px oklch(0.55 0.22 25 / .14); }
+.tracking-journey-sheet .journey-timeline li[data-state='current'] .journey-dot::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: white; }
+.tracking-journey-sheet .journey-timeline li[data-state='upcoming'] .journey-dot { width: 9px; height: 9px; background: #dcdcdc; }
+.tracking-journey-sheet .journey-step-copy { flex: 1; min-width: 0; padding: 0; background: transparent; border-radius: 0; overflow-wrap: anywhere; }
+.tracking-journey-sheet .journey-step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tracking-journey-sheet .journey-step-copy p { font-size: 14px; line-height: 1.45; font-weight: 500; color: var(--color-ink); }
+.tracking-journey-sheet .journey-timeline li[data-state='current'] .journey-step-copy p { font-weight: 700; color: var(--color-ink); }
+.tracking-journey-sheet .journey-timeline li[data-state='upcoming'] .journey-step-copy p { font-weight: 400; color: var(--customer-secondary); }
+.tracking-journey-sheet .journey-current-pill { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; background: oklch(0.55 0.22 25 / .08); color: var(--color-brand); font-size: 11px; line-height: 1.35; font-weight: 600; }
+.tracking-journey-sheet .journey-step-time { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--customer-secondary); }
+
+@media (hover: hover) and (pointer: fine) {
+  .tracking-page .tracking-hero-top .icon-button:hover,
+  .tracking-copy-button:hover,
+  .tracking-page .tracking-order-actions .tracking-action-row:enabled:hover { background: var(--customer-tile); }
+  .tracking-change:hover, .tracking-help-cta:hover { background: oklch(0.55 0.22 25 / .06); }
+  .tracking-circle-action:hover { opacity: .88; }
+}
+@media (max-width: 359px) {
+  .tracking-hero-copy h2 { font-size: 18px; }
+  .tracking-pickup-schedule { grid-template-columns: 36px minmax(0, 1fr); }
+  .tracking-pickup-schedule .tracking-change { grid-column: 2; justify-self: start; }
+  .tracking-help-art { width: 60px; height: 60px; }
+}

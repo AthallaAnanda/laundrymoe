@@ -1,0 +1,218 @@
+[
+  {
+    "label": "support-active-1440",
+    "x": 250,
+    "y": 302.5,
+    "width": 1190,
+    "height": 635.5,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "support-active-1024",
+    "x": 250,
+    "y": 302.5,
+    "width": 774,
+    "height": 403.5,
+    "viewportWidth": 1024,
+    "viewportHeight": 768,
+    "pageOverflow": false
+  },
+  {
+    "label": "support-active-768",
+    "x": 0,
+    "y": 360.5,
+    "width": 768,
+    "height": 601.5,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "support-active-1280",
+    "x": 250,
+    "y": 302.5,
+    "width": 1030,
+    "height": 235.5,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "label": "support-dialog-1440",
+    "x": 320,
+    "y": 55.453125,
+    "width": 800,
+    "height": 889.09375,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "support-dialog-768",
+    "x": 32,
+    "y": 49.984375,
+    "width": 704,
+    "height": 924.03125,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "support-dialog-390",
+    "x": 16,
+    "y": 16,
+    "width": 358,
+    "height": 812,
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "pageOverflow": false
+  },
+  {
+    "label": "support-dialog-1280",
+    "x": 240,
+    "y": 16,
+    "width": 800,
+    "height": 568,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "label": "claims-active-1440",
+    "x": 250,
+    "y": 302.5,
+    "width": 1190,
+    "height": 635.5,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "claims-active-1024",
+    "x": 250,
+    "y": 302.5,
+    "width": 774,
+    "height": 403.5,
+    "viewportWidth": 1024,
+    "viewportHeight": 768,
+    "pageOverflow": false
+  },
+  {
+    "label": "claims-active-768",
+    "x": 0,
+    "y": 360.5,
+    "width": 768,
+    "height": 601.5,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "claims-active-1280",
+    "x": 250,
+    "y": 302.5,
+    "width": 1030,
+    "height": 235.5,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-queue-1440",
+    "x": 250,
+    "y": 302.5,
+    "width": 1190,
+    "height": 635.5,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-queue-1024",
+    "x": 250,
+    "y": 302.5,
+    "width": 774,
+    "height": 403.5,
+    "viewportWidth": 1024,
+    "viewportHeight": 768,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-queue-768",
+    "x": 0,
+    "y": 360.5,
+    "width": 768,
+    "height": 601.5,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-queue-1280",
+    "x": 250,
+    "y": 302.5,
+    "width": 1030,
+    "height": 235.5,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-record-form-1440",
+    "x": 320,
+    "y": 32,
+    "width": 800,
+    "height": 936,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-record-form-768",
+    "x": 32,
+    "y": 32,
+    "width": 704,
+    "height": 960,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-record-form-390",
+    "x": 16,
+    "y": 16,
+    "width": 358,
+    "height": 812,
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "pageOverflow": false
+  },
+  {
+    "label": "refund-record-form-1280",
+    "x": 240,
+    "y": 16,
+    "width": 800,
+    "height": 568,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "evidenceCaptions": [
+      {
+        "caption": "kondisi-cucian.png",
+        "contained": true
+      },
+      {
+        "caption": "Bukti pelaksanaan refund",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "flow": "support need-info/customer reply/resolution, retained orders; claim investigation/proposal/customer reply/escalation/decision → separate amount approver → recorder with evidence; history/reload; independent and mixed branch refund visibility",
+    "browserErrors": []
+  }
+]

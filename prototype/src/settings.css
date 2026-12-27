@@ -1,0 +1,94 @@
+/* Gojek & Apple inset-grouped settings: crisp grouped white cards, neutral icons, plain trailing values. */
+.customer-app .settings-page { padding-bottom: max(32px, env(safe-area-inset-bottom)); background: #fff; }
+.customer-app .settings-page > .customer-header { margin: 0; padding: 12px 0; border-bottom: 1px solid #f1f1ef; }
+.settings-body { padding-top: 16px; }
+.settings-groups { display: grid; gap: 18px; }
+.settings-section { display: grid; gap: 8px; }
+.settings-section-title { padding-left: 4px; font-size: 13px; font-weight: 600; color: #71717a; }
+.settings-card { overflow: hidden; border: 1px solid #e6e6e3; border-radius: 16px; background: #fff; }
+.settings-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 11px 14px; background: #fff; text-align: left; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--color-ink); transition: background-color 140ms ease-out; }
+.settings-row + .settings-row { border-top: 1px solid #f1f1ef; }
+.settings-row:active { background: #f8f8f7; }
+.settings-icon { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: #f4f4f2; color: #18181b; }
+.settings-icon.is-danger { background: #fef2f2; color: var(--color-brand); }
+.settings-label { flex: 1; min-width: 0; }
+.settings-value { max-width: 45%; font-size: 13.5px; font-weight: 500; color: #71717a; text-align: right; overflow-wrap: anywhere; }
+.settings-chevron { flex-shrink: 0; color: #a1a1aa; }
+.settings-row[data-danger='true'] { color: var(--color-brand); font-weight: 600; }
+.settings-row[data-danger='true'] .settings-chevron { color: var(--color-brand); opacity: .75; }
+@media (hover: hover) and (pointer: fine) {
+  .settings-row:hover { background: #fafaf8; }
+}
+.settings-row:focus-visible, .settings-switch:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+.settings-caption { margin-top: 28px; font-size: 12px; line-height: 1.6; color: #8e8e93; text-align: center; }
+.settings-description { font-size: 14px; line-height: 1.55; color: #6e6e73; margin-bottom: 14px; }
+.settings-sheet-card { overflow: hidden; border: 1px solid #e6e6e3; border-radius: 16px; background: #fff; }
+.settings-sheet-row, .settings-language-row, .settings-area-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.settings-sheet-row + .settings-sheet-row { border-top: 1px solid #f1f1ef; }
+.settings-area-row { align-items: flex-start; }
+.settings-sheet-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.settings-sheet-copy > strong { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--color-ink); }
+.settings-sheet-copy > span { margin-top: 3px; font-size: 13px; line-height: 1.45; color: #6e6e73; }
+.settings-pill-active { flex-shrink: 0; padding: 4px 10px; border-radius: 999px; background: #e8f7ee; color: #00880c; font-size: 12px; font-weight: 700; }
+.settings-flag-wrap { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #f4f4f2; }
+.settings-radio-checked { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; background: var(--color-brand); color: #fff; }
+.settings-area-pin { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: var(--color-brand); color: #fff; }
+.settings-sheet-note { margin-top: 12px; font-size: 12px; line-height: 1.5; color: #8e8e93; }
+.settings-sheet-stack { display: grid; gap: 10px; width: 100%; }
+.settings-sheet-secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; padding: 10px 16px; border: 1.25px solid #e4e4e0; border-radius: 999px; background: #fff; color: var(--color-ink); font-size: 14.5px; font-weight: 600; transition: background-color 140ms ease-out, transform 120ms ease-out; }
+.settings-sheet-secondary:active { transform: scale(.985); background: #f4f4f2; }
+.settings-switch { position: relative; width: 50px; height: 44px; flex-shrink: 0; border-radius: 999px; }
+.settings-switch::before { content: ''; position: absolute; inset: 8px 0; border-radius: 999px; background: #d4d4d8; transition: background-color 160ms ease; }
+.settings-switch > span { position: absolute; top: 10px; left: 2px; width: 24px; height: 24px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: transform 160ms ease; }
+.settings-switch[aria-checked='true']::before { background: var(--color-brand); }
+.settings-switch[aria-checked='true'] > span { transform: translateX(22px); }
+.settings-save-status { margin-top: 12px; color: #00880c; font-size: 13px; font-weight: 600; }
+.settings-logout-actions { display: grid; gap: 10px; width: 100%; }
+.customer-app .customer-page.profile-page { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 0; background: #fff; }
+.customer-app .customer-page.profile-page > .customer-header { margin: 0; padding: 12px 0; border-bottom: 1px solid #f1f1ef; }
+.profile-body { flex: 1; display: flex; flex-direction: column; padding-top: 20px; padding-bottom: 0; }
+.profile-content { flex: 1; display: flex; flex-direction: column; gap: 26px; padding-bottom: 24px; }
+.profile-avatar-row { display: flex; align-items: center; gap: 16px; }
+.profile-avatar-circle { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; object-fit: cover; border: 1px solid #ecece9; }
+.profile-avatar-circle.is-initial { display: grid; place-items: center; background: #f4f4f2; color: #18181b; font-size: 22px; font-weight: 700; }
+.profile-avatar-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.profile-avatar-meta > strong { font-size: 15px; font-weight: 700; color: var(--color-ink); }
+.profile-avatar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.profile-footer { position: sticky; bottom: 0; margin-inline: -16px; padding: 12px 16px max(18px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #f1f1ef; }
+.profile-chip-button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 5px 12px; border: 1px solid #e4e4e0; border-radius: 999px; background: #fff; color: var(--color-ink); font-size: 12.5px; font-weight: 600; transition: background-color 140ms ease-out, transform 120ms ease-out; }
+.profile-chip-button:active:not(:disabled) { transform: scale(.97); background: #f4f4f2; }
+.profile-chip-button.is-danger { color: var(--color-brand); padding-inline: 10px; }
+.profile-fields { display: grid; gap: 20px; }
+.profile-underline-field { display: grid; gap: 6px; }
+.profile-field-label { font-size: 13px; font-weight: 600; color: var(--color-ink); }
+.profile-field-label > span { color: var(--color-brand); margin-left: 2px; }
+.profile-underline-control { display: flex; align-items: center; gap: 10px; min-height: 42px; padding-bottom: 8px; border-bottom: 1.5px solid #d4d4d0; transition: border-color 140ms ease-out; }
+.profile-underline-control:focus-within { border-bottom-color: var(--color-brand); }
+.profile-underline-field.has-error .profile-underline-control { border-bottom-color: #b42318; }
+.profile-underline-field.is-readonly .profile-underline-control { border-bottom-color: #ecece9; }
+.customer-app .profile-underline-control input { flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; outline: none; box-shadow: none; background: transparent; font-size: 16px; font-weight: 600; color: var(--color-ink); }
+.customer-app .profile-underline-control input:is(:focus, :focus-visible) { outline: none; border-color: transparent; box-shadow: none; }
+.customer-app .profile-underline-field.is-readonly .profile-underline-control input { color: #71717a; font-weight: 500; }
+.customer-app .profile-underline-control input::placeholder { color: #a1a1aa; font-weight: 400; }
+.profile-readonly-tag { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; background: #f4f4f2; font-size: 11.5px; font-weight: 600; color: #71717a; }
+.profile-field-hint, .profile-hint { font-size: 12px; line-height: 1.45; color: #8e8e93; }
+.profile-field-error { font-size: 12.5px; font-weight: 500; color: #b42318; }
+.profile-email-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #00880c; }
+.profile-email-verify { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; font-size: 12.5px; color: #b45309; }
+.profile-email-verify button { font-weight: 600; color: var(--color-brand); }
+.profile-email-verify button:disabled { opacity: .45; cursor: not-allowed; }
+.profile-banner { padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 1.45; }
+.profile-banner.is-error { background: #fef2f2; color: #b42318; }
+.profile-banner.is-success { background: #f0fdf4; color: #15803d; }
+.profile-save-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 20px; border-radius: 999px; background: var(--color-brand); color: #fff; font-size: 15px; font-weight: 700; transition: background-color 140ms ease-out, transform 120ms ease-out; }
+.profile-save-button:active:not(:disabled) { transform: scale(.985); background: var(--color-brand-dark); }
+.profile-save-button:disabled { background: #ebebeb; color: #8c8c8c; cursor: not-allowed; }
+.profile-session-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid #ecece9; border-radius: 16px; background: #fafaf8; }
+.profile-session-copy { flex: 1; min-width: 0; }
+.profile-session-copy > strong { display: block; font-size: 14px; font-weight: 700; color: var(--color-ink); }
+.profile-session-copy > p { margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: #6e6e73; }
+@media (hover: hover) and (pointer: fine) {
+  .profile-chip-button:enabled:hover { background: #fafaf8; border-color: #d4d4d0; }
+  .profile-save-button:enabled:hover { background: var(--color-brand-dark); }
+}
+@media (prefers-reduced-motion: reduce) { .settings-switch::before, .settings-switch > span, .profile-chip-button, .profile-save-button { transition: none; } }

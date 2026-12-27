@@ -1,0 +1,166 @@
+[
+  {
+    "label": "week-1440",
+    "x": 250,
+    "y": 310,
+    "width": 1190,
+    "height": 628,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "week-1024",
+    "x": 250,
+    "y": 310,
+    "width": 774,
+    "height": 396,
+    "viewportWidth": 1024,
+    "viewportHeight": 768,
+    "pageOverflow": false
+  },
+  {
+    "label": "week-768",
+    "x": 0,
+    "y": 368,
+    "width": 768,
+    "height": 594,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "week-1280",
+    "x": 250,
+    "y": 310,
+    "width": 1030,
+    "height": 228,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "label": "week-390",
+    "x": 0,
+    "y": 465,
+    "width": 390,
+    "height": 317,
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "pageOverflow": false
+  },
+  {
+    "label": "list-1440",
+    "x": 250,
+    "y": 310,
+    "width": 1190,
+    "height": 628,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "list-1024",
+    "x": 250,
+    "y": 310,
+    "width": 774,
+    "height": 396,
+    "viewportWidth": 1024,
+    "viewportHeight": 768,
+    "pageOverflow": false
+  },
+  {
+    "label": "list-768",
+    "x": 0,
+    "y": 368,
+    "width": 768,
+    "height": 594,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "list-1280",
+    "x": 250,
+    "y": 310,
+    "width": 1030,
+    "height": 228,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "label": "capacity-form-1440",
+    "x": 350,
+    "y": 32,
+    "width": 740,
+    "height": 936,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "capacity-form-768",
+    "x": 32,
+    "y": 32,
+    "width": 704,
+    "height": 960,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "capacity-form-390",
+    "x": 16,
+    "y": 16,
+    "width": 358,
+    "height": 812,
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "pageOverflow": false
+  },
+  {
+    "label": "capacity-form-1280",
+    "x": 270,
+    "y": 16,
+    "width": 740,
+    "height": 568,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "label": "all-branches-1440",
+    "x": 250,
+    "y": 310,
+    "width": 1190,
+    "height": 628,
+    "viewportWidth": 1440,
+    "viewportHeight": 1000,
+    "pageOverflow": false
+  },
+  {
+    "label": "all-branches-768",
+    "x": 0,
+    "y": 368,
+    "width": 768,
+    "height": 594,
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "pageOverflow": false
+  },
+  {
+    "label": "all-branches-1280",
+    "x": 250,
+    "y": 310,
+    "width": 1030,
+    "height": 228,
+    "viewportWidth": 1280,
+    "viewportHeight": 600,
+    "pageOverflow": false
+  },
+  {
+    "flow": "week/day navigation, search/filter/sort, live capacity floors, saved limits, open/close preserving reservations, booking rejection, order detail, reload, read-only and mixed branch grants, cutoff refresh",
+    "browserErrors": []
+  }
+]

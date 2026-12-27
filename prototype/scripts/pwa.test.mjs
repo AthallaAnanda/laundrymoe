@@ -1,0 +1,194 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { runInNewContext } from 'node:vm'
+
+// Run `npm run build` first. These tests execute the emitted worker handlers
+// with simulated CacheStorage/lifecycle events; they do not replace browser QA.
+const dist = resolve('dist')
+const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
+const origin = 'https://laundrymoe.test'
+const keyOf = (request) => new URL(typeof request === 'string' ? request : request.url, origin).href
+const listFiles = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  const path = `${directory}/${entry.name}`
+  return entry.isDirectory() ? listFiles(path) : [path]
+})
+
+function workerHarness() {
+  const handlers = new Map()
+  const stores = new Map()
+  const installed = []
+  const network = []
+  let claims = 0
+  let skipped = 0
+  let fetcher = async () => new Response('network response')
+  const cache = (name) => {
+    if (!stores.has(name)) stores.set(name, new Map())
+    const values = stores.get(name)
+    return {
+      async addAll(urls) {
+        for (const url of urls) {
+          const path = resolve(dist, '.' + url + (url.endsWith('/') ? 'index.html' : ''))
+          assert.ok(existsSync(path), `Precache file must exist: ${url}`)
+          installed.push(url)
+          values.set(keyOf(url), new Response(readFileSync(path)))
+        }
+      },
+      async put(request, response) { values.set(keyOf(request), response) },
+    }
+  }
+  const caches = {
+    async open(name) { return cache(name) },
+    async keys() { return [...stores.keys()] },
+    async delete(name) { return stores.delete(name) },
+    async match(request) {
+      for (const values of stores.values()) {
+        const response = values.get(keyOf(request))
+        if (response) return response.clone()
+      }
+    },
+  }
+  const self = {
+    location: { origin },
+    clients: { async claim() { claims++ } },
+    async skipWaiting() { skipped++ },
+    addEventListener(name, handler) { handlers.set(name, handler) },
+  }
+  runInNewContext(worker, {
+    self, caches, URL, Response,
+    fetch: async (request) => { network.push(request); return fetcher(request) },
+  }, { filename: 'dist/sw.js' })
+
+  async function dispatch(name, fields = {}) {
+    const waits = []
+    let response
+    const event = {
+      ...fields,
+      waitUntil(promise) { waits.push(promise) },
+      respondWith(promise) { response = Promise.resolve(promise) },
+    }
+    assert.ok(handlers.has(name), `Worker must register ${name}`)
+    handlers.get(name)(event)
+    const result = response ? await response : undefined
+    await Promise.all(waits)
+    return { intercepted: response !== undefined, response: result }
+  }
+  return {
+    dispatch, stores, installed, network, caches,
+    setFetch(fn) { fetcher = fn },
+    get claims() { return claims },
+    get skipped() { return skipped },
+  }
+}
+
+function request(path, options = {}) {
+  return { url: new URL(path, origin).href, method: 'GET', mode: 'cors', ...options }
+}
+
+test('production installation precaches the complete existing shell, local font and generated art', async () => {
+  const h = workerHarness()
+  await h.dispatch('install')
+  const required = ['/', '/app/', '/logo.svg', '/icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png', '/manifest.webmanifest']
+  const bundled = ['assets', 'wilun'].flatMap(dir => listFiles(resolve(dist, dir))).map((file) => '/' + file.slice(dist.length + 1))
+  assert.deepEqual([...h.installed].sort(), [...required, ...bundled].sort())
+  assert.ok(bundled.some((file) => /\.woff2$/.test(file)), 'Local variable font must be emitted and cached')
+  assert.ok(bundled.some((file) => /\.webp$/.test(file)), 'Generated raster illustrations must be emitted and cached')
+  // Welcome uses the local laundry photo; area selection uses the laundry artwork.
+  for (const name of ['welcome-illustration', 'hero']) {
+    assert.ok(bundled.some(file => file.startsWith(`/assets/${name}-`) && file.endsWith('.webp')), `${name} onboarding illustration must be emitted and cached`)
+  }
+  assert.equal(h.stores.size, 1)
+  assert.match([...h.stores.keys()][0], /^laundrymoe-shell-/)
+})
+
+test('activation removes older application shells, preserves unrelated caches and claims clients', async () => {
+  const h = workerHarness()
+  h.stores.set('laundrymoe-shell-previous', new Map())
+  h.stores.set('unrelated-site-shell', new Map())
+  await h.dispatch('install')
+  const current = [...h.stores.keys()].find((name) => name.startsWith('laundrymoe-shell-') && name !== 'laundrymoe-shell-previous')
+  await h.dispatch('activate')
+  assert.equal(h.stores.has('laundrymoe-shell-previous'), false)
+  assert.equal(h.stores.has('unrelated-site-shell'), true)
+  assert.equal(h.stores.has(current), true)
+  assert.equal(h.claims, 1)
+})
+
+test('only an explicit SKIP_WAITING update message activates the waiting worker', async () => {
+  const h = workerHarness()
+  await h.dispatch('message', { data: { type: 'OTHER' } })
+  await h.dispatch('message', {})
+  assert.equal(h.skipped, 0)
+  await h.dispatch('message', { data: { type: 'SKIP_WAITING' } })
+  assert.equal(h.skipped, 1)
+})
+
+test('navigation falls back to the matching landing page or app shell when offline', async () => {
+  const h = workerHarness()
+  await h.dispatch('install')
+  const online = await h.dispatch('fetch', { request: request('/orders/123', { mode: 'navigate' }) })
+  assert.equal(online.intercepted, true)
+  assert.equal(await online.response.text(), 'network response')
+  h.setFetch(async () => { throw new TypeError('offline') })
+  for (const [url, file] of [['/', 'index.html'], ['/app/', 'app/index.html'], ['/orders/123', 'app/index.html']]) {
+    const offline = await h.dispatch('fetch', { request: request(url, { mode: 'navigate' }) })
+    assert.equal(await offline.response.text(), readFileSync(resolve(dist, file), 'utf8'))
+  }
+  const empty = workerHarness()
+  empty.setFetch(async () => { throw new TypeError('offline') })
+  const unavailable = await empty.dispatch('fetch', { request: request('/', { mode: 'navigate' }) })
+  assert.equal(unavailable.response.type, 'error')
+})
+
+test('same-origin icons, font and raster assets remain available from cache while offline', async () => {
+  const h = workerHarness()
+  await h.dispatch('install')
+  h.setFetch(async () => { throw new TypeError('offline') })
+  const samples = [
+    '/logo.svg', '/icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png', '/manifest.webmanifest',
+    h.installed.find((path) => path.endsWith('.woff2')),
+    h.installed.find((path) => path.endsWith('.webp')),
+    h.installed.find((path) => path.startsWith('/wilun/') && path.endsWith('/gsap.min.js')),
+    ...['welcome-illustration', 'hero'].map(name => h.installed.find(path => path.startsWith(`/assets/${name}-`) && path.endsWith('.webp'))),
+  ]
+  for (const path of samples) {
+    assert.ok(path)
+    const result = await h.dispatch('fetch', { request: request(path) })
+    assert.equal(result.intercepted, true, path)
+    assert.equal(result.response.ok, true, path)
+    assert.ok((await result.response.arrayBuffer()).byteLength > 0, path)
+  }
+  assert.equal(h.network.length, 0)
+})
+
+test('new successful same-origin assets are cached, but unsuccessful responses are not', async () => {
+  const h = workerHarness()
+  await h.dispatch('install')
+  const asset = request('/assets/new-version.webp')
+  const first = await h.dispatch('fetch', { request: asset })
+  assert.equal(await first.response.text(), 'network response')
+  assert.equal(h.network.length, 1)
+  h.setFetch(async () => { throw new TypeError('offline') })
+  const second = await h.dispatch('fetch', { request: asset })
+  assert.equal(await second.response.text(), 'network response')
+  assert.equal(h.network.length, 1)
+  h.setFetch(async () => new Response('missing', { status: 404 }))
+  await h.dispatch('fetch', { request: request('/assets/missing.webp') })
+  assert.equal(await h.caches.match(request('/assets/missing.webp')), undefined)
+})
+
+test('API, media, external origins, non-GET requests and unrelated paths bypass the worker', async () => {
+  const h = workerHarness()
+  for (const req of [
+    request('/api/orders'), request('/media/customer-photo.png'),
+    request('/uploads/media/receipt.png'), request('https://tiles.example/map.pbf'),
+    request('/assets/photo.webp', { method: 'POST' }), request('/assets/photo.webp', { method: 'PUT' }),
+    request('/health'),
+  ]) {
+    const result = await h.dispatch('fetch', { request: req })
+    assert.equal(result.intercepted, false, `${req.method} ${req.url}`)
+  }
+  assert.equal(h.network.length, 0)
+  assert.equal(h.stores.size, 0)
+})

@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import {writeFile} from 'node:fs/promises'
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||undefined,headless:true,args:['--no-sandbox']})
+const page=await browser.newPage({viewport:{width:1440,height:1000}})
+page.setDefaultTimeout(10000)
+const base=process.env.BASE_URL||'http://localhost:5173',errors=[],results=[]
+page.on('pageerror',error=>errors.push(error.message))
+const work=()=>page.locator('.ws-cases-workspace'),modal=()=>page.locator('.ws-modal').last(),rows=()=>work().locator('tr[data-claim-id]'),supportRows=()=>work().locator('tr[data-support-id]')
+const tabs=()=>page.getByRole('group',{name:'Tampilan klaim dan refund',exact:true})
+const noModal=()=>page.locator('.ws-modal-layer').waitFor({state:'detached'})
+const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lm-prototype-v2')))
+const shot=name=>page.screenshot({path:`docs/design-references/asana-cases/demo-${name}.png`,animations:'disabled'})
+async function navigate(label){const nav=page.getByRole('navigation',{name:'Navigasi workspace',exact:true});if(!await nav.isVisible())await page.getByRole('button',{name:'Buka navigasi',exact:true}).click();const target=nav.getByRole('button',{name:label,exact:true});if(!await target.isVisible())await nav.getByRole('button',{name:'Layanan & keuangan',exact:true}).click();await target.click();await page.waitForFunction(()=>!document.querySelector('.ws-body').inert)}
+try{
+  await page.goto(`${base}/#owner`,{waitUntil:'networkidle'})
+  const existing=await page.evaluate(async()=>{
+    const app=await import(performance.getEntriesByType('resource').find(entry=>entry.name.includes('/src/prototype.ts')).name),auth=await import(performance.getEntriesByType('resource').find(entry=>entry.name.includes('/src/auth.ts')).name)
+    app.setStaffContext();app.resetPrototype();auth.loginDemo();const state=JSON.parse(localStorage.getItem('lm-prototype-v2')),order=state.orders.find(order=>order.stage===2)
+    const id=app.submitCustomerSupportRequest(order.id,{type:'Masalah lainnya',note:'Laporan saya yang harus tetap ada setelah contoh dimuat.'})
+    app.setStaffContext({staffId:'nadia',branchId:'sby1'});return{id,orders:state.orders}
+  })
+  await navigate('Bantuan & laporan');assert.equal(await supportRows().count(),1)
+  await work().getByRole('button',{name:'Muat data demo',exact:true}).click()
+  assert.equal(await supportRows().count(),4);assert.equal(await work().getByRole('button',{name:'Data demo sudah dimuat',exact:true}).isDisabled(),true)
+  let saved=await state();assert.equal(saved.supportRequests.length,6);assert.equal(saved.supportRequests.find(request=>request.id===existing.id).note,'Laporan saya yang harus tetap ada setelah contoh dimuat.')
+  for(const order of existing.orders)assert.deepEqual(saved.orders.find(item=>item.id===order.id),order)
+  await shot('support-loaded')
+  const request=saved.supportRequests.find(request=>request.id.endsWith('-demo-report')&&request.status==='submitted')
+  await work().locator(`tr[data-support-id="${request.id}"]`).locator('.case-identity').click()
+  await modal().getByRole('textbox',{name:'Tanggapan kepada pelanggan',exact:true}).fill('Testing: laporan demo sudah diperiksa.')
+  await modal().getByRole('button',{name:'Kirim tanggapan',exact:true}).click()
+  await page.keyboard.press('Escape');await noModal()
+  await page.getByRole('group',{name:'Tampilan laporan bantuan',exact:true}).getByRole('button',{name:'Menunggu pelanggan',exact:true}).click();assert.equal(await supportRows().count(),1)
+  await page.getByRole('group',{name:'Tampilan laporan bantuan',exact:true}).getByRole('button',{name:'Selesai',exact:true}).click();assert.equal(await supportRows().count(),1)
+  await navigate('Klaim & refund');assert.equal(await rows().count(),0)
+  await work().getByRole('button',{name:'Muat data demo',exact:true}).click();assert.equal(await rows().count(),6);await shot('claims-loaded')
+  await tabs().getByRole('button',{name:'Refund',exact:true}).click();assert.equal(await rows().count(),3);await shot('refunds-loaded')
+  await work().locator('tr[data-claim-id="demo-case-claims-sby1-6"]').locator('.case-identity').click()
+  assert.ok((await modal().innerText()).includes('Pelaksanaan refund'))
+  await modal().getByRole('textbox',{name:'Catatan keputusan',exact:true}).fill('Testing: pelaksanaan demo pengembalian dana dicatat.')
+  await modal().getByRole('textbox',{name:'Bukti pelaksanaan refund: referensi',exact:true}).fill('REF-TESTING-DEMO-001')
+  await modal().getByRole('button',{name:'Catat pelaksanaan demo',exact:true}).click()
+  assert.equal((await state()).orders.find(order=>order.id==='demo-case-claims-sby1-6').claim.status,'refunded')
+  await page.keyboard.press('Escape');await noModal()
+  await tabs().getByRole('button',{name:'Riwayat',exact:true}).click();assert.equal(await rows().count(),3)
+  await shot('history-after-testing')
+  await page.reload({waitUntil:'networkidle'});await navigate('Klaim & refund');assert.equal(await work().getByRole('button',{name:'Data demo sudah dimuat',exact:true}).isDisabled(),true)
+  await tabs().getByRole('button',{name:'Riwayat',exact:true}).click();assert.equal(await rows().count(),3)
+  await navigate('Bantuan & laporan');assert.equal((await state()).supportRequests.find(item=>item.id===request.id).history.at(-1).text,'Testing: laporan demo sudah diperiksa.')
+  for(const [width,height] of [[1440,1000],[768,1024],[390,844],[1280,600]]){
+    await page.setViewportSize({width,height});const bounds=await work().evaluate(element=>{const button=element.querySelector('.case-demo-button').getBoundingClientRect();return{width:innerWidth,height:innerHeight,buttonVisible:button.right<=innerWidth&&button.left>=0,overflow:document.documentElement.scrollWidth>innerWidth}});assert.equal(bounds.overflow,false);assert.equal(bounds.buttonVisible,true);results.push(bounds);await shot(`button-${width}`)
+  }
+  assert.deepEqual(errors,[])
+  results.push({reports:'4 branch + 1 unassigned; existing report retained',claims:'8 scenarios: 6 active + 2 history, including 3 refund examples',testing:'real support response and refund recording succeed; progress survives reload',browserErrors:errors})
+  await writeFile('docs/research/case-demo-verification.json',JSON.stringify(results,null,2));console.log('Case demo verification passed:',JSON.stringify(results,null,2))
+}catch(error){console.log((await page.locator('body').ariaSnapshot()).slice(0,13000));await shot('verification-failure');throw error}finally{await browser.close()}

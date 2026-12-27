@@ -1,0 +1,15 @@
+html[data-starting], html[data-starting] body { margin: 0; background: white !important; }
+html[data-starting] body { overflow: hidden; }
+#startup-splash { position: fixed; inset: 0; z-index: 1000; }
+.loading-splash { --color-brand: #e60023; display: grid; place-items: center; background: white; }
+.onboarding-splash { min-height: 100%; }
+.loading-splash-stack { display: grid; gap: 24px; width: min(calc(100% - 48px), 260px); }
+.loading-splash-logo > svg,
+.customer-app .loading-splash-logo .brand-logo-horizontal { display: block; width: 100%; height: auto; }
+.loading-splash-logo .brand-logo { display: block; }
+.loading-splash-dots { display: flex; justify-content: center; gap: 12px; }
+.loading-splash-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-brand); animation: loading-splash-dot 1050ms ease-in-out infinite; }
+.loading-splash-dots i:nth-child(2) { animation-delay: 175ms; }
+.loading-splash-dots i:nth-child(3) { animation-delay: 350ms; }
+@keyframes loading-splash-dot { 0%,70%,100% { transform: translateY(0); opacity: .55; } 35% { transform: translateY(-7px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .loading-splash-dots i { animation: none; } }

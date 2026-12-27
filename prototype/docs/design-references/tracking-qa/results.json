@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "Five labeled phases, no overflow/broken images at 320/390/768/1440 and landscape; primary footer never hides final actions",
+    "Hero, invoice, payment and help sheets work; courier information is hidden during care even with an assigned courier",
+    "Scheduled/collected/inspection show contextual banners without premature invoice/payment; valid schedule edit opens",
+    "Pending/expired checkout, 24-hour readiness deadline and lost-delivery branch collection are communicated correctly",
+    "Paid readiness opens scheduling/method change; branch code requires paid branch state; scheduled delivery uses its own slot",
+    "Real MapLibre canvas keeps its height/absolute positioning, live/stale GPS labels work, and pickup coordinates never leak into delivery",
+    "Completion has a separate success hero, five completed phases, receipt, claim access and reorder",
+    "Cancelled, failed pickup/delivery and rejected-price returns stop normal progress/map and keep only relevant actions",
+    "Long addresses/six services fit all sizes and missing map pin has a useful fallback",
+    "Map network failure preserves tracking and retry successfully reloads the real map",
+    "No JavaScript page errors"
+  ],
+  "errors": []
+}

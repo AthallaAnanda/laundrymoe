@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "New form pre-fills recipient, preserves fields through map selection, and renders the real preview at full height",
+    "Signed-in recipient shortcut restores account name/phone, clears contact errors and preserves address details",
+    "Floating fields, unit/floor, phone validation, optional directions, custom label and sticky header work",
+    "Form and all three type chips fit mobile, tablet, desktop and landscape without horizontal overflow",
+    "Save persists structured details and backward-compatible address/contact text without changing the account profile",
+    "Edit/reload retain all fields and custom label without duplicate records or duplicated building names",
+    "Existing legacy addresses parse recipient contacts correctly and preserve saved directions",
+    "Delete confirmation supports cancel and removes only the selected address",
+    "Guest booking reuses the new form and preserves the pending-pin rule and account isolation",
+    "No browser JavaScript errors"
+  ],
+  "errors": []
+}

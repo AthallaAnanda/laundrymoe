@@ -1,0 +1,11 @@
+.ws-modal:has(.pd-branch-handover) { max-width: 720px; }
+.pd-branch-handover { display: flex; flex-direction: column; gap: 20px; }
+.pd-branch-loads { display: flex; flex-direction: column; gap: 12px; }
+.pd-branch-load { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid #e6e9ef; border-radius: 6px; background: #fcfcfd; }
+.pd-branch-load-title { display: flex; align-items: flex-start; gap: 8px; color: #929dab; }
+.pd-branch-load-title > div { display: flex; flex-direction: column; gap: 3px; }
+.pd-branch-load-title strong { color: #677386; font-size: 13px; font-weight: 500; }
+.pd-branch-load-title span { color: #9ba6b5; font-size: 12px; }
+.pd-branch-load > p { margin: 0; font-size: 12px; line-height: 19px; }
+.pd-return-route-info { display: flex; flex-direction: column; gap: 8px; margin-block: 12px; font-size: 14px; line-height: 22px; }
+.pd-return-route-info > small { color: #8b95a4; font-size: 12px; }

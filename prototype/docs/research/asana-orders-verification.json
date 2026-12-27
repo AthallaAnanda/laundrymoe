@@ -1,0 +1,64 @@
+[
+  {
+    "views": {
+      "total": 20,
+      "active": 18,
+      "complete": 1,
+      "cancelled": 1
+    },
+    "interactions": "search, empty/reset, sort ascending/descending, grouping/collapse, stage/cancellation filters and selected row/detail passed"
+  },
+  {
+    "name": "orders-1440",
+    "width": 1440,
+    "height": 1000,
+    "pageOverflow": false,
+    "scrollBottom": 938,
+    "scrollHeight": 691,
+    "footerBottom": 980,
+    "tableWidth": 1146,
+    "viewport": 1190
+  },
+  {
+    "name": "orders-1024",
+    "width": 1024,
+    "height": 768,
+    "pageOverflow": false,
+    "scrollBottom": 706,
+    "scrollHeight": 459,
+    "footerBottom": 748,
+    "tableWidth": 1115,
+    "viewport": 774
+  },
+  {
+    "name": "orders-768",
+    "width": 768,
+    "height": 1024,
+    "pageOverflow": false,
+    "scrollBottom": 962,
+    "scrollHeight": 659,
+    "footerBottom": 1004,
+    "tableWidth": 1115,
+    "viewport": 768
+  },
+  {
+    "name": "orders-1280",
+    "width": 1280,
+    "height": 600,
+    "pageOverflow": false,
+    "scrollBottom": 538,
+    "scrollHeight": 291,
+    "footerBottom": 580,
+    "tableWidth": 1115,
+    "viewport": 1030
+  },
+  {
+    "permissions": "all-branch financial columns, operator hiding, mixed per-row masking and branch isolation passed",
+    "legacyStatus": [
+      "Pengembalian",
+      "Dikembalikan",
+      "Dibatalkan"
+    ],
+    "browserErrors": []
+  }
+]

@@ -1,0 +1,1112 @@
+[
+  {
+    "id": "orders",
+    "name": "Pesanan",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Identitas dan perjalanan pesanan",
+    "permissions": [
+      {
+        "id": "orders.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "orders.create",
+        "label": "Buat pesanan internal",
+        "requires": [
+          "orders.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "orders.update",
+        "label": "Ubah detail yang diizinkan",
+        "requires": [
+          "orders.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "orders.cancel",
+        "label": "Batalkan sesuai aturan",
+        "requires": [
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "intake",
+    "name": "Penerimaan kantong",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Jumlah fisik dan selisih penerimaan",
+    "permissions": [
+      {
+        "id": "intake.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read"
+        ]
+      },
+      {
+        "id": "intake.receive",
+        "label": "Terima kantong",
+        "requires": [
+          "intake.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "intake.resolve",
+        "label": "Putuskan selisih",
+        "requires": [
+          "intake.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "inspection",
+    "name": "Inspeksi",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Kondisi dan kuantitas aktual",
+    "permissions": [
+      {
+        "id": "inspection.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read"
+        ]
+      },
+      {
+        "id": "inspection.update",
+        "label": "Catat pemeriksaan",
+        "requires": [
+          "inspection.read",
+          "orders.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "inspection.finalize",
+        "label": "Finalisasi & terbitkan invoice",
+        "requires": [
+          "inspection.update"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "production",
+    "name": "Produksi",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Pekerjaan layanan ringkas",
+    "permissions": [
+      {
+        "id": "production.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read"
+        ]
+      },
+      {
+        "id": "production.start",
+        "label": "Mulai pekerjaan",
+        "requires": [
+          "production.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "production.complete",
+        "label": "Selesaikan pekerjaan",
+        "requires": [
+          "production.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "production.assign",
+        "label": "Atur penanggung jawab",
+        "requires": [
+          "production.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "qc",
+    "name": "Quality Control",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Hasil lulus/gagal tiap percobaan",
+    "permissions": [
+      {
+        "id": "qc.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read",
+          "production.read"
+        ]
+      },
+      {
+        "id": "qc.inspect",
+        "label": "Periksa & catat QC",
+        "requires": [
+          "qc.read",
+          "production.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "qc.rework",
+        "label": "Kirim hasil QC gagal untuk diperbaiki",
+        "requires": [
+          "qc.read",
+          "production.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "qc.approve_rework",
+        "label": "Setujui perbaikan berulang",
+        "requires": [
+          "qc.read",
+          "production.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "packing",
+    "name": "Pengemasan & penyimpanan",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Paket akhir dan lokasi rak",
+    "permissions": [
+      {
+        "id": "packing.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read",
+          "production.read"
+        ]
+      },
+      {
+        "id": "packing.confirm",
+        "label": "Konfirmasi pengemasan",
+        "requires": [
+          "packing.read",
+          "qc.read",
+          "production.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "packing.update",
+        "label": "Ubah lokasi penyimpanan",
+        "requires": [
+          "packing.read",
+          "orders.read"
+        ],
+        "kind": "update",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "scheduling",
+    "name": "Jadwal & kapasitas",
+    "group": "Pemenuhan pesanan",
+    "domain": "Logistics",
+    "description": "Slot dan penjadwalan kunjungan",
+    "permissions": [
+      {
+        "id": "scheduling.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "scheduling.update",
+        "label": "Kelola slot / kapasitas",
+        "requires": [
+          "scheduling.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "scheduling.pickup",
+        "label": "Atur ulang penjemputan",
+        "requires": [
+          "scheduling.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "scheduling.delivery",
+        "label": "Jadwalkan / ubah pengantaran",
+        "requires": [
+          "scheduling.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "dispatch",
+    "name": "Rute & penugasan",
+    "group": "Pemenuhan pesanan",
+    "domain": "Logistics",
+    "description": "Rute, urutan, dan driver",
+    "permissions": [
+      {
+        "id": "dispatch.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read"
+        ]
+      },
+      {
+        "id": "dispatch.create",
+        "label": "Buat draft rute",
+        "requires": [
+          "dispatch.read",
+          "scheduling.read",
+          "orders.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "dispatch.update",
+        "label": "Ubah urutan / penugasan",
+        "requires": [
+          "dispatch.read",
+          "orders.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "dispatch.lock",
+        "label": "Kunci rute",
+        "requires": [
+          "dispatch.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "dispatch.cancel",
+        "label": "Batalkan rute",
+        "requires": [
+          "dispatch.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "visits",
+    "name": "Kunjungan driver",
+    "group": "Pemenuhan pesanan",
+    "domain": "Logistics",
+    "description": "Pelaksanaan kunjungan yang ditugaskan",
+    "permissions": [
+      {
+        "id": "visits.read",
+        "label": "Lihat kunjungan sendiri",
+        "kind": "read"
+      },
+      {
+        "id": "visits.read_all",
+        "label": "Lihat semua kunjungan",
+        "requires": [
+          "visits.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "visits.execute",
+        "label": "Mulai / konfirmasi kunjungan sendiri",
+        "requires": [
+          "visits.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "visits.fail",
+        "label": "Catat kunjungan gagal sendiri",
+        "requires": [
+          "visits.execute"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "handover",
+    "name": "Serah-terima paket",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Custody pelepasan, kembali dan penyerahan",
+    "permissions": [
+      {
+        "id": "handover.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read"
+        ]
+      },
+      {
+        "id": "handover.release",
+        "label": "Serahkan paket ke driver",
+        "requires": [
+          "handover.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "handover.return",
+        "label": "Terima / tarik kembali paket",
+        "requires": [
+          "handover.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "handover.branch",
+        "label": "Konfirmasi pengambilan cabang",
+        "requires": [
+          "handover.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "labels",
+    "name": "Label kantong & paket",
+    "group": "Pemenuhan pesanan",
+    "domain": "Laundry Fulfillment",
+    "description": "Tiket thermal dan QR identitas",
+    "permissions": [
+      {
+        "id": "labels.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "orders.read"
+        ]
+      },
+      {
+        "id": "labels.print",
+        "label": "Cetak label",
+        "requires": [
+          "labels.read",
+          "orders.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "labels.reprint",
+        "label": "Cetak ulang label",
+        "requires": [
+          "labels.print"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "invoices",
+    "name": "Invoice & kuitansi",
+    "group": "Keuangan",
+    "domain": "Finance",
+    "description": "Rincian nominal dan dokumen",
+    "permissions": [
+      {
+        "id": "invoices.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "invoices.export",
+        "label": "Unduh / cetak dokumen",
+        "requires": [
+          "invoices.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "payments",
+    "name": "Pembayaran",
+    "group": "Keuangan",
+    "domain": "Finance",
+    "description": "Transaksi terverifikasi, bukan manual lunas",
+    "permissions": [
+      {
+        "id": "payments.read",
+        "label": "Lihat",
+        "kind": "read"
+      }
+    ]
+  },
+  {
+    "id": "reconciliation",
+    "name": "Rekonsiliasi",
+    "group": "Keuangan",
+    "domain": "Finance",
+    "description": "Pencocokan referensi dan nominal",
+    "permissions": [
+      {
+        "id": "reconciliation.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "reconciliation.update",
+        "label": "Catat / koreksi pencocokan",
+        "requires": [
+          "reconciliation.read",
+          "invoices.read"
+        ],
+        "kind": "update",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "refunds",
+    "name": "Refund",
+    "group": "Keuangan",
+    "domain": "Finance",
+    "description": "Usulan dan pelaksanaan kompensasi",
+    "permissions": [
+      {
+        "id": "refunds.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "refunds.propose",
+        "label": "Ajukan nominal",
+        "requires": [
+          "refunds.read",
+          "claims.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "refunds.approve",
+        "label": "Setujui / tolak refund",
+        "requires": [
+          "refunds.read",
+          "claims.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "refunds.record",
+        "label": "Catat bukti pelaksanaan",
+        "requires": [
+          "refunds.read",
+          "claims.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "support",
+    "name": "Bantuan & laporan",
+    "group": "Layanan pelanggan",
+    "domain": "Customer Support",
+    "description": "Percakapan dan kendala pelanggan",
+    "permissions": [
+      {
+        "id": "support.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "support.update",
+        "label": "Tanggapi / selesaikan laporan",
+        "requires": [
+          "support.read"
+        ],
+        "kind": "update",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "claims",
+    "name": "Klaim",
+    "group": "Layanan pelanggan",
+    "domain": "Customer Support",
+    "description": "Investigasi dan keputusan klaim",
+    "permissions": [
+      {
+        "id": "claims.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "claims.investigate",
+        "label": "Investigasi / minta informasi",
+        "requires": [
+          "claims.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "claims.escalate",
+        "label": "Eskalasi klaim",
+        "requires": [
+          "claims.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "claims.decide",
+        "label": "Setujui / tolak klaim",
+        "requires": [
+          "claims.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "branches",
+    "name": "Cabang & cakupan",
+    "group": "Data induk & kebijakan",
+    "domain": "Catalog & Configuration",
+    "description": "Konfigurasi cabang demo",
+    "permissions": [
+      {
+        "id": "branches.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "branches.create",
+        "label": "Buat",
+        "requires": [
+          "branches.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "branches.update",
+        "label": "Ubah",
+        "requires": [
+          "branches.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "branches.archive",
+        "label": "Arsipkan / aktifkan",
+        "requires": [
+          "branches.read"
+        ],
+        "kind": "archive",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "services",
+    "name": "Katalog layanan",
+    "group": "Data induk & kebijakan",
+    "domain": "Catalog & Configuration",
+    "description": "Definisi dan ketersediaan layanan",
+    "permissions": [
+      {
+        "id": "services.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "services.create",
+        "label": "Buat",
+        "requires": [
+          "services.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "services.update",
+        "label": "Ubah",
+        "requires": [
+          "services.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "services.archive",
+        "label": "Arsipkan / aktifkan",
+        "requires": [
+          "services.read"
+        ],
+        "kind": "archive",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "pricing",
+    "name": "Tarif, biaya & promo",
+    "group": "Data induk & kebijakan",
+    "domain": "Catalog & Configuration",
+    "description": "Tarif snapshot / konfigurasi sandbox",
+    "permissions": [
+      {
+        "id": "pricing.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "pricing.create",
+        "label": "Buat",
+        "requires": [
+          "pricing.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "pricing.update",
+        "label": "Ubah",
+        "requires": [
+          "pricing.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "pricing.archive",
+        "label": "Arsipkan / aktifkan",
+        "requires": [
+          "pricing.read"
+        ],
+        "kind": "archive",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "fleet",
+    "name": "Armada",
+    "group": "Data induk & kebijakan",
+    "domain": "Catalog & Configuration",
+    "description": "Kendaraan dan kapasitas",
+    "permissions": [
+      {
+        "id": "fleet.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "fleet.create",
+        "label": "Buat",
+        "requires": [
+          "fleet.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "fleet.update",
+        "label": "Ubah",
+        "requires": [
+          "fleet.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "fleet.archive",
+        "label": "Arsipkan / aktifkan",
+        "requires": [
+          "fleet.read"
+        ],
+        "kind": "archive",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "policies",
+    "name": "Kebijakan & standar",
+    "group": "Data induk & kebijakan",
+    "domain": "Catalog & Configuration",
+    "description": "Parameter dan checklist demo",
+    "permissions": [
+      {
+        "id": "policies.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "policies.update",
+        "label": "Kelola kebijakan / checklist",
+        "requires": [
+          "policies.read"
+        ],
+        "kind": "update",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "templates",
+    "name": "Template komunikasi",
+    "group": "Data induk & kebijakan",
+    "domain": "Catalog & Configuration",
+    "description": "Template notifikasi",
+    "permissions": [
+      {
+        "id": "templates.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "templates.create",
+        "label": "Buat",
+        "requires": [
+          "templates.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "templates.update",
+        "label": "Ubah",
+        "requires": [
+          "templates.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "templates.archive",
+        "label": "Arsipkan / aktifkan",
+        "requires": [
+          "templates.read"
+        ],
+        "kind": "archive",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "users",
+    "name": "Pengguna internal",
+    "group": "Pengguna & akses",
+    "domain": "Identity & Access",
+    "description": "Identitas staf, terpisah dari grant",
+    "permissions": [
+      {
+        "id": "users.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "users.create",
+        "label": "Buat pengguna",
+        "requires": [
+          "users.read"
+        ],
+        "kind": "create",
+        "global": false
+      },
+      {
+        "id": "users.update",
+        "label": "Ubah identitas",
+        "requires": [
+          "users.read"
+        ],
+        "kind": "update",
+        "global": false
+      },
+      {
+        "id": "users.archive",
+        "label": "Aktifkan / nonaktifkan",
+        "requires": [
+          "users.read"
+        ],
+        "kind": "archive",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "roles",
+    "name": "Role & permission",
+    "group": "Pengguna & akses",
+    "domain": "Identity & Access",
+    "description": "Definisi izin reusable",
+    "permissions": [
+      {
+        "id": "roles.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "roles.create",
+        "label": "Buat / duplikasi role",
+        "requires": [
+          "roles.read"
+        ],
+        "kind": "create",
+        "global": true
+      },
+      {
+        "id": "roles.update",
+        "label": "Ubah permission / nama",
+        "requires": [
+          "roles.read"
+        ],
+        "kind": "update",
+        "global": true
+      },
+      {
+        "id": "roles.archive",
+        "label": "Aktifkan / nonaktifkan role",
+        "requires": [
+          "roles.read"
+        ],
+        "kind": "archive",
+        "global": true
+      }
+    ]
+  },
+  {
+    "id": "access",
+    "name": "Penugasan akses",
+    "group": "Pengguna & akses",
+    "domain": "Identity & Access",
+    "description": "Pasangan user-role-cabang",
+    "permissions": [
+      {
+        "id": "access.read",
+        "label": "Lihat",
+        "kind": "read",
+        "requires": [
+          "users.read",
+          "roles.read"
+        ]
+      },
+      {
+        "id": "access.assign",
+        "label": "Berikan / ubah / cabut role",
+        "requires": [
+          "access.read",
+          "users.read",
+          "roles.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "reports",
+    "name": "Laporan & analitik",
+    "group": "Pelaporan & aktivitas",
+    "domain": "Reporting",
+    "description": "Agregat scoped operasional/keuangan",
+    "permissions": [
+      {
+        "id": "reports.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "reports.finance",
+        "label": "Lihat laporan keuangan",
+        "requires": [
+          "reports.read",
+          "invoices.read"
+        ],
+        "kind": "action",
+        "global": false
+      },
+      {
+        "id": "reports.export",
+        "label": "Ekspor laporan",
+        "requires": [
+          "reports.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "audit",
+    "name": "Audit aktivitas",
+    "group": "Pelaporan & aktivitas",
+    "domain": "Audit",
+    "description": "Riwayat tindakan append-only",
+    "permissions": [
+      {
+        "id": "audit.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "audit.export",
+        "label": "Ekspor audit",
+        "requires": [
+          "audit.read"
+        ],
+        "kind": "action",
+        "global": false
+      }
+    ]
+  },
+  {
+    "id": "monitoring",
+    "name": "Monitoring & integrasi",
+    "group": "Pengelolaan sistem",
+    "domain": "Platform Operations",
+    "description": "Status integrasi prototype",
+    "permissions": [
+      {
+        "id": "monitoring.read",
+        "label": "Lihat",
+        "kind": "read"
+      }
+    ]
+  },
+  {
+    "id": "incidents",
+    "name": "Insiden sistem",
+    "group": "Pengelolaan sistem",
+    "domain": "Platform Operations",
+    "description": "Gangguan dan progres penanganan",
+    "permissions": [
+      {
+        "id": "incidents.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "incidents.create",
+        "label": "Catat insiden",
+        "requires": [
+          "incidents.read"
+        ],
+        "kind": "create",
+        "global": true
+      },
+      {
+        "id": "incidents.update",
+        "label": "Perbarui penanganan",
+        "requires": [
+          "incidents.read"
+        ],
+        "kind": "update",
+        "global": true
+      }
+    ]
+  },
+  {
+    "id": "readiness",
+    "name": "Kesiapan, pemulihan & rilis",
+    "group": "Pengelolaan sistem",
+    "domain": "Platform Operations",
+    "description": "Checklist, bukan eksekusi infrastruktur",
+    "permissions": [
+      {
+        "id": "readiness.read",
+        "label": "Lihat",
+        "kind": "read"
+      },
+      {
+        "id": "readiness.update",
+        "label": "Kelola checklist / bukti",
+        "requires": [
+          "readiness.read"
+        ],
+        "kind": "update",
+        "global": true
+      }
+    ]
+  }
+]
