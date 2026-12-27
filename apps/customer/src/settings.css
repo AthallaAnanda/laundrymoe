@@ -1,0 +1,39 @@
+/* Talabat settings: flat rows, trailing values, quiet separators and a back header.
+   Brand and business adaptation: LaundryMoe customer tokens, local service area. */
+.customer-app .settings-page { padding-bottom: max(32px, env(safe-area-inset-bottom)); background: white; }
+.customer-app .settings-page .customer-header { margin-bottom: 0; }
+.settings-list { width: 100%; }
+.settings-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 14px 0; border-bottom: 1px solid var(--customer-separator); text-align: left; font-size: 15px; line-height: 1.45; }
+.settings-row:last-child { border-bottom: 0; }
+.settings-label { flex: 1; min-width: 0; }
+.settings-value { max-width: 48%; color: var(--customer-secondary); text-align: right; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.settings-row > svg { flex-shrink: 0; color: var(--customer-secondary); }
+.settings-row[data-danger='true'] { color: var(--color-brand); margin-top: 16px; border-top: 8px solid var(--color-canvas); }
+.settings-row[data-danger='true'] > svg { color: inherit; }
+@media (hover: hover) {
+  .settings-row:hover { background: var(--customer-tile); }
+}
+.settings-row:focus-visible, .settings-switch:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; border-radius: 4px; }
+.settings-caption { margin-top: 32px; font-size: 13px; line-height: 1.6; color: var(--customer-secondary); }
+.settings-description { font-size: 15px; line-height: 1.65; color: var(--customer-secondary); margin-bottom: 16px; }
+.settings-essential, .settings-area { display: flex; align-items: flex-start; gap: 12px; padding: 16px; margin-bottom: 20px; border-radius: 12px; background: var(--color-brand-soft); }
+.settings-essential > div, .settings-area > div { flex: 1; min-width: 0; }
+.settings-essential h3, .settings-preference h3, .settings-area h3 { font-size: 16px; font-weight: 600; }
+.settings-essential p, .settings-preference p, .settings-area p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--customer-secondary); }
+.settings-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 13px; color: var(--color-brand); font-weight: 600; }
+.settings-preference { display: flex; align-items: center; gap: 16px; padding-block: 16px; border-block: 1px solid var(--customer-separator); }
+.settings-preference > div { flex: 1; min-width: 0; }
+.settings-switch { position: relative; width: 52px; height: 44px; flex-shrink: 0; border-radius: 999px; }
+.settings-switch::before { content: ''; position: absolute; inset: 7px 0; border-radius: 999px; background: #767676; transition: background .16s; }
+.settings-switch > span { position: absolute; top: 10px; left: 3px; width: 24px; height: 24px; background: white; border-radius: 50%; transition: transform .16s; }
+.settings-switch[aria-checked='true']::before { background: var(--color-brand); }
+.settings-switch[aria-checked='true'] > span { transform: translateX(22px); }
+.settings-storage-note { margin-top: 16px; font-size: 13px; }
+.settings-save-status { min-height: 24px; margin-bottom: 12px; color: var(--color-mint); font-size: 14px; }
+.settings-language { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--color-brand); border-radius: 12px; margin-bottom: 8px; }
+.settings-language > div { flex: 1; }
+.settings-language strong { display: block; font-size: 16px; font-weight: 600; }
+.settings-language span { display: block; margin-top: 4px; color: var(--customer-secondary); font-size: 14px; }
+.settings-language > svg { color: var(--color-brand); flex-shrink: 0; }
+.settings-logout-actions { display: grid; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .settings-switch::before, .settings-switch > span { transition: none; } }

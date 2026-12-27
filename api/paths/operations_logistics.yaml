@@ -1,0 +1,867 @@
+# Staff Operations (Intake, Production, QC, Packing, Labels) and Logistics (Dispatch, Courier Visits, Handover).
+staffOrders:
+  get:
+    operationId: listStaffOrders
+    tags: [Operations]
+    summary: List branch-scoped orders for workspace list/board views (orders.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: lifecycle
+        in: query
+        schema:
+          type: string
+          enum: [confirmed, in_fulfillment, completed, cancelled]
+      - name: handoverStatus
+        in: query
+        schema:
+          type: string
+      - name: paymentStatus
+        in: query
+        schema:
+          type: string
+          enum: [unpaid, pending, paid]
+      - name: q
+        in: query
+        schema:
+          type: string
+      - $ref: '../components/common.yaml#/parameters/CursorParam'
+      - $ref: '../components/common.yaml#/parameters/LimitParam'
+    responses:
+      '200':
+        description: Scoped orders
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, meta]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/orders_ops.yaml#/OrderSummary'
+                meta:
+                  $ref: '../components/common.yaml#/schemas/CursorMeta'
+
+staffOrderDetail:
+  get:
+    operationId: getStaffOrder
+    tags: [Operations]
+    summary: Get full operational detail for a branch-scoped order (orders.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+    responses:
+      '200':
+        description: Order detail
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+staffOrderCancel:
+  post:
+    operationId: cancelStaffOrder
+    tags: [Operations]
+    summary: Cancel order as staff; if custody already active, transitions to return_required (orders.cancel)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/CancelOrderInput'
+    responses:
+      '200':
+        description: Order cancelled or marked return_required
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffOrderReceive:
+  post:
+    operationId: receiveOrderIntake
+    tags: [Operations]
+    summary: Confirm physical bag count arriving at branch; opens discrepancy if count differs (intake.receive)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/ReceiveIntakeInput'
+    responses:
+      '200':
+        description: Intake recorded
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffOrderDiscrepancyResolve:
+  post:
+    operationId: resolveOrderBagDiscrepancy
+    tags: [Operations]
+    summary: Resolve open bag discrepancy before inspection can be finalized (intake.resolve)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/ResolveDiscrepancyInput'
+    responses:
+      '200':
+        description: Discrepancy resolved
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffJobTransition:
+  post:
+    operationId: transitionLaundryJob
+    tags: [Operations]
+    summary: Advance a service job across queued -> working -> qc -> rework/packed; enforces production/qc/packing permissions and repeated rework approval
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - name: serviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/JobTransitionInput'
+    responses:
+      '200':
+        description: Updated order & job state
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffOrderStorage:
+  patch:
+    operationId: updateOrderStorageLocation
+    tags: [Operations]
+    summary: Update shelf/rack storage location for packed packages (packing.update)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/UpdateStorageInput'
+    responses:
+      '200':
+        description: Storage location updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+staffOrderLabelPrintRequest:
+  post:
+    operationId: requestThermalLabelPrint
+    tags: [Operations]
+    summary: Audit thermal 80mm label print/reprint request (labels.print / labels.reprint)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/PrintLabelsInput'
+    responses:
+      '200':
+        description: Print request logged; returns authoritative container payloads
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/orders_ops.yaml#/OrderContainer'
+
+staffContainerLookup:
+  get:
+    operationId: lookupContainerByCode
+    tags: [Operations]
+    summary: Resolve scanned QR label code to its branch-scoped order and container (labels.read)
+    security:
+      - staffSession: []
+    parameters:
+      - name: containerCode
+        in: path
+        required: true
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Container and order summary
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [container, order]
+                  properties:
+                    container:
+                      $ref: '../schemas/orders_ops.yaml#/OrderContainer'
+                    order:
+                      $ref: '../schemas/orders_ops.yaml#/OrderSummary'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+staffBoardStream:
+  get:
+    operationId: streamBranchOperationsBoard
+    tags: [Operations]
+    summary: SSE stream of order/job/batch updates for the authorized branch workspace
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          type: string
+    responses:
+      '200':
+        description: SSE stream
+        content:
+          text/event-stream:
+            schema:
+              type: string
+
+# --- Logistics: Delivery Scheduling, Dispatch Batches, Courier Visits, Handover ---
+staffOrderDeliverySchedule:
+  post:
+    operationId: scheduleOrderDelivery
+    tags: [Logistics]
+    summary: Schedule delivery slot for ready, paid, delivery-eligible order (scheduling.delivery)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/RescheduleSlotInput'
+    responses:
+      '200':
+        description: Delivery scheduled
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffOrderPickupReschedule:
+  post:
+    operationId: staffRescheduleOrderPickup
+    tags: [Logistics]
+    summary: Staff reschedule uncollected pickup slot (scheduling.pickup)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/RescheduleSlotInput'
+    responses:
+      '200':
+        description: Pickup rescheduled
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+staffBatches:
+  get:
+    operationId: listDispatchBatches
+    tags: [Logistics]
+    summary: List dispatch route batches (dispatch.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum: [draft, locked, departed, completed, cancelled]
+    responses:
+      '200':
+        description: Route batches
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/orders_ops.yaml#/RouteBatch'
+  post:
+    operationId: createDispatchBatch
+    tags: [Logistics]
+    summary: Create draft route batch validating slot capacity, courier visits.execute grant, and visit uniqueness (dispatch.create)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/CreateBatchInput'
+    responses:
+      '201':
+        description: Draft batch created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/RouteBatch'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffBatchDetail:
+  patch:
+    operationId: updateDispatchBatch
+    tags: [Logistics]
+    summary: Reorder stops or change courier/vehicle on a draft batch (dispatch.update)
+    security:
+      - staffSession: []
+    parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/UpdateBatchInput'
+    responses:
+      '200':
+        description: Batch updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/RouteBatch'
+
+staffBatchLock:
+  post:
+    operationId: lockDispatchBatch
+    tags: [Logistics]
+    summary: Lock batch and assign visits to courier after atomic re-validation (dispatch.lock)
+    security:
+      - staffSession: []
+    parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/VersionedActionInput'
+    responses:
+      '200':
+        description: Batch locked
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/RouteBatch'
+
+staffBatchDepart:
+  post:
+    operationId: departDispatchBatch
+    tags: [Logistics]
+    summary: Mark locked route as departed by assigned courier; re-checks paid & delivery eligibility (visits.execute)
+    security:
+      - staffSession: []
+    parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/VersionedActionInput'
+    responses:
+      '200':
+        description: Batch departed
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/RouteBatch'
+
+staffBatchCancel:
+  post:
+    operationId: cancelDispatchBatch
+    tags: [Logistics]
+    summary: Cancel an undeparted batch with reason; released packages must be recalled first (dispatch.cancel)
+    security:
+      - staffSession: []
+    parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/VersionedActionInput'
+    responses:
+      '200':
+        description: Batch cancelled
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/RouteBatch'
+
+staffBatchBranchHandover:
+  post:
+    operationId: recordRouteBranchHandover
+    tags: [Logistics]
+    summary: Courier hands collected pickup bags from a route back to branch staff (visits.execute)
+    security:
+      - staffSession: []
+    parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/RouteBranchHandoverInput'
+    responses:
+      '200':
+        description: Route branch handover recorded
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/RouteBatch'
+
+courierVisits:
+  get:
+    operationId: listCourierVisits
+    tags: [Logistics]
+    summary: List locked active visits assigned to authenticated courier (visits.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+    responses:
+      '200':
+        description: Assigned stops
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/orders_ops.yaml#/RouteStop'
+
+visitStart:
+  post:
+    operationId: startCourierVisit
+    tags: [Logistics]
+    summary: Mark assigned stop en_route (visits.execute + actual assignment)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/VisitStartInput'
+    responses:
+      '200':
+        description: Visit started
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+visitPickup:
+  post:
+    operationId: completeCourierPickup
+    tags: [Logistics]
+    summary: Confirm pickup with bag count, recipient, and uploaded R2 photo proof; starts courier custody (visits.execute)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/VisitCompleteInput'
+    responses:
+      '200':
+        description: Pickup completed
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+visitDeliver:
+  post:
+    operationId: completeCourierDelivery
+    tags: [Logistics]
+    summary: Confirm delivery with package count, recipient, and photo proof; verifies zero outstanding balance (visits.execute)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/VisitCompleteInput'
+    responses:
+      '200':
+        description: Order handed over and completed
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+visitFail:
+  post:
+    operationId: failCourierVisit
+    tags: [Logistics]
+    summary: Record failed pickup or delivery attempt; courier retains custody until failed-return acknowledgment (visits.fail)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/VisitFailInput'
+    responses:
+      '200':
+        description: Visit failure recorded
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+dispatchRelease:
+  post:
+    operationId: releaseOrderToCourier
+    tags: [Logistics]
+    summary: Hand packed packages from branch to assigned courier for locked delivery batch (handover.release)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/DispatchHandoverInput'
+    responses:
+      '200':
+        description: Custody moved to courier
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+dispatchRecall:
+  post:
+    operationId: recallOrderFromCourier
+    tags: [Logistics]
+    summary: Recall released packages back into branch custody (handover.return)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/DispatchHandoverInput'
+    responses:
+      '200':
+        description: Custody restored to branch
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+failedReturn:
+  post:
+    operationId: receiveFailedDeliveryReturn
+    tags: [Logistics]
+    summary: Acknowledge physical return of failed delivery packages to branch before rescheduling (handover.return)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/FailedReturnInput'
+    responses:
+      '200':
+        description: Failed return acknowledged
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+
+branchHandover:
+  post:
+    operationId: completeBranchHandover
+    tags: [Logistics]
+    summary: Hand over paid order directly at branch counter (self-pickup or expired delivery) (handover.branch)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/BranchHandoverInput'
+    responses:
+      '200':
+        description: Order completed via branch pickup
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'

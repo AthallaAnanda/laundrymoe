@@ -4,14 +4,14 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { webcrypto } from 'node:crypto'
 import { build } from 'vite'
-import { fixtureWriter } from './domain-fixtures.mjs'
+import { fixtureWriter } from '../packages/fixtures/domain-fixtures.mjs'
 
 async function load(entry) {
   const bundled = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry, formats: ['es'], fileName: 'payment-test' } } })
   const output = Array.isArray(bundled) ? bundled[0] : bundled
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64'))
 }
-const [billing, policy, api, receipt, demo] = await Promise.all(['src/orderBilling.ts', 'src/paymentPolicy.ts', 'src/payments/client.ts', 'src/payments/reconcile.ts', 'src/payments/demo.ts'].map(load))
+const [billing, policy, api, receipt, demo] = await Promise.all(['packages/domain/src/orderBilling.ts', 'packages/domain/src/paymentPolicy.ts', 'packages/domain/src/payments/client.ts', 'packages/domain/src/payments/reconcile.ts', 'packages/domain/src/payments/demo.ts'].map(load))
 const fixtures = JSON.parse(await readFile('docs/api/payment-fixtures.json', 'utf8'))
 const contract = JSON.parse(await readFile('docs/api/payments.openapi.json', 'utf8'))
 const time = Date.parse('2026-10-10T03:00:00.000Z')
@@ -158,7 +158,7 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: m
 Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: true } })
 Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto })
 const fixture = fixtureWriter(storage)
-const prototype = await load('scripts/fixtures/customer-runtime.ts')
+const prototype = await load('packages/fixtures/customer-runtime.ts')
 const state = () => JSON.parse(storage.get('lm-prototype-v2'))
 const savedOrder = () => state().orders.find(item => item.id === 'demo0191')
 

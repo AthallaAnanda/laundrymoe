@@ -7,9 +7,9 @@ async function load(entry) {
   const output = Array.isArray(bundled) ? bundled[0] : bundled
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64'))
 }
-const { trackingLocation, trackingContext, trackingSlot, customerTrackingNote } = await load('src/trackingSections.ts')
-const { getOrderTrackingState } = await load('src/orderTracking.ts')
-const { createJourneyDemoOrders } = await load('src/demoOrders.ts')
+const { trackingLocation, trackingContext, trackingSlot, customerTrackingNote } = await load('packages/domain/src/trackingSections.ts')
+const { getOrderTrackingState } = await load('packages/domain/src/orderTracking.ts')
+const { createJourneyDemoOrders } = await load('packages/domain/src/demoOrders.ts')
 const orders = createJourneyDemoOrders(Date.parse('2026-10-14T12:00:00+07:00'))
 const order = condition => orders.find(order => order.demoCondition === condition)
 const branch = { id: 'sby1', name: 'LaundryMoe Surabaya Pusat', address: 'Area Tegalsari, Surabaya · lokasi demo', hours: '08.00–20.00 WIB' }

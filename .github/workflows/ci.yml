@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  contracts-and-schema:
+    name: OpenAPI & Migration Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML & PostgreSQL client
+        run: |
+          pip install pyyaml
+          sudo apt-get update && sudo apt-get install -y postgresql postgresql-16-postgis-3 || true
+      - name: Validate OpenAPI 3.1 contract and migrations
+        run: python3 scripts/validate-f0.py
+
+  server-go:
+    name: Go Server Build, Lint & PostGIS Migration Test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_DB: laundrymoe_test
+          POSTGRES_USER: laundrymoe
+          POSTGRES_PASSWORD: laundrymoe_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: apps/server/go.sum
+      - name: Build binary
+        run: go build ./cmd/lmoe
+      - name: Run unit tests with race detector
+        run: go test -race -count=1 ./...
+      - name: Verify live PostGIS migrations and seed
+        env:
+          DATABASE_URL: postgres://laundrymoe:laundrymoe_test_password@127.0.0.1:5432/laundrymoe_test?sslmode=disable
+          LMOE_SEED_OWNER_EMAIL: owner@laundrymoe.id
+          LMOE_SEED_OWNER_PASSWORD: ci-owner-password-1234
+        run: |
+          go run ./cmd/lmoe migrate
+          go run ./cmd/lmoe seed
+
+  frontend:
+    name: Frontend Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Verify API client package typecheck & tests
+        run: |
+          pnpm exec tsc --noEmit -p packages/api-client/tsconfig.json
+          node --test packages/api-client/src/client.test.mjs scripts/pwa.test.mjs scripts/landing.test.mjs

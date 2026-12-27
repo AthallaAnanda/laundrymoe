@@ -1,7 +1,0 @@
-import { Mail } from 'lucide-react'
-import { demoMessages, useAuthRevision, type DemoMessage } from '../auth'
-export default function DemoMailbox({ phone, email, onOpen }: { phone?: string; email?: string; onOpen: (message: DemoMessage) => void }) {
-  useAuthRevision()
-  const messages = demoMessages(phone, email).filter(message => message.kind === (phone ? 'reset' : 'verify'))
-  return <details className="rounded-2xl border border-brand/15 bg-brand-soft/50 p-4"><summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-brand"><Mail className="size-4" />Kotak pesan demo</summary><p className="mt-2 text-xs leading-5 text-ink/55">Tidak ada email nyata yang dikirim. Tautan simulasi berlaku 15 menit dan hanya sekali pakai.</p><div className="mt-3 space-y-3">{messages.map(message => <div key={message.id} className="rounded-xl bg-white p-3 text-xs"><p className="font-bold">{message.kind === 'verify' ? 'Verifikasi email pemulihan' : 'Atur ulang kata sandi'}</p><p className="mt-1 break-all text-ink/50">{message.email}</p><button type="button" onClick={() => onOpen(message)} className="mt-2 min-h-11 font-semibold text-brand">{message.used ? 'Tautan sudah dipakai' : message.expiresAt <= Date.now() ? 'Tautan kedaluwarsa' : 'Buka tautan simulasi'}</button></div>)}{!messages.length && <p className="text-xs text-ink/55">Belum ada pesan simulasi yang dapat dibuka.</p>}</div></details>
-}

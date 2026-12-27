@@ -1,6 +1,27 @@
-# LaundryMoe · Prototype PWA
+# LaundryMoe · Monorepo Produksi & PWA
 
-Prototype interaktif untuk pelanggan dan user internal dengan **RBAC dinamis per cabang**. Role Admin, Operator, Kurir, Owner, dan Pengelola Sistem menjadi template awal yang dapat digunakan ulang. React, TypeScript, Vite, Tailwind CSS; seluruh cabang, tarif, kontak dan transaksi adalah **data demo**.
+Monorepo LaundryMoe mengikuti [ARCHITECTURE.md](docs/ARCHITECTURE.md): landing statis (`laundrymoe.id`), PWA pelanggan (`app.laundrymoe.id`), PWA staf + kurir (`staff.laundrymoe.id`), dan backend modular monolith Go + PostgreSQL/PostGIS (`apps/server`).
+
+## Struktur repository
+
+```
+.
+├─ api/                    # Kontrak tunggal OpenAPI 3.1 (modular via $ref)
+├─ apps/
+│  ├─ landing/             # Landing statis (laundrymoe.id) → dist/landing
+│  ├─ customer/            # PWA pelanggan (app.laundrymoe.id) → dist/customer
+│  ├─ staff/               # PWA staf + kurir (staff.laundrymoe.id) → dist/staff
+│  └─ server/              # Go 1.23 modular monolith (serve, worker, migrate, seed)
+├─ packages/
+│  ├─ ui/                  # Komponen UI bersama, kit workspace, token CSS, aset brand/art
+│  ├─ api-client/          # Typed client OpenAPI + mock transport + contract tests
+│  ├─ domain/              # Model domain, RBAC catalog, workflow, billing, policy helpers
+│  └─ fixtures/            # Fixture JSON & runtime bersama (payment-fixtures.json)
+├─ deploy/                 # docker-compose.yml, Caddyfile, skrip backup & restore drill
+├─ docs/                   # Arsitektur, blueprint, user story, ADR, runbook operasional
+├─ scripts/                # Build, validasi kontrak/migrasi, load test & unit test
+└─ .github/workflows/      # CI/CD
+```
 
 ## Menjalankan
 
@@ -8,19 +29,22 @@ Node.js 22 dan pnpm direkomendasikan. Dependensi dikunci di `pnpm-lock.yaml`.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm dev:landing    # http://localhost:5173 (laundrymoe.id)
+pnpm dev:customer   # http://localhost:5174 (app.laundrymoe.id -> proxy /api ke :8080)
+pnpm dev:staff      # http://localhost:5175 (staff.laundrymoe.id -> proxy /api ke :8080)
 ```
 
-Alternatif: `npm install` lalu `npm run dev`. Jangan mencampur kedua pengelola paket pada checkout yang sama.
+Mode koneksi API frontend:
+- **Mode Live API (produksi / staging / dev full-stack):** set `VITE_API_MODE=live` dan `VITE_DEMO=0` (lihat `.env.example`), atau klik tombol **Sambungkan Live API** pada toolbar dev (atau buka `?mode=live`). Vite dev server otomatis mem-proxy `/api` dan `/dev-r2` ke `http://127.0.0.1:8080` dengan header `Host` yang sesuai (`app.localhost` / `staff.localhost`).
+- **Mode Demo lokal:** tetap tersedia untuk demo/presentasi saat `VITE_DEMO` tidak diset `0`.
 
-Build produksi:
+Build produksi (menghasilkan `dist/landing`, `dist/customer`, `dist/staff`):
 
 ```bash
 pnpm build
-pnpm preview
+pnpm test
+pnpm validate:contracts
 ```
-
-Buka URL yang dicetak Vite. **Pratinjau akun** memilih identitas user, bukan privilege role. Menu dan tindakan mengikuti grant aktif pada cabang yang diizinkan. Hash lama `#customer`, `#admin`, `#operator`, `#courier`, `#owner`, `#system` tetap menjadi entry demo awal; nama role/hash tidak memberikan hak akses. Pilihan akun internal bertahan per tab setelah reload.
 
 ## RBAC dan workspace bergaya Asana
 
@@ -31,7 +55,7 @@ Buka URL yang dicetak Vite. **Pratinjau akun** memilih identitas user, bukan pri
 - Filter cepat/lanjutan, chip aktif, hitungan hasil, papan/daftar dan drawer membantu pekerjaan. Nominal keuangan, status transaksi, audit dan tindakan dibatasi permission.
 - Akses dicabut/nonaktif segera memengaruhi menu/command lintas tab same-origin. Penugasan pekerjaan, custody dan riwayat tetap tersimpan untuk dialihkan.
 
-Panduan: [RBAC_Workspace.md](docs/RBAC_Workspace.md), [katalog implementasi](docs/research/asana-rbac/MODULE_CATALOG.md), [kontrak backend](docs/api/RBAC.md), [mapping layar Mobbin](docs/research/asana-rbac/SCREEN_MAPPING.md).
+Panduan: [RBAC_Workspace.md](docs/RBAC_Workspace.md), [kontrak backend](docs/api/RBAC.md), dan [Operations_Workspace.md](docs/Operations_Workspace.md).
 
 ## Mencoba perjalanan pesanan
 
@@ -67,29 +91,16 @@ Data awal menyediakan contoh invoice selama perawatan, cucian dengan layanan ant
 - Editor Data Induk adalah sandbox CRUD. Perubahan record di sana belum mengubah katalog booking, cakupan cabang, maupun kebijakan aktif.
 - Manifest dan service worker tersedia pada build produksi. Aset shell dicache untuk offline; konfirmasi perubahan bisnis memerlukan koneksi. Evaluasi kelayakan antar 24 jam dan notifikasi otomatis belum dijalankan oleh scheduler server. Waktu kesiapan/deadline demo disimpan lokal dan tampilan tracking diperbarui saat aplikasi terbuka.
 - Batas klaim 48 jam, cutoff 90 menit, dan kapasitas adalah baseline demo. Kebijakan final, tarif, dan data empat outlet harus disahkan sebelum pilot.
-- Stack backend yang direkomendasikan dokumen adalah Laravel/PostgreSQL. Prototype React ini menjadi referensi interaksi untuk implementasi berikutnya.
+- Arsitektur produksi: React PWA (lanjutan prototype ini) + backend Go + PostgreSQL. Lihat [ARCHITECTURE.md](docs/ARCHITECTURE.md), yang menggantikan rekomendasi Laravel/Livewire di blueprint §8–9.
 
 Lihat [cakupan implementasi](docs/Prototype_Coverage.md) untuk pemetaan requirement dan fungsi yang masih perlu backend.
 
-## Redesign antarmuka
-
-Pelanggan dan driver memakai gaya mobile maksimal520px. Workspace tablet/laptop kini **bergaya Asana**, mempertahankan logo/merah LaundryMoe dan Inter lokal: sidebar charcoal, halaman putih, underlined view tabs, kartu ringkas, filter dan drawer detail. Gr8r tetap menjadi referensi historis. Sepuluh screenshot Mobbin full-resolution diunduh untuk mapping Asana/RBAC. Kode React direkonstruksi dari screenshot; viewer Mobbin tidak menyediakan source aplikasi Asana.
-
-Revisi fidelity terbaru memakai dark global chrome/search, sidebar232px dengan grup ringkas, header/toolbar lebih padat, kartu dengan tag/avatar/footer, beranda panel tugas–modul, serta detail desktop nonmodal. Referensi dan hasil perbandingan: [Asana fidelity QA](docs/research/asana-fidelity/QA.md). Screenshot serta DOM/CSS lokal tersimpan di `docs/design-references/asana-fidelity-qa/`.
-
-Halaman **Cabang & cakupan**, **Data induk**, dan **Kebijakan** memakai direktori bertabel, kategori konfigurasi, serta penjelasan kebijakan per bagian yang direkonstruksi dari referensi Asana melalui Mobbin MCP. Referensi, ekstraksi struktur komponen, pemetaan bisnis, dan hasil pemeriksaan responsif: [Settings workspace extraction & QA](docs/design-references/asana-settings/EXTRACTION.md).
-
-Penyempurnaan keterbacaan internal memakai tema semantik bersama: Inter lokal, isi 14–15px, metadata 12–13px, judul lebih tegas, nominal charcoal, badge kontras, dan aksi utama merah LaundryMoe. Tema mencakup tabel, papan, pengaturan, dialog, pencarian, serta tooltip. Analisis MCP Mobbin terbaru, screenshot sebelum/sesudah, ekstraksi markup lokal, dan 101 capture QA tersedia di [Internal readability extraction & QA](docs/design-references/asana-readability/README.md). Implementasi visual terpusat di `src/workspace/internal-theme.css`.
-
-16 ilustrasi transparan digenerasi dengan imagegen dan disimpan sebagai WebP di `src/assets/art/` (sekitar 0,5 MB total). Lihat [preview ikon](docs/design-references/icon-set-preview.jpg), [spesifikasi visual](docs/research/DESIGN_SYSTEM.md), dan [prompt aset](docs/research/ASSET_PROMPTS.md). Original PNG tersedia di `docs/design-references/generated-icons/`.
-
-Dokumentasi desain lama menyimpan referensi historis. Spesifikasi operasional terbaru tersedia di [topologi](docs/research/PAGE_TOPOLOGY.md), [komponen](docs/research/components/), dan [panduan operasional](docs/Operations_Workspace.md).
-
-Verifikasi produksi dan perilaku service worker:
+## Verifikasi & pengujian
 
 ```bash
-npm run build
-npm test
+pnpm build
+pnpm test
+pnpm validate:contracts
 ```
 
-Tes service worker memakai simulasi browser API dengan Node. QA workspace menggunakan `scripts/verify-asana-rbac.mjs` (entry lama `verify-workspace.mjs` meneruskannya). Jalankan dengan server dev aktif dan Playwright tersedia; override `PLAYWRIGHT_MODULE`, `APP_URL`, `QA_OUTPUT` bila perlu. Hasil [Asana/RBAC QA](docs/research/asana-rbac/QA.md). Cetak fisik masih perlu dicoba pada printer thermal cabang.
+Tes service worker (`scripts/pwa.test.mjs`), landing (`scripts/landing.test.mjs`), contract client (`packages/api-client/src/client.test.mjs`), dan load test race slot (`scripts/loadtest-slot-race.mjs`) berjalan dengan Node. Cetak label thermal 80mm perlu dicoba langsung pada printer cabang.

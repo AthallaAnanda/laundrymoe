@@ -8,7 +8,7 @@ Object.defineProperty(globalThis,'sessionStorage',{value:memoryStorage(),configu
 Object.defineProperty(globalThis,'navigator',{value:{onLine:true},configurable:true})
 Object.defineProperty(globalThis,'crypto',{value:webcrypto,configurable:true})
 globalThis.window={addEventListener:()=>{}}
-const built=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'scripts/fixtures/customer-runtime.ts',formats:['es']}}})
+const built=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'packages/fixtures/customer-runtime.ts',formats:['es']}}})
 const out=Array.isArray(built)?built[0]:built
 const app=await import(`data:text/javascript;base64,${Buffer.from(out.output.find(item=>item.type==='chunk').code).toString('base64')}`)
 const state=()=>JSON.parse(localStorage.getItem('lm-prototype-v2'))

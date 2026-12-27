@@ -1,0 +1,518 @@
+# Customer-facing Addresses, Orders, Realtime Tracking, Claims, Support, Inbox, Web Push.
+customerAddresses:
+  get:
+    operationId: listCustomerAddresses
+    tags: [Customer]
+    summary: List saved addresses for authenticated customer
+    security:
+      - customerSession: []
+    responses:
+      '200':
+        description: Customer addresses
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/orders_ops.yaml#/Address'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+  post:
+    operationId: createCustomerAddress
+    tags: [Customer]
+    summary: Create a pin-first address (unpinned addresses are saved as pending verification and cannot book)
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/CreateAddressInput'
+    responses:
+      '201':
+        description: Address created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/Address'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+customerAddressDetail:
+  patch:
+    operationId: updateCustomerAddress
+    tags: [Customer]
+    summary: Update saved address (never mutates historical order snapshots)
+    security:
+      - customerSession: []
+    parameters:
+      - name: addressId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/UpdateAddressInput'
+    responses:
+      '200':
+        description: Address updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/Address'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+  delete:
+    operationId: archiveCustomerAddress
+    tags: [Customer]
+    summary: Soft-archive customer address
+    security:
+      - customerSession: []
+    parameters:
+      - name: addressId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    responses:
+      '204':
+        description: Archived
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+customerOrders:
+  get:
+    operationId: listCustomerOrders
+    tags: [Orders]
+    summary: List authenticated customer orders
+    security:
+      - customerSession: []
+    parameters:
+      - name: lifecycle
+        in: query
+        schema:
+          type: string
+          enum: [confirmed, in_fulfillment, completed, cancelled]
+      - $ref: '../components/common.yaml#/parameters/CursorParam'
+      - $ref: '../components/common.yaml#/parameters/LimitParam'
+    responses:
+      '200':
+        description: Paginated orders
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, meta]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/orders_ops.yaml#/OrderSummary'
+                meta:
+                  $ref: '../components/common.yaml#/schemas/CursorMeta'
+  post:
+    operationId: createCustomerOrder
+    tags: [Orders]
+    summary: Atomically validate coverage, lock slot capacity, snapshot address/rates, and create order
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/CreateOrderInput'
+    responses:
+      '201':
+        description: Order confirmed and slot reserved
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+customerOrderDetail:
+  get:
+    operationId: getCustomerOrder
+    tags: [Orders]
+    summary: Get full customer order projection including timeline, invoice, and payment status
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+    responses:
+      '200':
+        description: Order detail
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+customerOrderCancel:
+  post:
+    operationId: cancelCustomerOrder
+    tags: [Orders]
+    summary: Self-cancel order before courier dispatch and >=2 hours before pickup start
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/CancelOrderInput'
+    responses:
+      '200':
+        description: Order cancelled and slot reservation released
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+customerOrderReschedule:
+  post:
+    operationId: rescheduleCustomerOrder
+    tags: [Orders]
+    summary: Reschedule pickup slot atomically (locks old and new slots in deterministic order)
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/RescheduleSlotInput'
+    responses:
+      '200':
+        description: Pickup rescheduled
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+customerOrderHandoverPreference:
+  post:
+    operationId: updateOrderHandoverPreference
+    tags: [Orders]
+    summary: Switch return preference where allowed (never restores lost delivery entitlement)
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/orders_ops.yaml#/HandoverPreferenceInput'
+    responses:
+      '200':
+        description: Preference updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/orders_ops.yaml#/OrderDetail'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+customerOrderEventsStream:
+  get:
+    operationId: streamCustomerOrderEvents
+    tags: [Orders]
+    summary: Server-Sent Events stream for live order status and payment updates
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          type: string
+    responses:
+      '200':
+        description: SSE event stream
+        content:
+          text/event-stream:
+            schema:
+              type: string
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+customerOrderClaims:
+  post:
+    operationId: submitOrderClaim
+    tags: [Support]
+    summary: Submit a claim on a handed-over order (late claims >48h require escalateLate=true)
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/CreateClaimInput'
+    responses:
+      '201':
+        description: Claim submitted
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Claim'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+customerClaimReply:
+  post:
+    operationId: replyToCustomerClaim
+    tags: [Support]
+    summary: Customer reply when claim status is need_info
+    security:
+      - customerSession: []
+    parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/ReplyCaseInput'
+    responses:
+      '200':
+        description: Reply appended and status moved back to reviewing
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Claim'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+customerSupportRequests:
+  get:
+    operationId: listCustomerSupportRequests
+    tags: [Support]
+    summary: List customer support requests
+    security:
+      - customerSession: []
+    responses:
+      '200':
+        description: Support requests
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/SupportRequest'
+  post:
+    operationId: createCustomerSupportRequest
+    tags: [Support]
+    summary: Submit a general or order-linked support request
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/CreateSupportRequestInput'
+    responses:
+      '201':
+        description: Support request created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/SupportRequest'
+
+customerNotifications:
+  get:
+    operationId: listCustomerNotifications
+    tags: [Notifications]
+    summary: List customer inbox notifications
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CursorParam'
+      - $ref: '../components/common.yaml#/parameters/LimitParam'
+    responses:
+      '200':
+        description: Inbox notifications
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, meta]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/NotificationItem'
+                meta:
+                  $ref: '../components/common.yaml#/schemas/CursorMeta'
+
+customerNotificationRead:
+  post:
+    operationId: markNotificationRead
+    tags: [Notifications]
+    summary: Mark an inbox notification as read
+    security:
+      - customerSession: []
+    parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    responses:
+      '204':
+        description: Marked read
+
+customerPushSubscriptions:
+  post:
+    operationId: registerPushSubscription
+    tags: [Notifications]
+    summary: Register browser VAPID Web Push subscription
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/PushSubscriptionInput'
+    responses:
+      '204':
+        description: Subscription saved
+  delete:
+    operationId: unregisterPushSubscription
+    tags: [Notifications]
+    summary: Unregister Web Push subscription (called on logout/opt-out)
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [endpoint]
+            properties:
+              endpoint:
+                type: string
+                format: uri
+    responses:
+      '204':
+        description: Subscription removed

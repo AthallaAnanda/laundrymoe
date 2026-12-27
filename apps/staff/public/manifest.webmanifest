@@ -1,0 +1,46 @@
+{
+  "id": "/staff",
+  "name": "LaundryMoe Staf",
+  "short_name": "LM Staf",
+  "description": "Operasional outlet, produksi, keuangan, dan tugas kurir LaundryMoe.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#243247",
+  "theme_color": "#243247",
+  "icons": [
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Papan Pesanan",
+      "short_name": "Pesanan",
+      "url": "/?workspacePage=pipeline",
+      "icons": [{ "src": "/pwa-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Penerimaan & Inspeksi",
+      "short_name": "Inspeksi",
+      "url": "/?workspacePage=intake",
+      "icons": [{ "src": "/pwa-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -17,7 +17,7 @@ async function load(entry) {
   const output = Array.isArray(result) ? result[0] : result
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64') + '#' + instance++)
 }
-const [prototype, workflow, billing] = await Promise.all(['scripts/fixtures/customer-runtime.ts', 'src/workflow.ts', 'src/orderBilling.ts'].map(load))
+const [prototype, workflow, billing] = await Promise.all(['packages/fixtures/customer-runtime.ts', 'packages/domain/src/workflow.ts', 'packages/domain/src/orderBilling.ts'].map(load))
 const state = () => JSON.parse(storage.get('lm-prototype-v2'))
 const order = id => state().orders.find(order => order.id === id)
 const context = (role, staffId, branchId = 'sby1') => prototype.setStaffContext({ role, staffId:staffId??({owner:'nadia',system:'satria'}[role]), branchId })
@@ -200,7 +200,7 @@ test('reload and storage events retain legacy records, invoice snapshots, staff 
   const current = state().orders.find(order => order.branchId === 'sby1')
   prototype.updateOrder({ ...current, note: 'Persisted' }, 'Dina Safitri')
   const snapshot = state()
-  const reloaded = await load('scripts/fixtures/customer-runtime.ts')
+  const reloaded = await load('packages/fixtures/customer-runtime.ts')
   assert.equal(reloaded.orderTotal(state().orders.find(order => order.id === current.id)), prototype.orderTotal(current))
   assert.equal(state().audit[0].actor, 'Sari Wulandari')
   const updated = { ...snapshot, orders: snapshot.orders.map(order => order.id === current.id ? { ...order, note: 'Other tab' } : order) }

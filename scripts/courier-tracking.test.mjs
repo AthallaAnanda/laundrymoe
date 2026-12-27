@@ -11,7 +11,7 @@ globalThis.localStorage = {
   removeItem: key => storage.delete(key),
 }
 
-const bundled = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'src/courierTracking.ts', formats: ['es'], fileName: 'tracking' } } })
+const bundled = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'packages/domain/src/courierTracking.ts', formats: ['es'], fileName: 'tracking' } } })
 const output = Array.isArray(bundled) ? bundled[0] : bundled
 const tracking = await import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64'))
 const KEY = 'lm-courier-locations-v1'

@@ -1,0 +1,715 @@
+# Billing, DOKU Payments (1:1 with docs/api/payments.openapi.json), Reconciliation, Refunds, Claims, Support, Media, Platform Ops.
+
+# --- Core Billing & DOKU Contract (preserves exact field names of docs/api/payments.openapi.json) ---
+PriceLine:
+  type: object
+  required: [label, qty, unit, price]
+  properties:
+    label:
+      type: string
+    qty:
+      type: number
+      exclusiveMinimum: 0
+    unit:
+      type: string
+    price:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+
+Invoice:
+  type: object
+  required: [id, number, issuedAt, currency, lines, subtotal, discount, total]
+  properties:
+    id:
+      type: string
+    number:
+      type: string
+    issuedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    currency:
+      const: IDR
+    lines:
+      type: array
+      minItems: 1
+      items:
+        $ref: '#/PriceLine'
+    subtotal:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    discount:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    total:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+
+Checkout:
+  type: object
+  required: [id, invoiceId, status, expiresAt]
+  properties:
+    id:
+      type: string
+    invoiceId:
+      type: string
+    status:
+      type: string
+      enum: [pending, succeeded, failed, expired]
+    url:
+      type: string
+      format: uri
+      description: Required when status is pending. HTTPS DOKU-hosted URL only.
+    expiresAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+PaymentSnapshot:
+  type: object
+  required: [orderId, invoiceId, payment, source, deliveryEligibilityLost, serverTime]
+  description: Paid requires paidAt, amount, reference, and method. Pending is not verified payment.
+  properties:
+    orderId:
+      type: string
+    invoiceId:
+      type: string
+    payment:
+      type: string
+      enum: [unpaid, pending, paid]
+    source:
+      const: doku
+    paidAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    amount:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    reference:
+      type: string
+    method:
+      type: string
+    checkout:
+      $ref: '#/Checkout'
+    readyAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    deliveryPaymentDeadline:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    deliveryEligibilityLost:
+      type: boolean
+    serverTime:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+BillingSnapshot:
+  type: object
+  required: [orderId, stage, pricing, invoice, payment]
+  description: Stage 6 requires readyAt and deliveryPaymentDeadline = readyAt + 24 hours (for delivery orders); both immutable.
+  properties:
+    orderId:
+      type: string
+    stage:
+      type: integer
+      enum: [5, 6]
+    pricing:
+      const: finalized
+    invoice:
+      $ref: '#/Invoice'
+    payment:
+      type: string
+      enum: [unpaid, pending, paid]
+    readyAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    deliveryPaymentDeadline:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+InspectionRequest:
+  type: object
+  required: [bags, quantities, condition, evidenceId]
+  properties:
+    bags:
+      type: integer
+      minimum: 1
+    quantities:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [serviceId, quantity]
+        properties:
+          serviceId:
+            type: string
+          quantity:
+            type: number
+            exclusiveMinimum: 0
+    condition:
+      type: string
+      minLength: 1
+    evidenceId:
+      type: string
+      minLength: 1
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+DokuNotification:
+  type: object
+  required: [transaction, order]
+  additionalProperties: true
+  properties:
+    transaction:
+      type: object
+      required: [status, original_request_id]
+      additionalProperties: true
+      properties:
+        status:
+          type: string
+          enum: [SUCCESS, PENDING, FAILED, EXPIRED]
+        date:
+          $ref: '../components/common.yaml#/schemas/Timestamp'
+        original_request_id:
+          type: string
+    order:
+      type: object
+      required: [invoice_number, amount]
+      additionalProperties: true
+      properties:
+        invoice_number:
+          type: string
+        amount:
+          $ref: '../components/common.yaml#/schemas/IdrAmount'
+
+# --- Finance Reconciliation & Refunds ---
+InvoiceAdjustmentInput:
+  type: object
+  required: [kind, amountIdr, reason]
+  properties:
+    kind:
+      type: string
+      enum: [debit, credit]
+    amountIdr:
+      type: integer
+      format: int64
+      minimum: 1
+    reason:
+      type: string
+      minLength: 1
+
+PosReferenceInput:
+  type: object
+  required: [provider, outletCode, transactionId, observedAmountIdr]
+  properties:
+    provider:
+      type: string
+      enum: [smartlink, manual_pos]
+      default: smartlink
+    outletCode:
+      type: string
+      minLength: 1
+    transactionId:
+      type: string
+      minLength: 1
+    observedAmountIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+
+ReconciliationCase:
+  type: object
+  required: [id, branchId, source, expectedAmountIdr, observedAmountIdr, state, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    invoiceId:
+      type: [string, 'null']
+      format: uuid
+    source:
+      type: string
+      enum: [smartlink, doku_webhook, doku_settlement]
+    expectedAmountIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    observedAmountIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    state:
+      type: string
+      enum: [open, investigating, reconciled]
+    resolutionNote:
+      type: [string, 'null']
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    resolvedAt:
+      type: [string, 'null']
+      format: date-time
+
+ResolveReconciliationInput:
+  type: object
+  required: [resolutionNote]
+  properties:
+    resolutionNote:
+      type: string
+      minLength: 1
+
+Refund:
+  type: object
+  required: [id, receiptId, orderId, branchId, status, proposedAmountIdr, proposedReason, proposedAt, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    receiptId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    orderId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    claimId:
+      type: [string, 'null']
+      format: uuid
+    status:
+      type: string
+      enum: [proposed, approved, rejected, succeeded, failed]
+    proposedAmountIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    proposedReason:
+      type: string
+    proposedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    approvedAmountIdr:
+      type: [integer, 'null']
+      format: int64
+    approvedAt:
+      type: [string, 'null']
+      format: date-time
+    decisionNote:
+      type: [string, 'null']
+    executedAmountIdr:
+      type: [integer, 'null']
+      format: int64
+    executionReference:
+      type: [string, 'null']
+    executionProofMediaId:
+      type: [string, 'null']
+      format: uuid
+    executedAt:
+      type: [string, 'null']
+      format: date-time
+    version:
+      type: integer
+      minimum: 1
+
+ProposeRefundInput:
+  type: object
+  required: [receiptId, amountIdr, reason]
+  properties:
+    receiptId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    claimId:
+      type: [string, 'null']
+      format: uuid
+    amountIdr:
+      type: integer
+      format: int64
+      minimum: 1
+    reason:
+      type: string
+      minLength: 1
+
+ApproveRefundInput:
+  type: object
+  required: [decision, expectedVersion, note]
+  properties:
+    decision:
+      type: string
+      enum: [approve, reject]
+    approvedAmountIdr:
+      type: [integer, 'null']
+      format: int64
+      minimum: 1
+      description: Required when decision is approve; cannot exceed eligible paid receipt balance.
+    note:
+      type: string
+      minLength: 1
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+RecordRefundExecutionInput:
+  type: object
+  required: [executedAmountIdr, executionReference, executionProofMediaId, expectedVersion]
+  properties:
+    executedAmountIdr:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Must equal immutable approvedAmountIdr.
+    executionReference:
+      type: string
+      minLength: 1
+    executionProofMediaId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+# --- Claims & Support ---
+CaseEvent:
+  type: object
+  required: [id, actorSide, statusSnapshot, message, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    actorName:
+      type: string
+    actorSide:
+      type: string
+      enum: [customer, staff]
+    statusSnapshot:
+      type: string
+    message:
+      type: string
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+Claim:
+  type: object
+  required: [id, orderId, branchId, category, note, status, escalated, submittedAt, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    orderId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    category:
+      type: string
+    note:
+      type: string
+    affectedServiceIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+    mediaIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+    status:
+      type: string
+      enum: [submitted, need_info, reviewing, approved, rejected, refunded]
+    escalated:
+      type: boolean
+    decisionNote:
+      type: [string, 'null']
+    refund:
+      oneOf:
+        - $ref: '#/Refund'
+        - type: 'null'
+    history:
+      type: array
+      items:
+        $ref: '#/CaseEvent'
+    submittedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    version:
+      type: integer
+      minimum: 1
+
+CreateClaimInput:
+  type: object
+  required: [category, note]
+  properties:
+    category:
+      type: string
+      minLength: 1
+    note:
+      type: string
+      minLength: 1
+    affectedServiceIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+    mediaIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+    escalateLate:
+      type: boolean
+      default: false
+      description: Required when submitted more than 48h after handover.
+
+ClaimActionInput:
+  type: object
+  required: [note, expectedVersion]
+  properties:
+    status:
+      type: string
+      enum: [reviewing, need_info, approved, rejected]
+    note:
+      type: string
+      minLength: 1
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+SupportRequest:
+  type: object
+  required: [id, customerId, category, note, status, createdAt, updatedAt, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    customerId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    orderId:
+      type: [string, 'null']
+      format: uuid
+    branchId:
+      type: [string, 'null']
+      format: uuid
+    category:
+      type: string
+    note:
+      type: string
+    status:
+      type: string
+      enum: [submitted, reviewing, need_info, resolved]
+    decisionNote:
+      type: [string, 'null']
+    mediaIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+    history:
+      type: array
+      items:
+        $ref: '#/CaseEvent'
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    updatedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    version:
+      type: integer
+      minimum: 1
+
+CreateSupportRequestInput:
+  type: object
+  required: [category, note]
+  properties:
+    orderId:
+      type: [string, 'null']
+      format: uuid
+    category:
+      type: string
+      minLength: 1
+    note:
+      type: string
+      minLength: 1
+    mediaIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+
+ReplyCaseInput:
+  type: object
+  required: [message, expectedVersion]
+  properties:
+    message:
+      type: string
+      minLength: 1
+    mediaIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+# --- Media (R2 Presigned Flow) ---
+MediaUploadIntentInput:
+  type: object
+  required: [purpose, mimeType, sizeBytes]
+  properties:
+    purpose:
+      type: string
+      enum:
+        - address_handover
+        - pickup_proof
+        - intake_condition
+        - inspection_proof
+        - delivery_proof
+        - branch_handover_proof
+        - route_handover_proof
+        - claim_evidence
+        - support_evidence
+        - refund_proof
+    mimeType:
+      type: string
+      enum: [image/jpeg, image/png, image/webp, application/pdf]
+    sizeBytes:
+      type: integer
+      minimum: 1
+      maximum: 5242880
+    branchId:
+      type: [string, 'null']
+      format: uuid
+
+MediaUploadIntentResponse:
+  type: object
+  required: [mediaId, uploadUrl, uploadMethod, requiredHeaders, expiresAt]
+  properties:
+    mediaId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    uploadUrl:
+      type: string
+      format: uri
+    uploadMethod:
+      const: PUT
+    requiredHeaders:
+      type: object
+      additionalProperties:
+        type: string
+    expiresAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+MediaCompleteInput:
+  type: object
+  properties:
+    sha256Hex:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+
+MediaObject:
+  type: object
+  required: [id, purpose, mimeType, sizeBytes, status, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    purpose:
+      type: string
+    mimeType:
+      type: string
+    sizeBytes:
+      type: integer
+    status:
+      type: string
+      enum: [pending, available, quarantined, deleted]
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+# --- Notifications, Push, Audit, Platform Ops ---
+NotificationItem:
+  type: object
+  required: [id, eventKey, title, body, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    eventKey:
+      type: string
+    title:
+      type: string
+    body:
+      type: string
+    deepLink:
+      type: string
+    readAt:
+      type: [string, 'null']
+      format: date-time
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+PushSubscriptionInput:
+  type: object
+  required: [endpoint, p256dh, authSecret]
+  properties:
+    endpoint:
+      type: string
+      format: uri
+    p256dh:
+      type: string
+    authSecret:
+      type: string
+
+AuditLogEntry:
+  type: object
+  required: [id, action, targetType, targetId, occurredAt]
+  properties:
+    id:
+      type: integer
+      format: int64
+    requestId:
+      type: string
+    actorId:
+      type: [string, 'null']
+      format: uuid
+    actorName:
+      type: string
+    branchId:
+      type: [string, 'null']
+      format: uuid
+    permissionId:
+      type: [string, 'null']
+    action:
+      type: string
+    targetType:
+      type: string
+    targetId:
+      type: string
+    reason:
+      type: string
+    beforeState:
+      type: [object, 'null']
+      additionalProperties: true
+    afterState:
+      type: [object, 'null']
+      additionalProperties: true
+    occurredAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+Incident:
+  type: object
+  required: [id, title, severity, status, summary, version, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    title:
+      type: string
+    severity:
+      type: string
+      enum: [sev1, sev2, sev3, sev4]
+    status:
+      type: string
+      enum: [open, investigating, mitigated, resolved]
+    summary:
+      type: string
+    ownerId:
+      type: [string, 'null']
+      format: uuid
+    resolvedAt:
+      type: [string, 'null']
+      format: date-time
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+ReadinessItem:
+  type: object
+  required: [id, category, code, title, status, updatedAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    category:
+      type: string
+      enum: [backup_restore, release, uat, security, pilot]
+    code:
+      type: string
+    title:
+      type: string
+    status:
+      type: string
+      enum: [pending, in_progress, passed, blocked]
+    evidenceNote:
+      type: string
+    updatedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+HealthStatus:
+  type: object
+  required: [status, checks, serverTime]
+  properties:
+    status:
+      type: string
+      enum: [ok, degraded, down]
+    checks:
+      type: object
+      additionalProperties:
+        type: string
+    serverTime:
+      $ref: '../components/common.yaml#/schemas/Timestamp'

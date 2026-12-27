@@ -1,0 +1,78 @@
+# LaundryMoe Subdomain Reverse Proxy & Static PWA Host (ADR-0002)
+# Same-origin /api/v1 proxy eliminates cross-origin CORS and keeps lm_c / lm_s cookies host-only.
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=()"
+		-Server
+	}
+}
+
+{$LMOE_DOMAIN_ROOT:laundrymoe.id} {
+	import security_headers
+	encode zstd gzip
+	root * /srv/web/landing
+	try_files {path} /index.html
+	file_server
+}
+
+{$LMOE_CUSTOMER_HOST:app.laundrymoe.id} {
+	import security_headers
+	header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://*.r2.cloudflarestorage.com https://tiles.openfreemap.org; connect-src 'self' https://*.r2.cloudflarestorage.com https://tiles.openfreemap.org https://nominatim.openstreetmap.org https://photon.komoot.io; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+	encode zstd gzip
+
+	handle /api/v1/* {
+		reverse_proxy api:8080 {
+			header_up Host {http.request.host}
+		}
+	}
+
+	handle {
+		root * /srv/web/customer
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+{$LMOE_STAFF_HOST:staff.laundrymoe.id} {
+	import security_headers
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://*.r2.cloudflarestorage.com https://tiles.openfreemap.org; connect-src 'self' https://*.r2.cloudflarestorage.com https://tiles.openfreemap.org; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+	}
+	encode zstd gzip
+
+	handle /api/v1/staff/* {
+		reverse_proxy api:8080 {
+			header_up Host {http.request.host}
+		}
+	}
+
+	handle /api/v1/media/* {
+		reverse_proxy api:8080 {
+			header_up Host {http.request.host}
+		}
+	}
+
+	handle {
+		root * /srv/web/staff
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+{$LMOE_WEBHOOK_HOST:pay-hook.laundrymoe.id} {
+	import security_headers
+	handle /webhooks/doku/notifications {
+		reverse_proxy api:8080 {
+			header_up Host {http.request.host}
+		}
+	}
+	handle {
+		respond 404
+	}
+}

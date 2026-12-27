@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { webcrypto } from 'node:crypto'
 import { build } from 'vite'
 import { memoryStorage } from './browser-storage.mjs'
-import { fixtureWriter } from './domain-fixtures.mjs'
+import { fixtureWriter } from '../packages/fixtures/domain-fixtures.mjs'
 
 const storage = new Map()
 globalThis.localStorage = memoryStorage(storage)
@@ -18,7 +18,7 @@ async function load(entry) {
   const output = Array.isArray(result) ? result[0] : result
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64') + '#' + instance++)
 }
-const [app, operations, workflow] = await Promise.all(['scripts/fixtures/customer-runtime.ts', 'src/operations.ts', 'src/workflow.ts'].map(load))
+const [app, operations, workflow] = await Promise.all(['packages/fixtures/customer-runtime.ts', 'packages/domain/src/operations.ts', 'packages/domain/src/workflow.ts'].map(load))
 const state = () => JSON.parse(storage.get('lm-prototype-v2'))
 const order = id => state().orders.find(item => item.id === id)
 const context = (role, staffId, branchId = 'sby1') => app.setStaffContext({ role, staffId, branchId })
@@ -358,7 +358,7 @@ test('cancelBatch retains route metadata, requires active branch Admin, and rele
   app.cancelCustomerOrder(id, 'Tidak jadi')
   assert.equal(state().batches.length, 2)
   const saved = state().batches
-  await load('scripts/fixtures/customer-runtime.ts')
+  await load('packages/fixtures/customer-runtime.ts')
   assert.deepEqual(state().batches, saved)
 })
 
@@ -456,7 +456,7 @@ test('recall after entitlement loss preserves the deadline and supports paid eff
   assert.equal(completed.proofName, 'Rina')
   assert.equal(completed.handoverProof, 'branch.jpg')
   assert.ok(Number.isFinite(Date.parse(completed.handedOverAt)))
-  await load('scripts/fixtures/customer-runtime.ts')
+  await load('packages/fixtures/customer-runtime.ts')
   assert.deepEqual(order(ready.id), completed)
 })
 
@@ -517,6 +517,6 @@ test('operational legacy migration is deterministic, retains persisted labels an
   assert.equal(partial.packageCount, undefined)
   reset()
   const before = state().orders
-  await load('scripts/fixtures/customer-runtime.ts')
+  await load('packages/fixtures/customer-runtime.ts')
   assert.deepEqual(state().orders, before)
 })

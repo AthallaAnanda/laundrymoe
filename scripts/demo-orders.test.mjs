@@ -7,8 +7,8 @@ async function load(entry) {
   const output = Array.isArray(bundled) ? bundled[0] : bundled
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64'))
 }
-const { createJourneyDemoOrders } = await load('src/demoOrders.ts')
-const { migrateOrder } = await load('src/orderBilling.ts')
+const { createJourneyDemoOrders } = await load('packages/domain/src/demoOrders.ts')
+const { migrateOrder } = await load('packages/domain/src/orderBilling.ts')
 const now = Date.parse('2026-10-14T08:00:00+07:00')
 const orders = createJourneyDemoOrders(now)
 

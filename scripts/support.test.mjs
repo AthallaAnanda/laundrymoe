@@ -5,7 +5,7 @@ import { memoryStorage } from './browser-storage.mjs'
 
 Object.defineProperty(globalThis, 'localStorage', { value: memoryStorage(), configurable: true })
 Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true })
-const buildResult = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'scripts/fixtures/customer-runtime.ts', formats: ['es'] } } })
+const buildResult = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'packages/fixtures/customer-runtime.ts', formats: ['es'] } } })
 const output = Array.isArray(buildResult) ? buildResult[0] : buildResult
 const source = Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64')
 const runtime = await import(`data:text/javascript;base64,${source}#support`)

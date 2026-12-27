@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {webcrypto} from 'node:crypto'
 import {build} from 'vite'
 import {memoryStorage} from './browser-storage.mjs'
-import {fixtureWriter} from './domain-fixtures.mjs'
+import {fixtureWriter} from '../packages/fixtures/domain-fixtures.mjs'
 const storage=new Map()
 globalThis.localStorage=memoryStorage(storage)
 Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:memoryStorage()})
@@ -11,7 +11,7 @@ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:tr
 Object.defineProperty(globalThis,'crypto',{configurable:true,value:webcrypto})
 globalThis.window={addEventListener(){}}
 const fixture=fixtureWriter(storage)
-async function load(){const result=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'scripts/fixtures/customer-runtime.ts',formats:['es']}}});const output=Array.isArray(result)?result[0]:result;return import('data:text/javascript;base64,'+Buffer.from(output.output.find(item=>item.type==='chunk').code).toString('base64')+'#'+crypto.randomUUID())}
+async function load(){const result=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'packages/fixtures/customer-runtime.ts',formats:['es']}}});const output=Array.isArray(result)?result[0]:result;return import('data:text/javascript;base64,'+Buffer.from(output.output.find(item=>item.type==='chunk').code).toString('base64')+'#'+crypto.randomUUID())}
 const app=await load()
 const state=()=>JSON.parse(storage.get('lm-prototype-v2')),get=id=>state().orders.find(order=>order.id===id)
 const context=(id='nadia')=>app.setStaffContext({staffId:id,branchId:'sby1'})

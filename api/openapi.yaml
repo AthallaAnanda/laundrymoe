@@ -1,0 +1,296 @@
+openapi: 3.1.0
+info:
+  title: LaundryMoe Production API
+  version: 1.0.0
+  description: |
+    Authoritative OpenAPI 3.1 contract for LaundryMoe PWA (Customer app, Staff/Courier workspace, and DOKU webhook receiver).
+    Codegen source of truth for the Go modular monolith (`oapi-codegen`) and React PWAs (`openapi-typescript` + `openapi-fetch`).
+
+    Host isolation (ADR-0002):
+    - `app.laundrymoe.id` serves customer routes and authenticates via host-only cookie `lm_c`.
+    - `staff.laundrymoe.id` serves staff/courier routes and authenticates via host-only cookie `lm_s`.
+    - `pay-hook.laundrymoe.id` exposes only `/webhooks/doku/notifications` authenticated via HMAC-SHA256.
+
+servers:
+  - url: https://app.laundrymoe.id
+    description: Customer PWA (same-origin /api/v1 proxy via Caddy)
+  - url: https://staff.laundrymoe.id
+    description: Staff & Courier PWA (same-origin /api/v1 proxy via Caddy)
+  - url: https://pay-hook.laundrymoe.id
+    description: DOKU webhook receiver
+
+tags:
+  - name: Auth
+  - name: Branches
+  - name: Catalog
+  - name: Scheduling
+  - name: Customer
+  - name: Orders
+  - name: Operations
+  - name: Logistics
+  - name: Billing
+  - name: Webhooks
+  - name: Access
+  - name: Media
+  - name: Support
+  - name: Notifications
+  - name: Reporting
+  - name: Audit
+  - name: Platform
+
+paths:
+  # --- Health ---
+  /healthz:
+    $ref: './paths/access_platform.yaml#/healthLive'
+  /readyz:
+    $ref: './paths/access_platform.yaml#/healthReady'
+
+  # --- Customer Auth & Profile ---
+  /api/v1/auth/otp/request:
+    $ref: './paths/auth.yaml#/customerOtpRequest'
+  /api/v1/auth/otp/verify:
+    $ref: './paths/auth.yaml#/customerOtpVerify'
+  /api/v1/auth/logout:
+    $ref: './paths/auth.yaml#/customerLogout'
+  /api/v1/me:
+    $ref: './paths/auth.yaml#/customerMe'
+
+  # --- Public / Customer Branches, Coverage, Catalog, Slots, Estimates ---
+  /api/v1/branches:
+    $ref: './paths/branches_catalog.yaml#/publicBranches'
+  /api/v1/coverage/check:
+    $ref: './paths/branches_catalog.yaml#/coverageCheck'
+  /api/v1/catalog:
+    $ref: './paths/branches_catalog.yaml#/publicCatalog'
+  /api/v1/slots:
+    $ref: './paths/branches_catalog.yaml#/publicSlots'
+  /api/v1/estimates:
+    $ref: './paths/branches_catalog.yaml#/customerEstimates'
+
+  # --- Customer Addresses, Orders, Tracking, Claims, Support, Notifications ---
+  /api/v1/addresses:
+    $ref: './paths/customer_orders.yaml#/customerAddresses'
+  /api/v1/addresses/{addressId}:
+    $ref: './paths/customer_orders.yaml#/customerAddressDetail'
+  /api/v1/orders:
+    $ref: './paths/customer_orders.yaml#/customerOrders'
+  /api/v1/orders/{orderId}:
+    $ref: './paths/customer_orders.yaml#/customerOrderDetail'
+  /api/v1/orders/{orderId}/cancel:
+    $ref: './paths/customer_orders.yaml#/customerOrderCancel'
+  /api/v1/orders/{orderId}/reschedule:
+    $ref: './paths/customer_orders.yaml#/customerOrderReschedule'
+  /api/v1/orders/{orderId}/handover-preference:
+    $ref: './paths/customer_orders.yaml#/customerOrderHandoverPreference'
+  /api/v1/orders/{orderId}/events:
+    $ref: './paths/customer_orders.yaml#/customerOrderEventsStream'
+  /api/v1/orders/{orderId}/invoice:
+    $ref: './paths/billing.yaml#/getOrderInvoice'
+  /api/v1/orders/{orderId}/checkout:
+    $ref: './paths/billing.yaml#/createOrderCheckout'
+  /api/v1/orders/{orderId}/payment:
+    $ref: './paths/billing.yaml#/getOrderPayment'
+  /api/v1/orders/{orderId}/claims:
+    $ref: './paths/customer_orders.yaml#/customerOrderClaims'
+  /api/v1/claims/{claimId}/reply:
+    $ref: './paths/customer_orders.yaml#/customerClaimReply'
+  /api/v1/support-requests:
+    $ref: './paths/customer_orders.yaml#/customerSupportRequests'
+  /api/v1/notifications:
+    $ref: './paths/customer_orders.yaml#/customerNotifications'
+  /api/v1/notifications/{notificationId}/read:
+    $ref: './paths/customer_orders.yaml#/customerNotificationRead'
+  /api/v1/push-subscriptions:
+    $ref: './paths/customer_orders.yaml#/customerPushSubscriptions'
+
+  # --- Shared Private Media Upload / Signed Access ---
+  /api/v1/media/upload-intents:
+    $ref: './paths/access_platform.yaml#/mediaUploadIntents'
+  /api/v1/media/{mediaId}/complete:
+    $ref: './paths/access_platform.yaml#/mediaComplete'
+  /api/v1/media/{mediaId}/url:
+    $ref: './paths/access_platform.yaml#/mediaSignedUrl'
+
+  # --- DOKU Webhook (pay-hook host only) ---
+  /webhooks/doku/notifications:
+    $ref: './paths/billing.yaml#/dokuWebhook'
+
+  # --- Staff Auth & Access ---
+  /api/v1/staff/auth/login:
+    $ref: './paths/auth.yaml#/staffLogin'
+  /api/v1/staff/auth/totp/verify:
+    $ref: './paths/auth.yaml#/staffTotpVerify'
+  /api/v1/staff/auth/logout:
+    $ref: './paths/auth.yaml#/staffLogout'
+  /api/v1/staff/me/access:
+    $ref: './paths/auth.yaml#/staffMeAccess'
+
+  # --- Staff Branch CRUD & Configuration ---
+  /api/v1/staff/branches:
+    $ref: './paths/branches_catalog.yaml#/staffBranches'
+  /api/v1/staff/branches/{branchId}:
+    $ref: './paths/branches_catalog.yaml#/staffBranchDetail'
+  /api/v1/staff/branches/{branchId}/archive:
+    $ref: './paths/branches_catalog.yaml#/staffBranchArchive'
+  /api/v1/staff/branches/{branchId}/coverage:
+    $ref: './paths/branches_catalog.yaml#/staffBranchCoverage'
+  /api/v1/staff/branches/{branchId}/coverage/preview:
+    $ref: './paths/branches_catalog.yaml#/staffBranchCoveragePreview'
+  /api/v1/staff/branches/{branchId}/coverage/versions:
+    $ref: './paths/branches_catalog.yaml#/staffBranchCoverageVersions'
+  /api/v1/staff/services:
+    $ref: './paths/branches_catalog.yaml#/staffServices'
+  /api/v1/staff/branch-rates:
+    $ref: './paths/branches_catalog.yaml#/staffBranchRates'
+  /api/v1/staff/slots:
+    $ref: './paths/branches_catalog.yaml#/staffSlots'
+  /api/v1/staff/slots/{slotId}:
+    $ref: './paths/branches_catalog.yaml#/staffSlotDetail'
+  /api/v1/staff/vehicles:
+    $ref: './paths/branches_catalog.yaml#/staffVehicles'
+  /api/v1/staff/policies:
+    $ref: './paths/branches_catalog.yaml#/staffPolicies'
+
+  # --- Staff Operations & Billing ---
+  /api/v1/staff/orders:
+    $ref: './paths/operations_logistics.yaml#/staffOrders'
+  /api/v1/staff/orders/{orderId}:
+    $ref: './paths/operations_logistics.yaml#/staffOrderDetail'
+  /api/v1/staff/orders/{orderId}/cancel:
+    $ref: './paths/operations_logistics.yaml#/staffOrderCancel'
+  /api/v1/staff/orders/{orderId}/receive:
+    $ref: './paths/operations_logistics.yaml#/staffOrderReceive'
+  /api/v1/staff/orders/{orderId}/discrepancy/resolve:
+    $ref: './paths/operations_logistics.yaml#/staffOrderDiscrepancyResolve'
+  /api/v1/staff/orders/{orderId}/finalize-inspection:
+    $ref: './paths/billing.yaml#/finalizeInspection'
+  /api/v1/staff/orders/{orderId}/jobs/{serviceId}/transition:
+    $ref: './paths/operations_logistics.yaml#/staffJobTransition'
+  /api/v1/staff/orders/{orderId}/ready:
+    $ref: './paths/billing.yaml#/markOrderReady'
+  /api/v1/staff/orders/{orderId}/storage:
+    $ref: './paths/operations_logistics.yaml#/staffOrderStorage'
+  /api/v1/staff/orders/{orderId}/labels/print-request:
+    $ref: './paths/operations_logistics.yaml#/staffOrderLabelPrintRequest'
+  /api/v1/staff/containers/{containerCode}:
+    $ref: './paths/operations_logistics.yaml#/staffContainerLookup'
+  /api/v1/staff/board/events:
+    $ref: './paths/operations_logistics.yaml#/staffBoardStream'
+
+  # --- Staff Logistics, Dispatch & Courier Visits ---
+  /api/v1/staff/orders/{orderId}/delivery-schedule:
+    $ref: './paths/operations_logistics.yaml#/staffOrderDeliverySchedule'
+  /api/v1/staff/orders/{orderId}/pickup-reschedule:
+    $ref: './paths/operations_logistics.yaml#/staffOrderPickupReschedule'
+  /api/v1/staff/batches:
+    $ref: './paths/operations_logistics.yaml#/staffBatches'
+  /api/v1/staff/batches/{batchId}:
+    $ref: './paths/operations_logistics.yaml#/staffBatchDetail'
+  /api/v1/staff/batches/{batchId}/lock:
+    $ref: './paths/operations_logistics.yaml#/staffBatchLock'
+  /api/v1/staff/batches/{batchId}/depart:
+    $ref: './paths/operations_logistics.yaml#/staffBatchDepart'
+  /api/v1/staff/batches/{batchId}/cancel:
+    $ref: './paths/operations_logistics.yaml#/staffBatchCancel'
+  /api/v1/staff/batches/{batchId}/branch-handover:
+    $ref: './paths/operations_logistics.yaml#/staffBatchBranchHandover'
+  /api/v1/staff/courier/visits:
+    $ref: './paths/operations_logistics.yaml#/courierVisits'
+  /api/v1/staff/orders/{orderId}/visits/start:
+    $ref: './paths/operations_logistics.yaml#/visitStart'
+  /api/v1/staff/orders/{orderId}/visits/pickup:
+    $ref: './paths/operations_logistics.yaml#/visitPickup'
+  /api/v1/staff/orders/{orderId}/visits/deliver:
+    $ref: './paths/operations_logistics.yaml#/visitDeliver'
+  /api/v1/staff/orders/{orderId}/visits/fail:
+    $ref: './paths/operations_logistics.yaml#/visitFail'
+  /api/v1/staff/orders/{orderId}/dispatch-release:
+    $ref: './paths/operations_logistics.yaml#/dispatchRelease'
+  /api/v1/staff/orders/{orderId}/dispatch-recall:
+    $ref: './paths/operations_logistics.yaml#/dispatchRecall'
+  /api/v1/staff/orders/{orderId}/failed-return:
+    $ref: './paths/operations_logistics.yaml#/failedReturn'
+  /api/v1/staff/orders/{orderId}/branch-handover:
+    $ref: './paths/operations_logistics.yaml#/branchHandover'
+
+  # --- Staff Finance, Reconciliation & Refunds ---
+  /api/v1/staff/invoices:
+    $ref: './paths/billing.yaml#/staffInvoices'
+  /api/v1/staff/invoices/{invoiceId}/adjustments:
+    $ref: './paths/billing.yaml#/staffInvoiceAdjustments'
+  /api/v1/staff/invoices/{invoiceId}/pos-reference:
+    $ref: './paths/billing.yaml#/staffInvoicePosReference'
+  /api/v1/staff/reconciliations:
+    $ref: './paths/billing.yaml#/staffReconciliations'
+  /api/v1/staff/reconciliations/{caseId}/resolve:
+    $ref: './paths/billing.yaml#/staffReconciliationResolve'
+  /api/v1/staff/refunds:
+    $ref: './paths/billing.yaml#/staffRefunds'
+  /api/v1/staff/refunds/{refundId}/decision:
+    $ref: './paths/billing.yaml#/staffRefundDecision'
+  /api/v1/staff/refunds/{refundId}/execution:
+    $ref: './paths/billing.yaml#/staffRefundExecution'
+
+  # --- Staff RBAC Management ---
+  /api/v1/staff/permissions:
+    $ref: './paths/access_platform.yaml#/staffPermissions'
+  /api/v1/staff/users:
+    $ref: './paths/access_platform.yaml#/staffUsers'
+  /api/v1/staff/users/{userId}:
+    $ref: './paths/access_platform.yaml#/staffUserDetail'
+  /api/v1/staff/users/{userId}/archive:
+    $ref: './paths/access_platform.yaml#/staffUserArchive'
+  /api/v1/staff/users/{userId}/effective-access:
+    $ref: './paths/access_platform.yaml#/staffUserEffectiveAccess'
+  /api/v1/staff/users/{userId}/work-impact:
+    $ref: './paths/access_platform.yaml#/staffUserWorkImpact'
+  /api/v1/staff/roles:
+    $ref: './paths/access_platform.yaml#/staffRoles'
+  /api/v1/staff/roles/{roleId}:
+    $ref: './paths/access_platform.yaml#/staffRoleDetail'
+  /api/v1/staff/roles/{roleId}/archive:
+    $ref: './paths/access_platform.yaml#/staffRoleArchive'
+  /api/v1/staff/role-assignments:
+    $ref: './paths/access_platform.yaml#/staffRoleAssignments'
+  /api/v1/staff/role-assignments/{assignmentId}/revoke:
+    $ref: './paths/access_platform.yaml#/staffRoleAssignmentRevoke'
+
+  # --- Staff Claims, Support, Reports, Audit, Platform ---
+  /api/v1/staff/claims:
+    $ref: './paths/access_platform.yaml#/staffClaims'
+  /api/v1/staff/claims/{claimId}/investigate:
+    $ref: './paths/access_platform.yaml#/staffClaimInvestigate'
+  /api/v1/staff/claims/{claimId}/escalate:
+    $ref: './paths/access_platform.yaml#/staffClaimEscalate'
+  /api/v1/staff/claims/{claimId}/decide:
+    $ref: './paths/access_platform.yaml#/staffClaimDecide'
+  /api/v1/staff/support-requests:
+    $ref: './paths/access_platform.yaml#/staffSupportRequests'
+  /api/v1/staff/support-requests/{requestId}/respond:
+    $ref: './paths/access_platform.yaml#/staffSupportRequestUpdate'
+  /api/v1/staff/reports/summary:
+    $ref: './paths/access_platform.yaml#/staffReportsSummary'
+  /api/v1/staff/audit-logs:
+    $ref: './paths/access_platform.yaml#/staffAuditLogs'
+  /api/v1/staff/incidents:
+    $ref: './paths/access_platform.yaml#/staffIncidents'
+  /api/v1/staff/readiness:
+    $ref: './paths/access_platform.yaml#/staffReadiness'
+
+components:
+  securitySchemes:
+    customerSession:
+      type: apiKey
+      in: cookie
+      name: lm_c
+      description: Host-only HttpOnly Secure SameSite=Lax session cookie scoped strictly to app.laundrymoe.id.
+    staffSession:
+      type: apiKey
+      in: cookie
+      name: lm_s
+      description: Host-only HttpOnly Secure SameSite=Lax session cookie scoped strictly to staff.laundrymoe.id.
+    dokuSignature:
+      type: apiKey
+      in: header
+      name: Signature
+      description: HMAC-SHA256 signature over exact raw request body, request target, Client-Id, Request-Id, and Request-Timestamp.

@@ -1,0 +1,809 @@
+# Addresses, Orders, Intake, Production/QC/Packing, Labels, Dispatch Batches, Visits, Handover.
+Address:
+  type: object
+  required: [id, label, kind, addressLine, recipientName, recipientPhone, verificationStatus, isDefault, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    label:
+      type: string
+    kind:
+      type: string
+      enum: [house, apartment, office]
+    addressLine:
+      type: string
+    street:
+      type: string
+    building:
+      type: string
+    unit:
+      type: string
+    floor:
+      type: string
+    landmarkNote:
+      type: string
+    recipientName:
+      type: string
+    recipientPhone:
+      type: string
+    location:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoPoint'
+        - type: 'null'
+    coordinateSource:
+      type: string
+      enum: [pin, gps, manual_pending]
+    verificationStatus:
+      type: string
+      enum: [verified, pending]
+    isDefault:
+      type: boolean
+    version:
+      type: integer
+      minimum: 1
+
+CreateAddressInput:
+  type: object
+  required: [label, addressLine, recipientName, recipientPhone]
+  properties:
+    label:
+      type: string
+      minLength: 1
+    kind:
+      type: string
+      enum: [house, apartment, office]
+      default: house
+    addressLine:
+      type: string
+      minLength: 1
+    street:
+      type: string
+    building:
+      type: string
+    unit:
+      type: string
+    floor:
+      type: string
+    landmarkNote:
+      type: string
+    recipientName:
+      type: string
+      minLength: 1
+    recipientPhone:
+      type: string
+      minLength: 6
+    location:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoPoint'
+        - type: 'null'
+    coordinateSource:
+      type: string
+      enum: [pin, gps, manual_pending]
+      default: pin
+    isDefault:
+      type: boolean
+      default: false
+
+UpdateAddressInput:
+  type: object
+  required: [expectedVersion]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    label:
+      type: string
+    kind:
+      type: string
+      enum: [house, apartment, office]
+    addressLine:
+      type: string
+    street:
+      type: string
+    building:
+      type: string
+    unit:
+      type: string
+    floor:
+      type: string
+    landmarkNote:
+      type: string
+    recipientName:
+      type: string
+    recipientPhone:
+      type: string
+    location:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoPoint'
+        - type: 'null'
+    isDefault:
+      type: boolean
+
+CreateOrderInput:
+  type: object
+  required: [pickupAddressId, pickupSlotId, requestedLines, bagCount, pickupHandoverMode, returnMethod, acceptedPolicyVersionId]
+  properties:
+    pickupAddressId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    deliveryAddressId:
+      type: [string, 'null']
+      format: uuid
+    pickupSlotId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    requestedLines:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [serviceId]
+        properties:
+          serviceId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          estimatedQty:
+            type: [number, 'null']
+            exclusiveMinimum: 0
+          notes:
+            type: string
+    bagCount:
+      type: integer
+      minimum: 1
+      maximum: 50
+    pickupHandoverMode:
+      type: string
+      enum: [direct, deposit, unattended]
+    handoverPhotoMediaId:
+      type: [string, 'null']
+      format: uuid
+      description: Required when pickupHandoverMode is unattended.
+    returnMethod:
+      type: string
+      enum: [delivery, branch]
+    promoCode:
+      type: [string, 'null']
+    repeatFrequency:
+      type: [string, 'null']
+      enum: [weekly, biweekly, monthly, null]
+    customerNote:
+      type: string
+      maxLength: 500
+    acceptedPolicyVersionId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+
+OrderSummary:
+  type: object
+  required:
+    - id
+    - publicNumber
+    - branchId
+    - customerId
+    - lifecycle
+    - pricingStatus
+    - paymentStatus
+    - handoverStatus
+    - custodyHolder
+    - returnMethod
+    - bagCount
+    - pickupAt
+    - deliveryEligibilityLost
+    - version
+    - createdAt
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    publicNumber:
+      type: string
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    customerId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    customerName:
+      type: string
+    lifecycle:
+      type: string
+      enum: [confirmed, in_fulfillment, completed, cancelled]
+    pricingStatus:
+      type: string
+      enum: [estimated, finalized]
+    paymentStatus:
+      type: string
+      enum: [unpaid, pending, paid]
+    handoverStatus:
+      type: string
+      enum:
+        - not_ready
+        - ready_unpaid
+        - ready_for_delivery
+        - ready_for_branch_pickup
+        - scheduled
+        - out_for_delivery
+        - delivery_failed
+        - self_pickup_required
+        - handed_over
+        - return_required
+        - returned
+    custodyHolder:
+      type: string
+      enum: [customer, courier, branch, recipient]
+    customerPhase:
+      type: integer
+      minimum: 0
+      maximum: 9
+      description: Projected customer timeline index (0..9).
+    returnMethod:
+      type: string
+      enum: [delivery, branch]
+    bagCount:
+      type: integer
+      minimum: 1
+    packageCount:
+      type: [integer, 'null']
+    storageLocation:
+      type: string
+    pickupAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    etaAt:
+      type: [string, 'null']
+      format: date-time
+    readyAt:
+      type: [string, 'null']
+      format: date-time
+    deliveryPaymentDeadline:
+      type: [string, 'null']
+      format: date-time
+    deliveryEligibilityLost:
+      type: boolean
+    paidAt:
+      type: [string, 'null']
+      format: date-time
+    handedOverAt:
+      type: [string, 'null']
+      format: date-time
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+OrderDetail:
+  allOf:
+    - $ref: '#/OrderSummary'
+    - type: object
+      properties:
+        pickupAddress:
+          $ref: '#/Address'
+        deliveryAddress:
+          oneOf:
+            - $ref: '#/Address'
+            - type: 'null'
+        requestedLines:
+          type: array
+          items:
+            $ref: './billing_support.yaml#/PriceLine'
+        actualLines:
+          type: array
+          items:
+            $ref: './billing_support.yaml#/PriceLine'
+        jobs:
+          type: array
+          items:
+            $ref: '#/LaundryJob'
+        containers:
+          type: array
+          items:
+            $ref: '#/OrderContainer'
+        bagDiscrepancy:
+          oneOf:
+            - $ref: '#/BagDiscrepancy'
+            - type: 'null'
+        invoice:
+          oneOf:
+            - $ref: './billing_support.yaml#/Invoice'
+            - type: 'null'
+        payment:
+          oneOf:
+            - $ref: './billing_support.yaml#/PaymentSnapshot'
+            - type: 'null'
+        canSelfCancel:
+          type: boolean
+        cancellationDeadline:
+          type: [string, 'null']
+          format: date-time
+        events:
+          type: array
+          items:
+            $ref: '#/OrderEvent'
+
+OrderEvent:
+  type: object
+  required: [id, eventType, actorSide, occurredAt]
+  properties:
+    id:
+      type: integer
+      format: int64
+    eventType:
+      type: string
+    actorSide:
+      type: string
+      enum: [customer, staff, system]
+    payload:
+      type: object
+      additionalProperties: true
+    occurredAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+BagDiscrepancy:
+  type: object
+  required: [id, expectedBags, actualBags, reason, status, reportedAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    expectedBags:
+      type: integer
+    actualBags:
+      type: integer
+    reason:
+      type: string
+    status:
+      type: string
+      enum: [open, resolved]
+    decision:
+      type: [string, 'null']
+    reportedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    resolvedAt:
+      type: [string, 'null']
+      format: date-time
+
+LaundryJob:
+  type: object
+  required: [id, orderId, serviceId, serviceName, status, reworkCount, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    orderId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    serviceId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    serviceName:
+      type: string
+    status:
+      type: string
+      enum: [queued, working, qc, rework, packed, on_hold, cancelled]
+    reworkCount:
+      type: integer
+      minimum: 0
+    assignedTo:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/ActorSummary'
+        - type: 'null'
+    lastQcPassed:
+      type: [boolean, 'null']
+    lastQcAt:
+      type: [string, 'null']
+      format: date-time
+    lastQcNote:
+      type: [string, 'null']
+    etaAt:
+      type: [string, 'null']
+      format: date-time
+    packedAt:
+      type: [string, 'null']
+      format: date-time
+    version:
+      type: integer
+      minimum: 1
+
+OrderContainer:
+  type: object
+  required: [id, orderId, kind, sequenceNo, code, qrPayload]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    orderId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    kind:
+      type: string
+      enum: [bag, package]
+    sequenceNo:
+      type: integer
+      minimum: 1
+    code:
+      type: string
+    qrPayload:
+      type: string
+
+CancelOrderInput:
+  type: object
+  required: [reason, expectedVersion]
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500
+    expectedVersion:
+      type: integer
+      minimum: 1
+    disposition:
+      type: [string, 'null']
+      enum: [return_pending, null]
+      description: Staff-only when cancelling after pickup custody has started.
+
+RescheduleSlotInput:
+  type: object
+  required: [slotId, expectedVersion]
+  properties:
+    slotId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    expectedVersion:
+      type: integer
+      minimum: 1
+    reason:
+      type: string
+
+HandoverPreferenceInput:
+  type: object
+  required: [returnMethod, expectedVersion]
+  properties:
+    returnMethod:
+      type: string
+      enum: [delivery, branch]
+    deliveryAddressId:
+      type: [string, 'null']
+      format: uuid
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+ReceiveIntakeInput:
+  type: object
+  required: [actualBags, expectedVersion]
+  properties:
+    actualBags:
+      type: integer
+      minimum: 1
+    conditionNotes:
+      type: string
+    discrepancyReason:
+      type: [string, 'null']
+      description: Required when actualBags != expected bags.
+    evidenceMediaId:
+      type: [string, 'null']
+      format: uuid
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+ResolveDiscrepancyInput:
+  type: object
+  required: [decision, expectedVersion]
+  properties:
+    decision:
+      type: string
+      minLength: 1
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+JobTransitionInput:
+  type: object
+  required: [targetStatus, expectedVersion]
+  properties:
+    targetStatus:
+      type: string
+      enum: [working, qc, rework, packed]
+    qcPassed:
+      type: [boolean, 'null']
+    checklist:
+      type: object
+      additionalProperties:
+        type: boolean
+    reason:
+      type: string
+    assignedTo:
+      type: [string, 'null']
+      format: uuid
+    packageCount:
+      type: [integer, 'null']
+      minimum: 1
+      description: Required when packing the final remaining service line.
+    storageLocation:
+      type: [string, 'null']
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+UpdateStorageInput:
+  type: object
+  required: [storageLocation, expectedVersion]
+  properties:
+    storageLocation:
+      type: string
+      minLength: 1
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+PrintLabelsInput:
+  type: object
+  required: [kind, containerIds]
+  properties:
+    kind:
+      type: string
+      enum: [bag, package]
+    containerIds:
+      type: array
+      minItems: 1
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+    isReprint:
+      type: boolean
+      default: false
+
+RouteBatch:
+  type: object
+  required: [id, branchId, slotId, courierId, state, stops, version, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    slotId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    courierId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    courierName:
+      type: string
+    vehicleId:
+      type: [string, 'null']
+      format: uuid
+    vehicleLabel:
+      type: string
+    state:
+      type: string
+      enum: [draft, locked, departed, completed, cancelled]
+    stops:
+      type: array
+      items:
+        $ref: '#/RouteStop'
+    lockedAt:
+      type: [string, 'null']
+      format: date-time
+    departedAt:
+      type: [string, 'null']
+      format: date-time
+    cancelledAt:
+      type: [string, 'null']
+      format: date-time
+    cancelReason:
+      type: [string, 'null']
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+RouteStop:
+  type: object
+  required: [id, batchId, orderId, orderPublicNumber, visitType, sequenceNo, state]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    batchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    orderId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    orderPublicNumber:
+      type: string
+    visitType:
+      type: string
+      enum: [pickup, delivery, return]
+    sequenceNo:
+      type: integer
+      minimum: 1
+    state:
+      type: string
+      enum: [scheduled, assigned, en_route, succeeded, failed, cancelled]
+    address:
+      $ref: '#/Address'
+
+CreateBatchInput:
+  type: object
+  required: [branchId, slotId, courierId, orderedStops]
+  properties:
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    slotId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    courierId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    vehicleId:
+      type: [string, 'null']
+      format: uuid
+    orderedStops:
+      type: array
+      minItems: 1
+      maxItems: 8
+      items:
+        type: object
+        required: [orderId, visitType]
+        properties:
+          orderId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          visitType:
+            type: string
+            enum: [pickup, delivery, return]
+
+UpdateBatchInput:
+  type: object
+  required: [expectedVersion]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    courierId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    vehicleId:
+      type: [string, 'null']
+      format: uuid
+    orderedStops:
+      type: array
+      minItems: 1
+      maxItems: 8
+      items:
+        type: object
+        required: [orderId, visitType]
+        properties:
+          orderId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          visitType:
+            type: string
+            enum: [pickup, delivery, return]
+
+VersionedActionInput:
+  type: object
+  required: [expectedVersion]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    reason:
+      type: string
+
+VisitStartInput:
+  type: object
+  required: [stopId, expectedVersion]
+  properties:
+    stopId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    clientEventId:
+      type: string
+    deviceOccurredAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+VisitCompleteInput:
+  type: object
+  required: [stopId, containerCount, recipientName, evidenceMediaId, expectedVersion]
+  properties:
+    stopId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    containerCount:
+      type: integer
+      minimum: 1
+    recipientName:
+      type: string
+      minLength: 1
+    evidenceMediaId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    discrepancyReason:
+      type: [string, 'null']
+    note:
+      type: string
+    location:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoPoint'
+        - type: 'null'
+    clientEventId:
+      type: string
+    deviceOccurredAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+VisitFailInput:
+  type: object
+  required: [stopId, reason, expectedVersion]
+  properties:
+    stopId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    reason:
+      type: string
+      minLength: 1
+    evidenceMediaId:
+      type: [string, 'null']
+      format: uuid
+    clientEventId:
+      type: string
+    deviceOccurredAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+DispatchHandoverInput:
+  type: object
+  required: [batchId, packageCount, expectedVersion]
+  properties:
+    batchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    packageCount:
+      type: integer
+      minimum: 1
+    reason:
+      type: string
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+FailedReturnInput:
+  type: object
+  required: [stopId, packageCount, expectedVersion]
+  properties:
+    stopId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    packageCount:
+      type: integer
+      minimum: 1
+    note:
+      type: string
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+BranchHandoverInput:
+  type: object
+  required: [packageCount, recipientName, evidenceMediaId, expectedVersion]
+  properties:
+    packageCount:
+      type: integer
+      minimum: 1
+    recipientName:
+      type: string
+      minLength: 1
+    evidenceMediaId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    note:
+      type: string
+    expectedVersion:
+      type: integer
+      minimum: 1
+
+RouteBranchHandoverInput:
+  type: object
+  required: [recipientName, proofMediaId, items, expectedVersion]
+  properties:
+    recipientName:
+      type: string
+      minLength: 1
+    proofMediaId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    items:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [orderId, bagCount]
+        properties:
+          orderId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          bagCount:
+            type: integer
+            minimum: 1
+          note:
+            type: string
+    expectedVersion:
+      type: integer
+      minimum: 1

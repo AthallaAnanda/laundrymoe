@@ -1,0 +1,28 @@
+name: laundrymoe-dev
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: laundrymoe_dev
+      POSTGRES_USER: laundrymoe
+      POSTGRES_PASSWORD: laundrymoe_dev_password
+      TZ: UTC
+    volumes:
+      - pg_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laundrymoe -d laundrymoe_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.22
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  pg_dev_data:

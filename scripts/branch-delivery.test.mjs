@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { webcrypto } from 'node:crypto'
 import { build } from 'vite'
 import { memoryStorage } from './browser-storage.mjs'
-import { fixtureWriter } from './domain-fixtures.mjs'
+import { fixtureWriter } from '../packages/fixtures/domain-fixtures.mjs'
 
 const storage = new Map()
 globalThis.localStorage = memoryStorage(storage)
@@ -18,8 +18,8 @@ async function load(entry) {
   const output = Array.isArray(bundled) ? bundled[0] : bundled
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64') + '#' + instance++)
 }
-const app = await load('scripts/fixtures/customer-runtime.ts')
-const { statusOf } = await load('src/data.ts')
+const app = await load('packages/fixtures/customer-runtime.ts')
+const { statusOf } = await load('packages/domain/src/data.ts')
 const state = () => JSON.parse(storage.get('lm-prototype-v2'))
 const order = condition => state().orders.find(order => order.demoCondition === condition)
 const slot = () => state().slots.find(slot => slot.branchId === 'sby1' && slot.day === app.dateKey(1) && slot.start === 16)
@@ -90,7 +90,7 @@ test('demo migration replaces duplicate seed records, preserves customer-created
   const custom = { ...saved.orders[0], id: 'customer-created', code: 'LM-CUSTOMER', demoSequence: undefined, demoCondition: undefined }
   const oldDuplicate = { ...saved.orders[0], id: 'demo-journey-01', demoCondition: undefined }
   storage.set('lm-prototype-v2', JSON.stringify({ ...saved, journeyDemoVersion: 1, orders: [...saved.orders, oldDuplicate, custom] }))
-  await load('scripts/fixtures/customer-runtime.ts')
+  await load('packages/fixtures/customer-runtime.ts')
   const migrated = state()
   assert.equal(migrated.journeyDemoVersion, 2)
   const demo = migrated.orders.filter(order => order.demoCondition)
@@ -98,7 +98,7 @@ test('demo migration replaces duplicate seed records, preserves customer-created
   assert.equal(new Set(demo.map(order => order.demoCondition)).size, 20)
   assert.deepEqual(migrated.orders.find(order => order.id === custom.id), JSON.parse(JSON.stringify(custom)))
   assert.equal(migrated.orders.some(order => order.id === oldDuplicate.id), false)
-  await load('scripts/fixtures/customer-runtime.ts')
+  await load('packages/fixtures/customer-runtime.ts')
   assert.deepEqual(state().orders, migrated.orders)
 })
 
@@ -107,7 +107,7 @@ test('migration retains demo orders with audit activity instead of overwriting i
   const saved = state()
   const original = { ...saved.orders.find(order => order.id === 'o1'), note: 'Catatan pengguna yang harus tetap ada' }
   storage.set('lm-prototype-v2', JSON.stringify({ ...saved, journeyDemoVersion: 1, orders: saved.orders.map(order => order.id === original.id ? original : order), audit: [{ id: 'activity', actor: 'Pelanggan', branchId: 'sby1', target: original.code, action: 'Memperbarui pesanan', at: new Date().toISOString() }] }))
-  await load('scripts/fixtures/customer-runtime.ts')
+  await load('packages/fixtures/customer-runtime.ts')
   assert.deepEqual(state().orders.find(order => order.id === original.id), original)
   assert.equal(state().orders.filter(order => order.id === original.id).length, 1)
 })

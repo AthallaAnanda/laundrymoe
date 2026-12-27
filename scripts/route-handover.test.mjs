@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { webcrypto } from 'node:crypto'
 import { build } from 'vite'
 import { memoryStorage } from './browser-storage.mjs'
-import { fixtureWriter } from './domain-fixtures.mjs'
+import { fixtureWriter } from '../packages/fixtures/domain-fixtures.mjs'
 const storage=new Map()
 globalThis.localStorage=memoryStorage(storage)
 Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:memoryStorage()})
@@ -12,7 +12,7 @@ Object.defineProperty(globalThis,'crypto',{configurable:true,value:webcrypto})
 globalThis.window={addEventListener(){}}
 const fixture=fixtureWriter(storage)
 async function load(entry){const result=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry,formats:['es']}}});const output=Array.isArray(result)?result[0]:result;return import('data:text/javascript;base64,'+Buffer.from(output.output.find(item=>item.type==='chunk').code).toString('base64'))}
-const app=await load('scripts/fixtures/customer-runtime.ts'),routes=await load('src/routeHandover.ts')
+const app=await load('packages/fixtures/customer-runtime.ts'),routes=await load('packages/domain/src/routeHandover.ts')
 const state=()=>JSON.parse(storage.get('lm-prototype-v2'))
 const order=id=>state().orders.find(item=>item.id===id)
 const batch=id=>state().batches.find(item=>item.id===id)

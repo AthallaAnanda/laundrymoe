@@ -1,0 +1,218 @@
+# Customer OTP + Session and Staff Email/Password + TOTP + Access endpoints.
+customerOtpRequest:
+  post:
+    operationId: requestCustomerOtp
+    tags: [Auth]
+    summary: Request customer OTP via WhatsApp (primary) or email (fallback)
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/OtpRequestInput'
+    responses:
+      '200':
+        description: OTP dispatched
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/OtpRequestResult'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+      '429':
+        $ref: '../components/common.yaml#/responses/RateLimited'
+      '503':
+        $ref: '../components/common.yaml#/responses/ServiceUnavailable'
+
+customerOtpVerify:
+  post:
+    operationId: verifyCustomerOtp
+    tags: [Auth]
+    summary: Verify OTP and issue host-only customer session cookie (lm_c)
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/OtpVerifyInput'
+    responses:
+      '200':
+        description: Session issued
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/CustomerSessionResponse'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '429':
+        $ref: '../components/common.yaml#/responses/RateLimited'
+
+customerLogout:
+  post:
+    operationId: logoutCustomer
+    tags: [Auth]
+    summary: Revoke current customer session and clear cookie
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    responses:
+      '204':
+        description: Logged out
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+
+customerMe:
+  get:
+    operationId: getCustomerMe
+    tags: [Auth]
+    summary: Get authenticated customer profile
+    security:
+      - customerSession: []
+    responses:
+      '200':
+        description: Customer profile
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/CustomerProfile'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+  patch:
+    operationId: updateCustomerMe
+    tags: [Auth]
+    summary: Update authenticated customer profile and notification preferences
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/UpdateCustomerProfileInput'
+    responses:
+      '200':
+        description: Updated profile
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/CustomerProfile'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffLogin:
+  post:
+    operationId: loginStaff
+    tags: [Auth]
+    summary: Staff login with email and password (issues host-only lm_s cookie)
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/StaffLoginInput'
+    responses:
+      '200':
+        description: Authenticated or TOTP step required
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/StaffLoginResponse'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '429':
+        $ref: '../components/common.yaml#/responses/RateLimited'
+
+staffTotpVerify:
+  post:
+    operationId: verifyStaffTotp
+    tags: [Auth]
+    summary: Complete staff MFA TOTP verification
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/StaffTotpVerifyInput'
+    responses:
+      '200':
+        description: TOTP verified
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/EffectiveAccessResponse'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '429':
+        $ref: '../components/common.yaml#/responses/RateLimited'
+
+staffLogout:
+  post:
+    operationId: logoutStaff
+    tags: [Auth]
+    summary: Revoke current staff session
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    responses:
+      '204':
+        description: Logged out
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+
+staffMeAccess:
+  get:
+    operationId: getStaffMyAccess
+    tags: [Access]
+    summary: Effective permissions, branch scopes, role provenance, and accessRevision for current staff session
+    security:
+      - staffSession: []
+    responses:
+      '200':
+        description: Effective access
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/EffectiveAccessResponse'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'

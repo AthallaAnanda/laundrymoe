@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { webcrypto } from 'node:crypto'
 import { build } from 'vite'
 import { memoryStorage } from './browser-storage.mjs'
-import { fixtureWriter } from './domain-fixtures.mjs'
+import { fixtureWriter } from '../packages/fixtures/domain-fixtures.mjs'
 
 const storage = new Map()
 globalThis.localStorage = memoryStorage(storage)
@@ -19,7 +19,7 @@ async function load(entry,probeHooks=false) {
   const output = Array.isArray(built) ? built[0] : built
   return import('data:text/javascript;base64,'+Buffer.from(output.output.find(item=>item.type==='chunk').code).toString('base64')+'#'+instance++)
 }
-const [app,rbac,workflow] = await Promise.all(['scripts/fixtures/customer-runtime.ts','src/access/rbac.ts','src/workflow.ts'].map(load))
+const [app,rbac,workflow] = await Promise.all(['packages/fixtures/customer-runtime.ts','packages/domain/src/access/rbac.ts','packages/domain/src/workflow.ts'].map(load))
 const state = () => JSON.parse(storage.get('lm-prototype-v2'))
 const order = id => state().orders.find(item=>item.id===id)
 const context = (id,branchId='sby1',role='operator') => app.setStaffContext({staffId:id,branchId,role})
@@ -389,7 +389,7 @@ test('labels distinguish reprint permission and CSV defaults to reports.export w
 test('access context snapshots are cached and context/grant changes notify external-store subscribers',async()=>{
   reset(); custom('reader',['orders.read'])
   globalThis.__rbacHookProbes=[]; globalThis.__rbacHookNotifications=0
-  const reactive=await load('scripts/fixtures/customer-runtime.ts',true)
+  const reactive=await load('packages/fixtures/customer-runtime.ts',true)
   const first=reactive.useAccessContext()
   assert.equal(reactive.useAccessContext(),first)
   reactive.setStaffContext({staffId:'reader',branchId:'sby1'})
@@ -411,10 +411,10 @@ test('access context snapshots are cached and context/grant changes notify exter
 test('persisted revocations survive reload and migration never restores grants',async()=>{
   reset(); custom('worker',['orders.read']); app.revokeRoleAssignment('grant-worker')
   const before=app.getAccessState()
-  const reloaded=await load('scripts/fixtures/customer-runtime.ts')
+  const reloaded=await load('packages/fixtures/customer-runtime.ts')
   assert.deepEqual(reloaded.getAccessState(),before)
   assert.equal(reloaded.canForUser('worker','orders.read','sby1'),false)
   fixture(current=>({...current,access:{...current.access,assignments:[]}}))
-  const empty=await load('scripts/fixtures/customer-runtime.ts')
+  const empty=await load('packages/fixtures/customer-runtime.ts')
   assert.deepEqual(empty.getAccessState().assignments,[])
 })

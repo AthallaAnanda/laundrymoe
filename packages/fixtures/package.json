@@ -1,0 +1,12 @@
+{
+  "name": "@laundrymoe/fixtures",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./payment-fixtures.json": "./payment-fixtures.json",
+    "./customer-runtime.ts": "./customer-runtime.ts",
+    "./domain-fixtures.mjs": "./domain-fixtures.mjs"
+  }
+}

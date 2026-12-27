@@ -1,0 +1,67 @@
+.workspace-theme.ws-modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: transparent;
+  isolation: isolate;
+}
+.ws-modal-backdrop { position: absolute; inset: 0; z-index: -1; background: #1e1f214d; opacity: 1; transition: opacity 200ms var(--motion-ease-out); }
+.ws-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ws-border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 20px 64px #1e1f212e;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 200ms var(--motion-ease-out), transform 200ms var(--motion-ease-out);
+}
+.ws-modal-header { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 20px; min-height: 56px; padding: 10px 16px 10px 24px; border-bottom: 1px solid #eceef1; }
+.workspace-theme .ws-modal-header h2 { min-width: 0; margin: 0; color: #575d69; font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: -.015em; }
+.ws-modal-close { display: grid; flex-shrink: 0; place-items: center; width: 32px; height: 32px; border-radius: 5px; color: #9298a4; }
+.ws-modal-close:hover { background: var(--color-canvas); }
+.ws-modal :is(button, a, input[type='checkbox'], input[type='radio'], summary, [tabindex='0']):focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.ws-modal-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px; scrollbar-gutter: stable; color: #525966; font-size: 13px; line-height: 1.6; }
+.ws-modal-footer { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid #eceef1; background: #fff; }
+.ws-modal .ws-action { min-height: 36px; border-radius: 5px; font-size: 12px; font-weight: 500; }
+.ws-modal :is(input:not([type='checkbox']):not([type='radio']):not([type='file']),select,textarea) { min-height: 36px; border-radius: 5px; border-color: #e1e4e9; font-size: 13px; font-weight: 400; }
+.ws-modal label { font-weight: 500; }
+.ws-modal .pd-info { padding: 12px 14px; border: 1px solid #eceef1; border-radius: 5px; color: #7b818e; background: #fafafb; font-size: 12px; }
+.ws-job-title { margin: 0; color: #30343e; font-size: 22px; font-weight: 600; line-height: 30px; letter-spacing: -.035em; }
+.ws-job-context { margin-top: 4px; color: #9a9eaa; font-size: 12px; }
+.ws-job-properties { display: grid; grid-template-columns: 130px minmax(0,1fr); align-items: center; gap: 14px 12px; padding-block: 4px 12px; font-size: 13px; }
+.ws-job-properties dt { color: #9298a4; font-size: 12px; }
+.ws-job-properties dd { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: #596170; }
+.ws-job-assignment { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid #eceef1; }
+.ws-job-assignment > label { flex: 1; }
+.ws-modal .pd-qc-choice button { min-height: 36px; border-radius: 5px; font-size: 12px; font-weight: 500; }
+.ws-modal-layer[data-state='closing'] .ws-modal { opacity: 0; transform: scale(.99); transition-duration: 150ms; }
+.ws-modal-layer[data-state='closing'] .ws-modal-backdrop { opacity: 0; transition-duration: 150ms; }
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .ws-modal-layer[data-state='open'] .ws-modal { opacity: 0; transform: scale(.98); }
+    .ws-modal-layer[data-state='open'] .ws-modal-backdrop { opacity: 0; }
+  }
+}
+@media (max-width: 767px), (max-height: 600px) {
+  .workspace-theme.ws-modal-layer { padding: 16px; }
+  .ws-modal-header { padding: 12px 16px 12px 20px; }
+  .ws-modal-body { padding: 20px; }
+}
+@media (max-width: 1023px), (any-pointer: coarse) {
+  .ws-modal .ws-action, .ws-modal-close, .ws-modal .pd-qc-choice button, .ws-modal :is(input:not([type='checkbox']):not([type='radio']):not([type='file']),select) { min-height: 44px; }
+  .ws-modal-close { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-modal-layer[data-state='closing'] .ws-modal { transform: none; }
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {webcrypto} from 'node:crypto'
 import {build} from 'vite'
 import {memoryStorage} from './browser-storage.mjs'
-import {fixtureWriter} from './domain-fixtures.mjs'
+import {fixtureWriter} from '../packages/fixtures/domain-fixtures.mjs'
 const storage=new Map()
 globalThis.localStorage=memoryStorage(storage)
 Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:memoryStorage()})
@@ -11,7 +11,7 @@ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:tr
 Object.defineProperty(globalThis,'crypto',{configurable:true,value:webcrypto})
 globalThis.window={addEventListener(){}}
 const fixture=fixtureWriter(storage)
-async function load(){const built=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'src/prototype.ts',formats:['es']}}});const output=Array.isArray(built)?built[0]:built;return import('data:text/javascript;base64,'+Buffer.from(output.output.find(item=>item.type==='chunk').code).toString('base64')+'#'+crypto.randomUUID())}
+async function load(){const built=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'packages/domain/src/prototype.ts',formats:['es']}}});const output=Array.isArray(built)?built[0]:built;return import('data:text/javascript;base64,'+Buffer.from(output.output.find(item=>item.type==='chunk').code).toString('base64')+'#'+crypto.randomUUID())}
 const app=await load(),state=()=>JSON.parse(storage.get('lm-prototype-v2')),role=id=>state().access.roles.find(role=>role.id===id)
 function reset(){app.setStaffContext();app.resetPrototype();app.setStaffContext({staffId:'nadia',branchId:'sby1'});navigator.onLine=true;for(const id of ['one','two'])app.saveAccessRole({id,name:`Role ${id}`,description:'Matrix QA',active:true,permissions:['orders.read']})}
 function unchanged(fn,pattern){const before=storage.get('lm-prototype-v2');assert.throws(fn,pattern);assert.equal(storage.get('lm-prototype-v2'),before)}

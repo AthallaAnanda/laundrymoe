@@ -1,0 +1,454 @@
+# Billing, DOKU Checkout/Webhook (exact contract parity with docs/api/payments.openapi.json), Reconciliation & Refunds.
+finalizeInspection:
+  post:
+    operationId: finalizeInspection
+    tags: [Billing]
+    summary: Record actual inspected quantities, issue final invoice, and open production jobs atomically (inspection.finalize)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/InspectionRequest'
+    responses:
+      '200':
+        description: Final invoice issued and production queued (matches payments.openapi.json BillingSnapshot)
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/BillingSnapshot'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+markOrderReady:
+  post:
+    operationId: markOrderReady
+    tags: [Billing]
+    summary: Validate all jobs QC-packed and set immutable readyAt + 24h deliveryPaymentDeadline once (packing.confirm)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    responses:
+      '200':
+        description: Ready timestamp and deadline recorded
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/BillingSnapshot'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+getOrderInvoice:
+  get:
+    operationId: getInvoice
+    tags: [Billing]
+    summary: Fetch authoritative active server invoice for an order (customer owner or scoped staff invoices.read)
+    security:
+      - customerSession: []
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+    responses:
+      '200':
+        description: Active invoice
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/Invoice'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+createOrderCheckout:
+  post:
+    operationId: createCheckout
+    tags: [Billing]
+    summary: Create or reuse single active DOKU Checkout session for the active invoice (customer owner only)
+    security:
+      - customerSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    responses:
+      '200':
+        description: Active DOKU checkout URL and expiry
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/Checkout'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+      '503':
+        $ref: '../components/common.yaml#/responses/ServiceUnavailable'
+
+getOrderPayment:
+  get:
+    operationId: getPaymentStatus
+    tags: [Billing]
+    summary: Read verified payment result, server time, and delivery eligibility (never derived from browser redirect)
+    security:
+      - customerSession: []
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/OrderIdPath'
+    responses:
+      '200':
+        description: Authoritative payment snapshot
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/PaymentSnapshot'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+dokuWebhook:
+  post:
+    operationId: receiveDokuNotification
+    tags: [Webhooks]
+    summary: Server-only DOKU webhook on pay-hook subdomain; verifies HMAC-SHA256 over raw body and durably deduplicates before 200
+    security:
+      - dokuSignature: []
+    parameters:
+      - name: Client-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Request-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Request-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Signature
+        in: header
+        required: true
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/DokuNotification'
+    responses:
+      '200':
+        description: Notification durably persisted or safe duplicate acknowledged
+      '401':
+        description: Invalid signature or client ID
+      '503':
+        description: Could not durably persist notification; DOKU should retry
+
+# --- Staff Finance, Reconciliation & Refunds ---
+staffInvoices:
+  get:
+    operationId: listStaffInvoices
+    tags: [Billing]
+    summary: List branch-scoped invoices and payment status (invoices.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - $ref: '../components/common.yaml#/parameters/CursorParam'
+      - $ref: '../components/common.yaml#/parameters/LimitParam'
+    responses:
+      '200':
+        description: Invoices
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, meta]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/Invoice'
+                meta:
+                  $ref: '../components/common.yaml#/schemas/CursorMeta'
+
+staffInvoiceAdjustments:
+  post:
+    operationId: createInvoiceAdjustment
+    tags: [Billing]
+    summary: Append audited debit/credit adjustment to an invoice (invoices.read + reconciliation.update)
+    security:
+      - staffSession: []
+    parameters:
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/InvoiceAdjustmentInput'
+    responses:
+      '201':
+        description: Adjustment recorded
+
+staffInvoicePosReference:
+  post:
+    operationId: recordSmartlinkPosReference
+    tags: [Billing]
+    summary: Record Smartlink/POS reference for manual reconciliation; never confers paid status (reconciliation.update)
+    security:
+      - staffSession: []
+    parameters:
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/PosReferenceInput'
+    responses:
+      '201':
+        description: POS reference matched or opened reconciliation case
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/ReconciliationCase'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffReconciliations:
+  get:
+    operationId: listReconciliationCases
+    tags: [Billing]
+    summary: List Smartlink and DOKU reconciliation cases (reconciliation.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum: [open, investigating, reconciled]
+    responses:
+      '200':
+        description: Reconciliation cases
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/ReconciliationCase'
+
+staffReconciliationResolve:
+  post:
+    operationId: resolveReconciliationCase
+    tags: [Billing]
+    summary: Resolve reconciliation case with audited note (reconciliation.update)
+    security:
+      - staffSession: []
+    parameters:
+      - name: caseId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/ResolveReconciliationInput'
+    responses:
+      '200':
+        description: Reconciled
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/ReconciliationCase'
+
+staffRefunds:
+  get:
+    operationId: listRefunds
+    tags: [Billing]
+    summary: List branch-scoped refunds (refunds.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+    responses:
+      '200':
+        description: Refunds
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/Refund'
+  post:
+    operationId: proposeRefund
+    tags: [Billing]
+    summary: Propose a refund amount bounded by eligible paid receipt (refunds.propose)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/ProposeRefundInput'
+    responses:
+      '201':
+        description: Refund proposed
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Refund'
+
+staffRefundDecision:
+  post:
+    operationId: decideRefund
+    tags: [Billing]
+    summary: Approve or reject proposed refund amount; requires TOTP for approver (refunds.approve)
+    security:
+      - staffSession: []
+    parameters:
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/ApproveRefundInput'
+    responses:
+      '200':
+        description: Refund approved or rejected
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Refund'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffRefundExecution:
+  post:
+    operationId: recordRefundExecution
+    tags: [Billing]
+    summary: Record payout proof matching immutable approvedAmountIdr (refunds.record)
+    security:
+      - staffSession: []
+    parameters:
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/RecordRefundExecutionInput'
+    responses:
+      '200':
+        description: Refund marked succeeded
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Refund'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'

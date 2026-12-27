@@ -1,8 +1,8 @@
 import {mkdir,writeFile} from 'node:fs/promises'
 import {build} from 'vite'
-const directory='docs/research/asana-rbac'
+const directory='docs/api'
 await mkdir(directory,{recursive:true})
-const result=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'src/access/catalog.ts',formats:['es']}}})
+const result=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'packages/domain/src/access/catalog.ts',formats:['es']}}})
 const output=Array.isArray(result)?result[0]:result
 const module=await import('data:text/javascript;base64,'+Buffer.from(output.output.find(item=>item.type==='chunk').code).toString('base64'))
 const catalog=module.moduleCatalog

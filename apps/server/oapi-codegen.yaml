@@ -1,0 +1,9 @@
+package: oapigen
+output: internal/platform/oapigen/server.gen.go
+generate:
+  chi-server: true
+  strict-server: true
+  models: true
+  embedded-spec: false
+output-options:
+  skip-prune: true

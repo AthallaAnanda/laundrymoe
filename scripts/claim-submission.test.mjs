@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {build} from 'vite'
-const result=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'src/claimSubmission.ts',formats:['es']}}})
+const result=await build({configFile:false,publicDir:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'packages/domain/src/claimSubmission.ts',formats:['es']}}})
 const out=Array.isArray(result)?result[0]:result
 const source=Buffer.from(out.output.find(item=>item.type==='chunk').code).toString('base64')
 const {buildCustomerClaim}=await import(`data:text/javascript;base64,${source}`)

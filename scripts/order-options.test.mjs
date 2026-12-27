@@ -9,8 +9,8 @@ async function loadSource(file) {
   const output = Array.isArray(bundled) ? bundled[0] : bundled
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64'))
 }
-const { resolvePromo, repeatDate, nextRepeatDate, nextScheduleDate } = await loadSource('src/orderOptions.ts')
-const { lineTotal, orderDiscount } = await loadSource('src/data.ts')
+const { resolvePromo, repeatDate, nextRepeatDate, nextScheduleDate } = await loadSource('packages/domain/src/orderOptions.ts')
+const { lineTotal, orderDiscount } = await loadSource('packages/domain/src/data.ts')
 
 test('coupon codes normalize case and whitespace and enforce minimum spend', () => {
   assert.equal(resolvePromo(' hemat10 ', 50000, false).amount, 10000)
@@ -47,7 +47,7 @@ Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value:
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: memoryStorage(storage) })
 Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: true } })
 Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto })
-const bundled = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'scripts/fixtures/customer-runtime.ts', formats: ['es'], fileName: 'options' } } })
+const bundled = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'packages/fixtures/customer-runtime.ts', formats: ['es'], fileName: 'options' } } })
 const output = Array.isArray(bundled) ? bundled[0] : bundled
 const prototype = await import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64'))
 

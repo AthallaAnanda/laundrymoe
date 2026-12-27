@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { build } from 'vite'
 
-const bundled = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'src/orderTracking.ts', formats: ['es'], fileName: 'phases' } } })
+const bundled = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'packages/domain/src/orderTracking.ts', formats: ['es'], fileName: 'phases' } } })
 const output = Array.isArray(bundled) ? bundled[0] : bundled
 const { getOrderTrackingState: tracking, getTrackingHistory: history, getTrackingJourney: journey } = await import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64'))
 const order = { id: 'test', code: 'LM-TEST', serviceIds: ['cks'], addressId: 'home', pickupSlot: 'Sen, 12 Okt, 10.00 sampai 12.00', bags: 1, returnMethod: 'delivery', stage: 0, pricing: 'estimated', payment: 'unpaid', estimate: [{ label: 'Cuci Kering Setrika', qty: 3, unit: 'kg', price: 10000 }], eta: 'Rabu, 14 Oktober', readyHoursAgo: 0 }

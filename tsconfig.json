@@ -1,9 +1,42 @@
 {
   "compilerOptions": {
-    "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext", "moduleResolution": "Bundler", "jsx": "react-jsx",
-    "strict": true, "skipLibCheck": true, "esModuleInterop": true,
-    "allowImportingTsExtensions": true, "resolveJsonModule": true, "noEmit": true
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@laundrymoe/ui": ["packages/ui/src/index.ts"],
+      "@laundrymoe/ui/*": ["packages/ui/src/*"],
+      "@laundrymoe/domain": ["packages/domain/src/index.ts"],
+      "@laundrymoe/domain/*": ["packages/domain/src/*"],
+      "@laundrymoe/api-client": ["packages/api-client/src/index.ts"],
+      "@laundrymoe/fixtures": ["packages/fixtures/index.ts"],
+      "@laundrymoe/fixtures/*": ["packages/fixtures/*"]
+    }
   },
-  "include": ["src", "brand guideline/**/*.tsx", "vite.config.ts"]
+  "include": [
+    "apps/customer/src",
+    "apps/staff/src",
+    "apps/landing/vite.config.ts",
+    "apps/customer/vite.config.ts",
+    "apps/staff/vite.config.ts",
+    "packages/ui/src",
+    "packages/domain/src",
+    "packages/api-client/src",
+    "packages/fixtures"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "docs",
+    "apps/server"
+  ]
 }

@@ -1,0 +1,615 @@
+# Public/Customer Coverage, Catalog, Slots, Estimates + Staff Branch CRUD & Master Configuration.
+publicBranches:
+  get:
+    operationId: listPublicBranches
+    tags: [Branches]
+    summary: List active public LaundryMoe branches
+    security: []
+    responses:
+      '200':
+        description: Active branches
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/Branch'
+
+coverageCheck:
+  post:
+    operationId: checkCoverage
+    tags: [Branches]
+    summary: Check PostGIS radius/polygon branch coverage for a pin coordinate
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/CoverageCheckInput'
+    responses:
+      '200':
+        description: Coverage result ordered by priority DESC, distance ASC
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/CoverageCheckResponse'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+      '429':
+        $ref: '../components/common.yaml#/responses/RateLimited'
+
+publicCatalog:
+  get:
+    operationId: getCatalog
+    tags: [Catalog]
+    summary: List active services; returns branch pricing only when branchId is provided
+    security: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+    responses:
+      '200':
+        description: Service catalog
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/ServiceItem'
+
+publicSlots:
+  get:
+    operationId: listSlots
+    tags: [Scheduling]
+    summary: List available pickup/delivery slots for a branch (read-only, not a reservation)
+    security: []
+    parameters:
+      - name: branchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: date
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: slotType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [pickup, delivery]
+    responses:
+      '200':
+        description: Slots with cutoff and remaining capacity
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/Slot'
+
+customerEstimates:
+  post:
+    operationId: createEstimate
+    tags: [Catalog]
+    summary: Compute non-binding price estimate for selected services and promo code
+    security:
+      - customerSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/EstimateInput'
+    responses:
+      '200':
+        description: Estimate breakdown (not an invoice)
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/EstimateResponse'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+# --- Staff Branch CRUD & Coverage Management ---
+staffBranches:
+  get:
+    operationId: listStaffBranches
+    tags: [Branches]
+    summary: List branches within staff permission scope (branches.read)
+    security:
+      - staffSession: []
+    parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [active, inactive, archived]
+    responses:
+      '200':
+        description: Branch list
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/Branch'
+      '401':
+        $ref: '../components/common.yaml#/responses/Unauthorized'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+  post:
+    operationId: createStaffBranch
+    tags: [Branches]
+    summary: Create a new branch with radius or polygon coverage (branches.create)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/CreateBranchInput'
+    responses:
+      '201':
+        description: Branch created with initial coverage version 1
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/Branch'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffBranchDetail:
+  get:
+    operationId: getStaffBranch
+    tags: [Branches]
+    summary: Get branch detail (branches.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdPath'
+    responses:
+      '200':
+        description: Branch detail
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/Branch'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+  patch:
+    operationId: updateStaffBranch
+    tags: [Branches]
+    summary: Update branch metadata, location, priority, hours, or active/inactive status (branches.update)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/UpdateBranchInput'
+    responses:
+      '200':
+        description: Updated branch
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/Branch'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffBranchArchive:
+  post:
+    operationId: archiveStaffBranch
+    tags: [Branches]
+    summary: Archive or reactivate a branch; physical deletion is forbidden to preserve historical orders (branches.archive)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/ArchiveToggleInput'
+    responses:
+      '200':
+        description: Updated branch status
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/Branch'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffBranchCoverage:
+  put:
+    operationId: updateStaffBranchCoverage
+    tags: [Branches]
+    summary: Replace branch coverage (radius or GeoJSON MultiPolygon) and append a coverage version (branches.update)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdPath'
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/UpdateBranchCoverageInput'
+    responses:
+      '200':
+        description: Updated branch and new coverage version
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/Branch'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffBranchCoveragePreview:
+  post:
+    operationId: previewBranchCoverage
+    tags: [Branches]
+    summary: Dry-run impact of a coverage change on saved customer addresses before saving (branches.update)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdPath'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/CoveragePreviewInput'
+    responses:
+      '200':
+        description: Impact summary
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/CoveragePreviewResponse'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffBranchCoverageVersions:
+  get:
+    operationId: listBranchCoverageVersions
+    tags: [Branches]
+    summary: List audit history of branch coverage changes (branches.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdPath'
+    responses:
+      '200':
+        description: Coverage version history
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/BranchCoverageVersion'
+
+# --- Staff Catalog, Rates, Vouchers, Slots, Fleet, Policies, Templates ---
+staffServices:
+  get:
+    operationId: listStaffServices
+    tags: [Catalog]
+    summary: List all services (services.read)
+    security:
+      - staffSession: []
+    responses:
+      '200':
+        description: Services
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/ServiceItem'
+  post:
+    operationId: createStaffService
+    tags: [Catalog]
+    summary: Create a service definition (services.create)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/CreateServiceInput'
+    responses:
+      '201':
+        description: Service created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/ServiceItem'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffBranchRates:
+  get:
+    operationId: listBranchRates
+    tags: [Catalog]
+    summary: List effective and scheduled branch rates (pricing.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+    responses:
+      '200':
+        description: Branch rates
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/BranchRate'
+  post:
+    operationId: createBranchRate
+    tags: [Catalog]
+    summary: Create a non-overlapping versioned branch rate; does not alter existing order snapshots (pricing.create)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/CreateBranchRateInput'
+    responses:
+      '201':
+        description: Branch rate created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/BranchRate'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffSlots:
+  get:
+    operationId: listStaffSlots
+    tags: [Scheduling]
+    summary: List branch slots with reservation counters (scheduling.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: date
+        in: query
+        schema:
+          type: string
+          format: date
+    responses:
+      '200':
+        description: Slots
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/Slot'
+
+staffSlotDetail:
+  patch:
+    operationId: updateStaffSlot
+    tags: [Scheduling]
+    summary: Adjust slot capacity or close/reopen a slot (scheduling.update)
+    security:
+      - staffSession: []
+    parameters:
+      - name: slotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/UpdateSlotInput'
+    responses:
+      '200':
+        description: Updated slot
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/Slot'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffVehicles:
+  get:
+    operationId: listVehicles
+    tags: [Catalog]
+    summary: List branch fleet vehicles (fleet.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+    responses:
+      '200':
+        description: Vehicles
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/Vehicle'
+
+staffPolicies:
+  get:
+    operationId: listPolicyVersions
+    tags: [Catalog]
+    summary: List global and branch policy versions (policies.read)
+    security:
+      - staffSession: []
+    responses:
+      '200':
+        description: Policy versions
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/branch_catalog.yaml#/PolicyVersion'
+  post:
+    operationId: createPolicyVersion
+    tags: [Catalog]
+    summary: Create/publish a new policy version (policies.update)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/branch_catalog.yaml#/PolicyVersion'
+    responses:
+      '201':
+        description: Policy version created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/branch_catalog.yaml#/PolicyVersion'

@@ -1,0 +1,426 @@
+# Identity, OTP, TOTP, Session, and Dynamic Branch-Scoped RBAC schemas.
+OtpRequestInput:
+  type: object
+  required: [channel, destination]
+  properties:
+    channel:
+      type: string
+      enum: [whatsapp, email]
+    destination:
+      type: string
+      minLength: 5
+      description: E.164 phone (+62...) for whatsapp or email address for email.
+    purpose:
+      type: string
+      enum: [customer_login, phone_verify, email_verify]
+      default: customer_login
+
+OtpRequestResult:
+  type: object
+  required: [challengeId, channel, expiresAt, resendAfterSeconds]
+  properties:
+    challengeId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    channel:
+      type: string
+      enum: [whatsapp, email]
+    expiresAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    resendAfterSeconds:
+      type: integer
+      minimum: 1
+
+OtpVerifyInput:
+  type: object
+  required: [challengeId, code]
+  properties:
+    challengeId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    code:
+      type: string
+      pattern: '^[0-9]{6}$'
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: Optional display name for first-time customer onboarding.
+
+CustomerProfile:
+  type: object
+  required: [id, name, active, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    name:
+      type: string
+    phoneE164:
+      type: [string, 'null']
+    email:
+      type: [string, 'null']
+      format: email
+    phoneVerifiedAt:
+      type: [string, 'null']
+      format: date-time
+    emailVerifiedAt:
+      type: [string, 'null']
+      format: date-time
+    preferredBranchId:
+      type: [string, 'null']
+      format: uuid
+    marketingOptIn:
+      type: boolean
+    notificationPrefs:
+      type: object
+      additionalProperties:
+        type: boolean
+    active:
+      type: boolean
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+CustomerSessionResponse:
+  type: object
+  required: [customer, csrfToken, isNewCustomer]
+  properties:
+    customer:
+      $ref: '#/CustomerProfile'
+    csrfToken:
+      type: string
+    isNewCustomer:
+      type: boolean
+
+UpdateCustomerProfileInput:
+  type: object
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
+    email:
+      type: [string, 'null']
+      format: email
+    preferredBranchId:
+      type: [string, 'null']
+      format: uuid
+    marketingOptIn:
+      type: boolean
+    notificationPrefs:
+      type: object
+      additionalProperties:
+        type: boolean
+
+StaffLoginInput:
+  type: object
+  required: [email, password]
+  properties:
+    email:
+      type: string
+      format: email
+    password:
+      type: string
+      minLength: 8
+
+StaffLoginResponse:
+  type: object
+  required: [requiresTotp, csrfToken]
+  properties:
+    requiresTotp:
+      type: boolean
+    csrfToken:
+      type: string
+    user:
+      $ref: '#/InternalUser'
+
+StaffTotpVerifyInput:
+  type: object
+  required: [code]
+  properties:
+    code:
+      type: string
+      minLength: 6
+      maxLength: 16
+      description: 6-digit TOTP code or one-time recovery code.
+
+InternalUser:
+  type: object
+  required: [id, name, email, active, accessRevision, version, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    name:
+      type: string
+    email:
+      type: string
+      format: email
+    phoneE164:
+      type: [string, 'null']
+    active:
+      type: boolean
+    totpEnabled:
+      type: boolean
+    accessRevision:
+      type: integer
+      minimum: 1
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+CreateStaffUserInput:
+  type: object
+  required: [name, email, temporaryPassword]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
+    email:
+      type: string
+      format: email
+    phoneE164:
+      type: [string, 'null']
+    temporaryPassword:
+      type: string
+      minLength: 12
+
+UpdateStaffUserInput:
+  type: object
+  required: [expectedVersion]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
+    email:
+      type: string
+      format: email
+    phoneE164:
+      type: [string, 'null']
+
+ArchiveToggleInput:
+  type: object
+  required: [active, expectedVersion]
+  properties:
+    active:
+      type: boolean
+    expectedVersion:
+      type: integer
+      minimum: 1
+    reason:
+      type: string
+
+PermissionDefinition:
+  type: object
+  required: [id, moduleId, moduleName, groupName, domainName, label, kind, isGlobal, requires]
+  properties:
+    id:
+      type: string
+    moduleId:
+      type: string
+    moduleName:
+      type: string
+    groupName:
+      type: string
+    domainName:
+      type: string
+    label:
+      type: string
+    kind:
+      type: string
+      enum: [read, create, update, archive, action]
+    isGlobal:
+      type: boolean
+    requires:
+      type: array
+      items:
+        type: string
+
+AccessRole:
+  type: object
+  required: [id, name, description, permissions, active, version, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    slug:
+      type: [string, 'null']
+    name:
+      type: string
+    description:
+      type: string
+    templateKey:
+      type: [string, 'null']
+    permissions:
+      type: array
+      items:
+        type: string
+    active:
+      type: boolean
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+CreateRoleInput:
+  type: object
+  required: [name, permissions]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    description:
+      type: string
+      maxLength: 400
+    templateRoleId:
+      type: [string, 'null']
+      format: uuid
+    permissions:
+      type: array
+      items:
+        type: string
+
+UpdateRoleInput:
+  type: object
+  required: [expectedVersion]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    description:
+      type: string
+      maxLength: 400
+    permissions:
+      type: array
+      items:
+        type: string
+
+RoleAssignment:
+  type: object
+  required: [id, userId, roleId, scope, active, version, createdAt, updatedAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    userId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    roleId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    roleName:
+      type: string
+    scope:
+      type: string
+      enum: [branch, global]
+    branchId:
+      type: [string, 'null']
+      format: uuid
+      description: Null when scope is global ('*').
+    active:
+      type: boolean
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    updatedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+CreateRoleAssignmentInput:
+  type: object
+  required: [userId, roleId, scope]
+  properties:
+    userId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    roleId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    scope:
+      type: string
+      enum: [branch, global]
+    branchId:
+      type: [string, 'null']
+      format: uuid
+      description: Required when scope is branch; must be omitted/null when scope is global.
+
+RevokeRoleAssignmentInput:
+  type: object
+  required: [expectedVersion, reason]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    reason:
+      type: string
+      minLength: 1
+
+EffectiveAccessResponse:
+  type: object
+  required: [user, accessRevision, globalPermissions, branchScopes, provenance]
+  properties:
+    user:
+      $ref: '#/InternalUser'
+    accessRevision:
+      type: integer
+      minimum: 1
+    globalPermissions:
+      type: array
+      items:
+        type: string
+    branchScopes:
+      type: array
+      items:
+        type: object
+        required: [branchId, branchName, permissions]
+        properties:
+          branchId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          branchName:
+            type: string
+          permissions:
+            type: array
+            items:
+              type: string
+    provenance:
+      type: array
+      items:
+        type: object
+        required: [assignmentId, roleId, roleName, scope, permissions]
+        properties:
+          assignmentId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          roleId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          roleName:
+            type: string
+          scope:
+            type: string
+            enum: [branch, global]
+          branchId:
+            type: [string, 'null']
+            format: uuid
+          permissions:
+            type: array
+            items:
+              type: string
+
+StaffWorkImpact:
+  type: object
+  required: [userId, activeJobCount, activeRouteCount, custodyOrderCount]
+  properties:
+    userId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    activeJobCount:
+      type: integer
+      minimum: 0
+    activeRouteCount:
+      type: integer
+      minimum: 0
+    custodyOrderCount:
+      type: integer
+      minimum: 0

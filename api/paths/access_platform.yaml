@@ -1,0 +1,914 @@
+# RBAC Management (Users, Roles, Assignments), Private R2 Media, Staff Claims/Support, Reports, Audit, Health & Platform Ops.
+staffPermissions:
+  get:
+    operationId: listPermissionCatalog
+    tags: [Access]
+    summary: List authoritative 99-permission catalog with dependency closure metadata (roles.read)
+    security:
+      - staffSession: []
+    responses:
+      '200':
+        description: Permission catalog
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/auth_access.yaml#/PermissionDefinition'
+
+staffUsers:
+  get:
+    operationId: listStaffUsers
+    tags: [Access]
+    summary: List internal users in caller scope (users.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: active
+        in: query
+        schema:
+          type: boolean
+    responses:
+      '200':
+        description: Internal users
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/auth_access.yaml#/InternalUser'
+  post:
+    operationId: createStaffUser
+    tags: [Access]
+    summary: Create internal staff identity separated from role grants (users.create)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/CreateStaffUserInput'
+    responses:
+      '201':
+        description: User created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/InternalUser'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffUserDetail:
+  patch:
+    operationId: updateStaffUser
+    tags: [Access]
+    summary: Update internal staff identity (users.update)
+    security:
+      - staffSession: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/UpdateStaffUserInput'
+    responses:
+      '200':
+        description: User updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/InternalUser'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffUserArchive:
+  post:
+    operationId: archiveStaffUser
+    tags: [Access]
+    summary: Deactivate/reactivate user; protects last active global access admin and revokes live sessions (users.archive)
+    security:
+      - staffSession: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/ArchiveToggleInput'
+    responses:
+      '200':
+        description: User active status updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/InternalUser'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffUserEffectiveAccess:
+  get:
+    operationId: getStaffUserEffectiveAccess
+    tags: [Access]
+    summary: Compute effective permissions and grant provenance for a staff user (access.read + users.read + roles.read)
+    security:
+      - staffSession: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+    responses:
+      '200':
+        description: Effective access provenance
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/EffectiveAccessResponse'
+
+staffUserWorkImpact:
+  get:
+    operationId: getStaffUserWorkImpact
+    tags: [Access]
+    summary: Inspect active jobs, routes, and custody held by a staff user before deactivating or revoking access
+    security:
+      - staffSession: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Active work impact
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/StaffWorkImpact'
+
+staffRoles:
+  get:
+    operationId: listStaffRoles
+    tags: [Access]
+    summary: List reusable role definitions (roles.read)
+    security:
+      - staffSession: []
+    responses:
+      '200':
+        description: Roles
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/auth_access.yaml#/AccessRole'
+  post:
+    operationId: createStaffRole
+    tags: [Access]
+    summary: Create reusable role enforcing permission closure and delegation ceiling (roles.create, global scope)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/CreateRoleInput'
+    responses:
+      '201':
+        description: Role created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/AccessRole'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+staffRoleDetail:
+  patch:
+    operationId: updateStaffRole
+    tags: [Access]
+    summary: Update role name/permissions with closure check and delegation ceiling (roles.update, global scope)
+    security:
+      - staffSession: []
+    parameters:
+      - name: roleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/UpdateRoleInput'
+    responses:
+      '200':
+        description: Role updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/AccessRole'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffRoleArchive:
+  post:
+    operationId: archiveStaffRole
+    tags: [Access]
+    summary: Archive or reactivate role (roles.archive, global scope)
+    security:
+      - staffSession: []
+    parameters:
+      - name: roleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/ArchiveToggleInput'
+    responses:
+      '200':
+        description: Role updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/AccessRole'
+
+staffRoleAssignments:
+  get:
+    operationId: listRoleAssignments
+    tags: [Access]
+    summary: List explicit user-role-branch grants in caller scope (access.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: userId
+        in: query
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Role assignments
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/auth_access.yaml#/RoleAssignment'
+  post:
+    operationId: createRoleAssignment
+    tags: [Access]
+    summary: Grant a role on an explicit branch or global scope within grantor delegation ceiling (access.assign)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/CreateRoleAssignmentInput'
+    responses:
+      '201':
+        description: Grant created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/RoleAssignment'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+staffRoleAssignmentRevoke:
+  post:
+    operationId: revokeRoleAssignment
+    tags: [Access]
+    summary: Revoke grant keeping history, protecting last global access admin, and bumping accessRevision (access.assign)
+    security:
+      - staffSession: []
+    parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/auth_access.yaml#/RevokeRoleAssignmentInput'
+    responses:
+      '200':
+        description: Grant revoked
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/auth_access.yaml#/RoleAssignment'
+      '409':
+        $ref: '../components/common.yaml#/responses/Conflict'
+
+# --- Private R2 Media Upload & Access ---
+mediaUploadIntents:
+  post:
+    operationId: createMediaUploadIntent
+    tags: [Media]
+    summary: Issue short-lived presigned R2 PUT URL for private operational or claim photo (max 5 MB)
+    security:
+      - customerSession: []
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/MediaUploadIntentInput'
+    responses:
+      '201':
+        description: Presigned upload intent
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/MediaUploadIntentResponse'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+mediaComplete:
+  post:
+    operationId: completeMediaUpload
+    tags: [Media]
+    summary: Verify object exists in R2 with expected size/MIME and mark media available
+    security:
+      - customerSession: []
+      - staffSession: []
+    parameters:
+      - name: mediaId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/MediaCompleteInput'
+    responses:
+      '200':
+        description: Media verified available
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/MediaObject'
+      '422':
+        $ref: '../components/common.yaml#/responses/Unprocessable'
+
+mediaSignedUrl:
+  get:
+    operationId: getMediaSignedUrl
+    tags: [Media]
+    summary: Issue short-lived presigned R2 GET URL after parent ownership/branch authorization
+    security:
+      - customerSession: []
+      - staffSession: []
+    parameters:
+      - name: mediaId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Signed view URL
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [url, expiresAt]
+                  properties:
+                    url:
+                      type: string
+                      format: uri
+                    expiresAt:
+                      $ref: '../components/common.yaml#/schemas/Timestamp'
+      '403':
+        $ref: '../components/common.yaml#/responses/Forbidden'
+      '404':
+        $ref: '../components/common.yaml#/responses/NotFound'
+
+# --- Staff Claims & Support ---
+staffClaims:
+  get:
+    operationId: listStaffClaims
+    tags: [Support]
+    summary: List branch-scoped claims (claims.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [submitted, need_info, reviewing, approved, rejected, refunded]
+    responses:
+      '200':
+        description: Claims
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/Claim'
+
+staffClaimInvestigate:
+  post:
+    operationId: investigateClaim
+    tags: [Support]
+    summary: Move claim to reviewing or request more info from customer (claims.investigate)
+    security:
+      - staffSession: []
+    parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/ClaimActionInput'
+    responses:
+      '200':
+        description: Claim updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Claim'
+
+staffClaimEscalate:
+  post:
+    operationId: escalateClaim
+    tags: [Support]
+    summary: Escalate claim permanently so final approval/rejection can proceed (claims.escalate)
+    security:
+      - staffSession: []
+    parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/ClaimActionInput'
+    responses:
+      '200':
+        description: Claim escalated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Claim'
+
+staffClaimDecide:
+  post:
+    operationId: decideClaim
+    tags: [Support]
+    summary: Approve or reject an escalated claim; refund payout stays separate (claims.decide)
+    security:
+      - staffSession: []
+    parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/billing_support.yaml#/ClaimActionInput'
+    responses:
+      '200':
+        description: Claim decided
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Claim'
+
+staffSupportRequests:
+  get:
+    operationId: listStaffSupportRequests
+    tags: [Support]
+    summary: List branch-scoped support requests (support.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+    responses:
+      '200':
+        description: Support requests
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/SupportRequest'
+
+staffSupportRequestUpdate:
+  post:
+    operationId: respondToSupportRequest
+    tags: [Support]
+    summary: Reply to, request info on, or resolve a support request (support.update)
+    security:
+      - staffSession: []
+    parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status, message, expectedVersion]
+            properties:
+              status:
+                type: string
+                enum: [reviewing, need_info, resolved]
+              message:
+                type: string
+                minLength: 1
+              expectedVersion:
+                type: integer
+                minimum: 1
+    responses:
+      '200':
+        description: Support request updated
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/SupportRequest'
+
+# --- Reports, Audit, Monitoring, Incidents, Readiness ---
+staffReportsSummary:
+  get:
+    operationId: getReportsSummary
+    tags: [Reporting]
+    summary: Scoped operational and optional financial summary (reports.read; financial fields require reports.finance)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+    responses:
+      '200':
+        description: Summary aggregates
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [orderCount, completedCount, openClaimCount]
+                  properties:
+                    orderCount:
+                      type: integer
+                    completedCount:
+                      type: integer
+                    openClaimCount:
+                      type: integer
+                    grossPaidIdr:
+                      type: [integer, 'null']
+                      format: int64
+                    refundedIdr:
+                      type: [integer, 'null']
+                      format: int64
+
+staffAuditLogs:
+  get:
+    operationId: listAuditLogs
+    tags: [Audit]
+    summary: Query append-only branch/global audit log (audit.read)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/BranchIdQuery'
+      - name: targetType
+        in: query
+        schema:
+          type: string
+      - name: targetId
+        in: query
+        schema:
+          type: string
+      - $ref: '../components/common.yaml#/parameters/CursorParam'
+      - $ref: '../components/common.yaml#/parameters/LimitParam'
+    responses:
+      '200':
+        description: Audit log entries
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, meta]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/AuditLogEntry'
+                meta:
+                  $ref: '../components/common.yaml#/schemas/CursorMeta'
+
+staffIncidents:
+  get:
+    operationId: listIncidents
+    tags: [Platform]
+    summary: List system incidents (incidents.read)
+    security:
+      - staffSession: []
+    responses:
+      '200':
+        description: Incidents
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/Incident'
+  post:
+    operationId: createIncident
+    tags: [Platform]
+    summary: Record a system incident (incidents.create, global scope)
+    security:
+      - staffSession: []
+    parameters:
+      - $ref: '../components/common.yaml#/parameters/CsrfToken'
+      - $ref: '../components/common.yaml#/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [title, severity]
+            properties:
+              title:
+                type: string
+                minLength: 1
+              severity:
+                type: string
+                enum: [sev1, sev2, sev3, sev4]
+              summary:
+                type: string
+    responses:
+      '201':
+        description: Incident created
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../schemas/billing_support.yaml#/Incident'
+
+staffReadiness:
+  get:
+    operationId: listReadinessItems
+    tags: [Platform]
+    summary: List backup/release/UAT readiness checklist items (readiness.read)
+    security:
+      - staffSession: []
+    responses:
+      '200':
+        description: Readiness checklist
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../schemas/billing_support.yaml#/ReadinessItem'
+
+healthLive:
+  get:
+    operationId: getHealthLive
+    tags: [Platform]
+    summary: Process liveness probe
+    security: []
+    responses:
+      '200':
+        description: Alive
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/HealthStatus'
+
+healthReady:
+  get:
+    operationId: getHealthReady
+    tags: [Platform]
+    summary: Readiness probe verifying Postgres, River worker heartbeat, and scheduler heartbeat
+    security: []
+    responses:
+      '200':
+        description: Ready
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/HealthStatus'
+      '503':
+        description: Dependency degraded or down
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/billing_support.yaml#/HealthStatus'

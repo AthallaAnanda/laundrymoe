@@ -9,7 +9,7 @@ const local = memoryStorage(shared)
 Object.defineProperty(globalThis, 'localStorage', { value: local, configurable: true })
 Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true })
 Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true })
-const buildResult = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'scripts/fixtures/customer-runtime.ts', formats: ['es'] } } })
+const buildResult = await build({ configFile: false, publicDir: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'packages/fixtures/customer-runtime.ts', formats: ['es'] } } })
 const output = Array.isArray(buildResult) ? buildResult[0] : buildResult
 const source = Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64')
 let instance = 0

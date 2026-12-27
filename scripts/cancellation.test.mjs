@@ -9,7 +9,7 @@ async function loadSource(entry, suffix = '') {
   const output = Array.isArray(result) ? result[0] : result
   return import('data:text/javascript;base64,' + Buffer.from(output.output.find(item => item.type === 'chunk').code).toString('base64') + suffix)
 }
-const { getCancellationEligibility: eligibility, slotPickupAt, resolvePickupAt } = await loadSource('src/cancellationPolicy.ts')
+const { getCancellationEligibility: eligibility, slotPickupAt, resolvePickupAt } = await loadSource('packages/domain/src/cancellationPolicy.ts')
 const slot = { branchId:'sby1',day:'2026-10-14',start:10,label:'10.00–12.00' }
 const order = { id:'test',branchId:'sby1',pickupSlot:'Rab, 14 Okt, 10.00–12.00',stage:0,pricing:'estimated',payment:'unpaid' }
 const boundary = Date.parse('2026-10-14T08:00:00+07:00')
@@ -50,7 +50,7 @@ Object.defineProperty(globalThis,'localStorage',{ configurable:true,value:memory
 Object.defineProperty(globalThis,'sessionStorage',{ configurable:true,value:memoryStorage() })
 Object.defineProperty(globalThis,'navigator',{ configurable:true,value:{ onLine:true } })
 Object.defineProperty(globalThis,'crypto',{ configurable:true,value:webcrypto })
-const app = await loadSource('scripts/fixtures/customer-runtime.ts')
+const app = await loadSource('packages/fixtures/customer-runtime.ts')
 const state = () => JSON.parse(storage.get('lm-prototype-v2'))
 const saved = id => state().orders.find(order => order.id === id)
 const originalNow = Date.now
@@ -137,7 +137,7 @@ test('cancellation keeps the remaining draft visits and survives a fresh applica
   app.saveBatch({ id:'mixed-draft',branchId:'sby1',slotId:slot.id,courier:'andi',vehicle:'Motor',orderIds:[first.id,second.id],locked:false,departed:false })
   const cancelled = app.cancelCustomerOrder(first.id,'Belum jadi laundry')
   assert.deepEqual(state().batches[0].orderIds,[first.id,second.id]); assert.deepEqual(state().batches[0].completedOrderIds,[first.id]); assert.equal(saved(second.id).cancelled,undefined)
-  const reloaded = await loadSource('scripts/fixtures/customer-runtime.ts','#cancellation-reload')
+  const reloaded = await loadSource('packages/fixtures/customer-runtime.ts','#cancellation-reload')
   assert.deepEqual(reloaded.cancelCustomerOrder(first.id,'Repeated after reload').cancelled,cancelled.cancelled)
   assert.deepEqual(state().batches[0].orderIds,[first.id,second.id])
   assert.deepEqual(state().batches[0].completedOrderIds,[first.id])

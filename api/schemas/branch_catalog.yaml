@@ -1,0 +1,593 @@
+# Branches (CRUD + radius/polygon coverage), Catalog, Pricing, Vouchers, Slots, Fleet, Policies, Templates.
+Branch:
+  type: object
+  required:
+    - id
+    - code
+    - name
+    - timezone
+    - addressText
+    - location
+    - coverageType
+    - coverageVersionNo
+    - priority
+    - operatingHours
+    - status
+    - version
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    code:
+      type: string
+      pattern: '^[A-Z0-9][A-Z0-9_-]{1,23}$'
+    name:
+      type: string
+    timezone:
+      type: string
+      default: Asia/Jakarta
+    addressText:
+      type: string
+    phone:
+      type: string
+    location:
+      $ref: '../components/common.yaml#/schemas/GeoPoint'
+    coverageType:
+      type: string
+      enum: [radius, polygon]
+    radiusMeters:
+      type: [integer, 'null']
+      minimum: 100
+      maximum: 100000
+    coverage:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoMultiPolygon'
+        - type: 'null'
+    coverageVersionNo:
+      type: integer
+      minimum: 1
+    priority:
+      type: integer
+    operatingHours:
+      type: object
+      additionalProperties: true
+    status:
+      type: string
+      enum: [active, inactive, archived]
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    updatedAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+CreateBranchInput:
+  type: object
+  required: [code, name, addressText, location, coverageType]
+  properties:
+    code:
+      type: string
+      pattern: '^[A-Z0-9][A-Z0-9_-]{1,23}$'
+    name:
+      type: string
+      minLength: 1
+    timezone:
+      type: string
+      default: Asia/Jakarta
+    addressText:
+      type: string
+      minLength: 1
+    phone:
+      type: string
+    location:
+      $ref: '../components/common.yaml#/schemas/GeoPoint'
+    coverageType:
+      type: string
+      enum: [radius, polygon]
+    radiusMeters:
+      type: [integer, 'null']
+      minimum: 100
+      maximum: 100000
+    coverage:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoMultiPolygon'
+        - type: 'null'
+    priority:
+      type: integer
+      default: 100
+    operatingHours:
+      type: object
+      additionalProperties: true
+
+UpdateBranchInput:
+  type: object
+  required: [expectedVersion]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    name:
+      type: string
+      minLength: 1
+    addressText:
+      type: string
+      minLength: 1
+    phone:
+      type: string
+    location:
+      $ref: '../components/common.yaml#/schemas/GeoPoint'
+    priority:
+      type: integer
+    operatingHours:
+      type: object
+      additionalProperties: true
+    status:
+      type: string
+      enum: [active, inactive]
+
+UpdateBranchCoverageInput:
+  type: object
+  required: [expectedVersion, coverageType, reason]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    coverageType:
+      type: string
+      enum: [radius, polygon]
+    radiusMeters:
+      type: [integer, 'null']
+      minimum: 100
+      maximum: 100000
+    coverage:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoMultiPolygon'
+        - type: 'null'
+    priority:
+      type: integer
+    reason:
+      type: string
+      minLength: 1
+
+CoveragePreviewInput:
+  type: object
+  required: [coverageType]
+  properties:
+    coverageType:
+      type: string
+      enum: [radius, polygon]
+    radiusMeters:
+      type: [integer, 'null']
+      minimum: 100
+      maximum: 100000
+    coverage:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoMultiPolygon'
+        - type: 'null'
+
+CoveragePreviewResponse:
+  type: object
+  required: [currentCoveredAddresses, nextCoveredAddresses, newlyUncoveredAddresses, newlyCoveredAddresses]
+  properties:
+    currentCoveredAddresses:
+      type: integer
+      minimum: 0
+    nextCoveredAddresses:
+      type: integer
+      minimum: 0
+    newlyUncoveredAddresses:
+      type: integer
+      minimum: 0
+    newlyCoveredAddresses:
+      type: integer
+      minimum: 0
+
+BranchCoverageVersion:
+  type: object
+  required: [id, branchId, versionNo, coverageType, priority, reason, affectedAddressCount, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    versionNo:
+      type: integer
+      minimum: 1
+    coverageType:
+      type: string
+      enum: [radius, polygon]
+    radiusMeters:
+      type: [integer, 'null']
+    coverage:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/GeoMultiPolygon'
+        - type: 'null'
+    priority:
+      type: integer
+    reason:
+      type: string
+    affectedAddressCount:
+      type: integer
+      minimum: 0
+    changedBy:
+      oneOf:
+        - $ref: '../components/common.yaml#/schemas/ActorSummary'
+        - type: 'null'
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+CoverageCheckInput:
+  type: object
+  required: [location]
+  properties:
+    location:
+      $ref: '../components/common.yaml#/schemas/GeoPoint'
+    serviceIds:
+      type: array
+      items:
+        $ref: '../components/common.yaml#/schemas/UUID'
+
+CoverageCheckResponse:
+  type: object
+  required: [covered, eligibleBranches]
+  properties:
+    covered:
+      type: boolean
+    reason:
+      type: [string, 'null']
+    recommendedBranchId:
+      type: [string, 'null']
+      format: uuid
+    eligibleBranches:
+      type: array
+      items:
+        type: object
+        required: [branchId, code, name, distanceMeters, priority, coverageVersionId]
+        properties:
+          branchId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          code:
+            type: string
+          name:
+            type: string
+          distanceMeters:
+            type: number
+            minimum: 0
+          priority:
+            type: integer
+          coverageVersionId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+
+ServiceItem:
+  type: object
+  required: [id, code, name, category, unit, bagLoadUnits, estimatedDurationHours, popular, active]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    code:
+      type: string
+    name:
+      type: string
+    tagline:
+      type: string
+    category:
+      type: string
+      enum: [kiloan, satuan, khusus]
+    unit:
+      type: string
+      enum: [kg, item, pasang]
+    bagLoadUnits:
+      type: integer
+      minimum: 1
+    estimatedDurationHours:
+      type: integer
+      minimum: 1
+    minQty:
+      type: [number, 'null']
+    popular:
+      type: boolean
+    imageUrl:
+      type: string
+    active:
+      type: boolean
+    branchPriceIdr:
+      type: [integer, 'null']
+      format: int64
+      description: Present only when catalog is queried with a branchId.
+    pickupFeeIdr:
+      type: [integer, 'null']
+      format: int64
+
+CreateServiceInput:
+  type: object
+  required: [code, name, category, unit]
+  properties:
+    code:
+      type: string
+    name:
+      type: string
+    tagline:
+      type: string
+    category:
+      type: string
+      enum: [kiloan, satuan, khusus]
+    unit:
+      type: string
+      enum: [kg, item, pasang]
+    bagLoadUnits:
+      type: integer
+      minimum: 1
+      default: 1
+    estimatedDurationHours:
+      type: integer
+      minimum: 1
+      default: 48
+    minQty:
+      type: [number, 'null']
+    popular:
+      type: boolean
+      default: false
+    imageUrl:
+      type: string
+
+BranchRate:
+  type: object
+  required: [id, branchId, serviceId, priceIdr, pickupFeeIdr, effectiveFrom, active]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    serviceId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    priceIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    minQty:
+      type: [number, 'null']
+    pickupFeeIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    effectiveFrom:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    effectiveTo:
+      type: [string, 'null']
+      format: date-time
+    active:
+      type: boolean
+
+CreateBranchRateInput:
+  type: object
+  required: [branchId, serviceId, priceIdr, effectiveFrom]
+  properties:
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    serviceId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    priceIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    minQty:
+      type: [number, 'null']
+    pickupFeeIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+      default: 5000
+    effectiveFrom:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    effectiveTo:
+      type: [string, 'null']
+      format: date-time
+
+Voucher:
+  type: object
+  required: [id, code, title, kind, value, minOrderIdr, newUserOnly, active]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    code:
+      type: string
+    title:
+      type: string
+    kind:
+      type: string
+      enum: [percent, flat]
+    value:
+      type: integer
+      minimum: 1
+    maxDiscountIdr:
+      type: [integer, 'null']
+      format: int64
+    minOrderIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    newUserOnly:
+      type: boolean
+    branchId:
+      type: [string, 'null']
+      format: uuid
+    validFrom:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    validTo:
+      type: [string, 'null']
+      format: date-time
+    active:
+      type: boolean
+
+Slot:
+  type: object
+  required: [id, branchId, slotType, serviceDate, startsAt, endsAt, cutoffAt, label, maxStops, maxUnits, reservedStops, reservedUnits, closed, available, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    slotType:
+      type: string
+      enum: [pickup, delivery, both]
+    serviceDate:
+      type: string
+      format: date
+    startsAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    endsAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    cutoffAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+    label:
+      type: string
+    maxStops:
+      type: integer
+      minimum: 1
+    maxUnits:
+      type: integer
+      minimum: 1
+    reservedStops:
+      type: integer
+      minimum: 0
+    reservedUnits:
+      type: integer
+      minimum: 0
+    closed:
+      type: boolean
+    available:
+      type: boolean
+    version:
+      type: integer
+      minimum: 1
+
+UpdateSlotInput:
+  type: object
+  required: [expectedVersion]
+  properties:
+    expectedVersion:
+      type: integer
+      minimum: 1
+    maxStops:
+      type: integer
+      minimum: 1
+    maxUnits:
+      type: integer
+      minimum: 1
+    closed:
+      type: boolean
+
+EstimateInput:
+  type: object
+  required: [branchId, requestedLines, returnMethod]
+  properties:
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    requestedLines:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [serviceId]
+        properties:
+          serviceId:
+            $ref: '../components/common.yaml#/schemas/UUID'
+          estimatedQty:
+            type: [number, 'null']
+            exclusiveMinimum: 0
+    returnMethod:
+      type: string
+      enum: [delivery, branch]
+    promoCode:
+      type: [string, 'null']
+
+EstimateResponse:
+  type: object
+  required: [branchId, lines, subtotalIdr, pickupFeeIdr, discountIdr, estimatedTotalIdr, estimateIncomplete, expiresAt]
+  properties:
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    lines:
+      type: array
+      items:
+        $ref: './billing_support.yaml#/PriceLine'
+    subtotalIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    pickupFeeIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    discountIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    estimatedTotalIdr:
+      $ref: '../components/common.yaml#/schemas/IdrAmount'
+    estimateIncomplete:
+      type: boolean
+      description: True when any selected service has unknown estimated quantity (e.g. weigh at branch).
+    promoApplied:
+      type: [string, 'null']
+    promoError:
+      type: [string, 'null']
+    expiresAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+Vehicle:
+  type: object
+  required: [id, branchId, code, name, maxStops, maxUnits, active, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    branchId:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    code:
+      type: string
+    name:
+      type: string
+    plateNumber:
+      type: string
+    maxStops:
+      type: integer
+    maxUnits:
+      type: integer
+    active:
+      type: boolean
+    version:
+      type: integer
+
+PolicyVersion:
+  type: object
+  required: [id, scope, versionNo, status, values, createdAt]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    scope:
+      type: string
+      enum: [global, branch]
+    branchId:
+      type: [string, 'null']
+      format: uuid
+    versionNo:
+      type: integer
+    status:
+      type: string
+      enum: [draft, published, superseded]
+    values:
+      type: object
+      additionalProperties: true
+    effectiveFrom:
+      type: [string, 'null']
+      format: date-time
+    createdAt:
+      $ref: '../components/common.yaml#/schemas/Timestamp'
+
+NotificationTemplate:
+  type: object
+  required: [id, eventKey, channel, locale, titleTemplate, bodyTemplate, active, version]
+  properties:
+    id:
+      $ref: '../components/common.yaml#/schemas/UUID'
+    eventKey:
+      type: string
+    channel:
+      type: string
+      enum: [inbox, web_push, whatsapp, email]
+    locale:
+      type: string
+    titleTemplate:
+      type: string
+    bodyTemplate:
+      type: string
+    providerTemplateName:
+      type: [string, 'null']
+    active:
+      type: boolean
+    version:
+      type: integer
